@@ -1,0 +1,44 @@
+{
+  "name": "نور القرآن - التطبيق الإسلامي الشامل",
+  "short_name": "نور القرآن",
+  "description": "نور القرآن - تطبيق إسلامي شامل للقرآن الكريم والتلاوة والتفسير والأذكار ومواقيت الصلاة.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F5F7F4",
+  "theme_color": "#0D9488",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "أذكار الصباح",
+      "short_name": "الصباح",
+      "description": "قراءة أذكار الصباح",
+      "url": "./index.html#view-azkar"
+    },
+    {
+      "name": "أذكار المساء",
+      "short_name": "المساء",
+      "description": "قراءة أذكار المساء",
+      "url": "./index.html#view-azkar"
+    },
+    {
+      "name": "الورد اليومي",
+      "short_name": "الورد",
+      "description": "متابعة الورد القرآني",
+      "url": "./index.html#view-werd"
+    }
+  ]
+}
