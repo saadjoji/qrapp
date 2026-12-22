@@ -884,10 +884,13 @@
         });
 
         // Error retry button
-        document.getElementById('mushafBtnRetry')?.addEventListener('click', () => {
-            state.retryCount = 0;
-            loadPage(state.currentPage, false);
-        });
+document.getElementById('mushafBtnRetry')?.addEventListener('click', () => {
+    state.retryCount = 0;
+    state.imgLoaded = false;
+    el.errorMsg.style.display = 'none';
+    showSkeleton(true);
+    _loadImageSrc(state.currentPage);
+});
 
         // Bookmarks panel toggle
         document.getElementById('mushafBtnToggleBookmarks')?.addEventListener('click', (e) => {
