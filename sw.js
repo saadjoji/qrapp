@@ -102,32 +102,55 @@ self.addEventListener('fetch', (event) => {
 });
 
 // ─── Mushaf Cache Strategy: Cache → Network → Cache ───────────────
-async function mushafCacheStrategy(request) {
-    try {
-        const cache = await caches.open(MUSHAF_CACHE);
-        const cached = await cache.match(request);
-        if (cached) return cached;
 
-        // Not cached — fetch from network
-        const networkRes = await fetch(request, { mode: 'cors' });
-        if (networkRes.ok) {
-            cache.put(request, networkRes.clone());
-            // Enforce LRU limit in background (don't block response)
-            setTimeout(enforceMushafCacheLimit, 500);
+async function mushafCacheStrategy(request) {
+    const cache = await caches.open(MUSHAF_CACHE);
+
+    // Check cache first
+    const cached = await cache.match(request);
+    if (cached) return cached;
+
+    // Retry network request up to 3 times
+    for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+            const networkRes = await fetch(request);
+
+            if (networkRes.ok) {
+                const responseToReturn = networkRes.clone();
+
+                try {
+                    await cache.put(request, networkRes.clone());
+                    await enforceMushafCacheLimit();
+                } catch (cacheError) {
+                    console.warn('Mushaf cache error:', cacheError);
+                }
+
+                return responseToReturn;
+            }
+        } catch (err) {
+            console.warn('Mushaf image retry:', attempt, err);
         }
-        return networkRes;
-    } catch (err) {
-        // Offline & not cached — return offline placeholder
-        return new Response(
-            '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600">' +
-            '<rect width="400" height="600" fill="#f5f0e8"/>' +
-            '<text x="200" y="290" text-anchor="middle" font-size="18" fill="#888" font-family="serif">الصفحة غير متاحة بدون إنترنت</text>' +
-            '<text x="200" y="320" text-anchor="middle" font-size="14" fill="#aaa" font-family="serif">Page not cached yet</text>' +
-            '</svg>',
-            { headers: { 'Content-Type': 'image/svg+xml' } }
-        );
+
+        if (attempt < 3) {
+            await new Promise(resolve =>
+                setTimeout(resolve, 800 * attempt)
+            );
+        }
     }
+
+    // Final fallback: check cache again
+    const fallback = await cache.match(request);
+    if (fallback) return fallback;
+
+    return new Response(
+        'تعذر تحميل الصفحة. تحقق من اتصال الإنترنت واضغط إعادة المحاولة.',
+        {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+        }
+    );
 }
+
 
 // ─── Stale-While-Revalidate Strategy ──────────────────────────────
 async function staleWhileRevalidate(request, cacheName) {
