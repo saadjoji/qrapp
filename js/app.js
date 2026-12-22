@@ -1218,9 +1218,8 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadPrayerTimes() {
         const prayerCityInput = document.getElementById('prayerCity');
         const prayerCountryInput = document.getElementById('prayerCountry');
-        const sCity = localStorage.getItem('prayer_city') || 'cairo';
-        const sCountry = localStorage.getItem('prayer_country') || 'egypt';
-
+        const sCity = localStorage.getItem('prayer_city') || 'El Eulma';
+        const sCountry = localStorage.getItem('prayer_country') || 'Algeria';
         prayerCityInput.value = sCity;
         prayerCountryInput.value = sCountry;
 
@@ -1447,8 +1446,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         document.getElementById('btnSaveLocation').addEventListener('click', () => {
-            const c = prayerCityInput.value.trim() || 'cairo';
-            const cnt = prayerCountryInput.value.trim() || 'egypt';
+            const c = prayerCityInput.value.trim() || 'El Eulma';
+            const cnt = prayerCountryInput.value.trim() || 'Algeria';
             localStorage.setItem('prayer_city', c);
             localStorage.setItem('prayer_country', cnt);
             localStorage.setItem('prayer_city_manual', 'true'); // bypass GPS
