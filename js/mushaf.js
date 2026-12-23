@@ -279,45 +279,77 @@ async function loadWarshData() {
         stopSessionTimer();
     }
 
-    // ─── Page Loading ─────────────────────────────────────────────────────────
-    function loadPage(pageNum, withAnimation = true) {
-        if (pageNum < 1) pageNum = 1;
-        if (pageNum > TOTAL_PAGES) pageNum = TOTAL_PAGES;
+// ─── Page Loading ─────────────────────────────────────────────────────────
+function loadPage(pageNum, withAnimation = true) {
+    if (pageNum < 1) pageNum = 1;
+    if (pageNum > TOTAL_PAGES) pageNum = TOTAL_PAGES;
 
-        // Don't reload the same page
-        if (pageNum === state.currentPage && state.imgLoaded) return;
+    if (pageNum === state.currentPage && state.imgLoaded) return;
 
-        const wasLoaded = state.imgLoaded; // was any image shown before?
-        state.currentPage = pageNum;
-        state.retryCount = 0;
-        // Note: do NOT set state.imgLoaded = false here.
-        // We keep it true if an image was previously shown so the skeleton stays hidden.
+    const wasLoaded = state.imgLoaded;
 
-        // Save last read
-        localStorage.setItem('mushaf_last_page', pageNum);
+    state.currentPage = pageNum;
+    state.retryCount = 0;
 
-        // Update UI indicators
-        updatePageIndicator();
-        updateSurahInfo();
-        updateWerd(pageNum);
+    localStorage.setItem('mushaf_last_page', pageNum);
 
-        // Show skeleton only on very first load
-        showSkeleton(true);
-        el.errorMsg.style.display = 'none';
+    updatePageIndicator();
+    updateSurahInfo();
+    updateWerd(pageNum);
 
-        if (withAnimation && wasLoaded) {
-            el.pageContainer.classList.add('page-transition-out');
-            setTimeout(() => {
-                el.pageContainer.classList.remove('page-transition-out');
-                _loadImageSrc(pageNum);
-            }, 180);
-        } else {
-            _loadImageSrc(pageNum);
+    showSkeleton(true);
+    el.errorMsg.style.display = 'none';
+
+    if (withAnimation && wasLoaded) {
+        el.pageContainer.classList.add('page-transition-out');
+
+        setTimeout(() => {
+            el.pageContainer.classList.remove('page-transition-out');
+            _loadWarshPage(pageNum);
+        }, 180);
+    } else {
+        _loadWarshPage(pageNum);
+    }
+
+    setTimeout(() => preloadPages(pageNum), 300);
+}
+
+// تحميل صفحة ورش مع الرجوع إلى الصورة عند حدوث خطأ
+async function _loadWarshPage(pageNum) {
+    try {
+        await renderWarshPage(pageNum);
+
+        if (pageNum !== state.currentPage) return;
+
+        el.warshTextPage.hidden = false;
+        el.warshTextPage.style.display = 'block';
+
+        if (el.pageImg) {
+            el.pageImg.style.display = 'none';
         }
 
-        // Preload adjacent pages
-        setTimeout(() => preloadPages(pageNum), 300);
+        showSkeleton(false);
+        el.errorMsg.style.display = 'none';
+
+        state.imgLoaded = true;
+
+    } catch (error) {
+        console.warn(
+            'تعذر عرض نص ورش، سيتم استخدام صورة المصحف:',
+            error
+        );
+
+        if (pageNum !== state.currentPage) return;
+
+        if (el.warshTextPage) {
+            el.warshTextPage.hidden = true;
+            el.warshTextPage.style.display = 'none';
+        }
+
+        state.imgLoaded = false;
+        _loadImageSrc(pageNum);
     }
+}
 
     function _loadImageSrc(pageNum) {
         const url = IMG_BASE + pageNum + '.jpg';
