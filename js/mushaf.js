@@ -93,11 +93,6 @@ async function renderWarshPage(pageNum) {
                 fragment.appendChild(bismillah);
             }
 
-            // نص الآية
-            const ayahSpan = document.createElement('span');
-            ayahSpan.className = 'warsh-ayah';
-            ayahSpan.textContent = ayah.text || '';
-            fragment.appendChild(ayahSpan);
 
             // علامة نهاية الآية
             if (ayah.marker) {
