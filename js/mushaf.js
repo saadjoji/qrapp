@@ -179,8 +179,9 @@ if (Number(pageNum) === 1) {
             isFirstAyah &&
             !isFatiha &&
             !isTawbah &&
-            Number(ayah.page_number) === Number(pageNum)
-        ) {
+           if (Number(ayah.page_number) !== Number(pageNum)) {
+            continue;
+        }
             const bismillah = document.createElement('div');
             bismillah.className = 'warsh-bismillah';
             bismillah.textContent = String(data.bismillah || '').trim();
