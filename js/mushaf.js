@@ -54,6 +54,15 @@ async function renderWarshPage(pageNum) {
     }
 
     const fragment = document.createDocumentFragment();
+    // إضافة البسملة في بداية الفاتحة
+if (Number(pageNum) === 1 && data.bismillah) {
+    const bismillah = document.createElement('div');
+    bismillah.className = 'warsh-bismillah';
+    bismillah.textContent = data.bismillah;
+    bismillah.style.textAlign = 'center';
+    bismillah.style.marginBottom = '18px';
+    fragment.appendChild(bismillah);
+}
     let ayahCount = 0;
 
     for (const surah of data.surahs) {
