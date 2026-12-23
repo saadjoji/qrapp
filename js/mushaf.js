@@ -7,255 +7,146 @@
 (function () {
     'use strict';
 
+
     // ─── Constants ────────────────────────────────────────────────────────────
     const TOTAL_PAGES = 604;
     const IMG_BASE = 'https://raw.githubusercontent.com/nawafalqari/ayah/main/src/data/images/';
     const MUSHAF_CACHE = 'mushaf-pages-v1';
     const MAX_CACHE_PAGES = 604;
-    // ─── مصحف ورش عن نافع ─────────────────────────────
-const WARSH_DATA_URL = './mushaf-warsh.json';
-let warshData = null;
-let warshLoadingPromise = null;
-    // تحميل بيانات مصحف ورش مرة واحدة
-async function loadWarshData() {
-    if (warshData) return warshData;
 
-    if (!warshLoadingPromise) {
-        warshLoadingPromise = fetch(WARSH_DATA_URL)
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error('تعذر تحميل ملف مصحف ورش');
-                }
-                return response.json();
-            })
-            .then(json => {
-                if (!json.data || !Array.isArray(json.data.surahs)) {
-                    throw new Error('صيغة ملف مصحف ورش غير صحيحة');
-                }
+    // ─── مصحف ورش عن نافع ─────────────────────────────────────────────────────
+    const WARSH_DATA_URL = './mushaf-warsh.json';
+    let warshData = null;
+    let warshLoadingPromise = null;
 
-                warshData = json.data;
-                return warshData;
-            })
-            .catch(error => {
-                warshLoadingPromise = null;
-                throw error;
-            });
-    }
+    // تحميل بيانات ورش مرة واحدة
+    async function loadWarshData() {
+        if (warshData) return warshData;
 
-    return warshLoadingPromise;
-}
-    // عرض آيات صفحة محددة من مصحف ورش
-// عرض آيات صفحة محددة من مصحف ورش
-async function renderWarshPage(pageNum) {
-    const data = await loadWarshData();
-    const container = el.warshTextPage;
+        if (!warshLoadingPromise) {
+            warshLoadingPromise = fetch(WARSH_DATA_URL)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('تعذر تحميل ملف مصحف ورش');
+                    }
+                    return response.json();
+                })
+                .then(json => {
+                    if (!json.data || !Array.isArray(json.data.surahs)) {
+                        throw new Error('صيغة ملف مصحف ورش غير صحيحة');
+                    }
 
-    if (!container) {
-        throw new Error('عنصر عرض المصحف النصي غير موجود');
-    }
-
-    const fragment = document.createDocumentFragment();
-    let ayahCount = 0;
-
-    // بسملة الفاتحة
-    if (Number(pageNum) === 1 && data.bismillah) {
-        const bismillah = document.createElement('div');
-        bismillah.className = 'warsh-bismillah';
-        bismillah.textContent = String(data.bismillah).trim();
-
-        bismillah.style.cssText = `
-            display: block !important;
-            text-align: center;
-            direction: rtl;
-            font-family: 'UthmanicWarsh', serif;
-            font-size: 30px;
-            line-height: 2.2;
-            margin: 0 auto 24px;
-            width: 100%;
-        `;
-
-        fragment.appendChild(bismillah);
-    }
-
-    // المرور على السور والآيات
-    for (const surah of data.surahs) {
-        for (const ayah of surah.ayahs) {
-
-            // تجاهل الآيات التي لا تنتمي للصفحة الحالية
-            if (Number(ayah.page_number) !== Number(pageNum)) {
-                continue;
-            }
-
-            // بسملة بداية السورة باستثناء الفاتحة والتوبة
-            if (
-                Number(ayah.number) === 1 &&
-                Number(surah.id) !== 1 &&
-                Number(surah.id) !== 9
-            ) {
-                const bismillah = document.createElement('div');
-                bismillah.className = 'warsh-bismillah';
-                bismillah.textContent = String(data.bismillah || '').trim();
-
-                bismillah.style.cssText = `
-                    display: block !important;
-                    text-align: center;
-                    direction: rtl;
-                    font-family: 'UthmanicWarsh', serif;
-                    font-size: 30px;
-                    line-height: 2.2;
-                    margin: 18px auto;
-                    width: 100%;
-                `;
-
-                fragment.appendChild(bismillah);
-            }
-
-            // نص الآية
-            const ayahSpan = document.createElement('span');
-            ayahSpan.className = 'warsh-ayah';
-            ayahSpan.textContent = ayah.text || '';
-            fragment.appendChild(ayahSpan);
-
-            // علامة الآية
-            if (ayah.marker) {
-                const markerSpan = document.createElement('span');
-                markerSpan.className = 'warsh-marker';
-                markerSpan.textContent = ayah.marker;
-                fragment.appendChild(markerSpan);
-            }
-
-            fragment.appendChild(document.createTextNode(' '));
-            ayahCount++;
+                    warshData = json.data;
+                    return warshData;
+                })
+                .catch(error => {
+                    warshLoadingPromise = null;
+                    throw error;
+                });
         }
+
+        return warshLoadingPromise;
     }
 
-    if (ayahCount === 0) {
-        throw new Error('لا توجد آيات مسجلة لهذه الصفحة');
-    }
+    // عرض صفحة من مصحف ورش
+    async function renderWarshPage(pageNum) {
+        const data = await loadWarshData();
+        const container = el.warshTextPage;
 
-    container.replaceChildren(fragment);
-    container.hidden = false;
+        if (!container) {
+            throw new Error('عنصر عرض المصحف النصي غير موجود');
+        }
 
-    if (el.pageImg) {
-        el.pageImg.style.display = 'none';
-    }
+        const pageNumber = Number(pageNum);
+        const fragment = document.createDocumentFragment();
+        let ayahCount = 0;
 
-    state.imgLoaded = true;
-}
- // إضافة بسملة ورش في بداية الفاتحة
-if (Number(pageNum) === 1) {
-    const bismillah = document.createElement('div');
-
-    bismillah.className = 'warsh-bismillah';
-    bismillah.textContent = String(data.bismillah || '').trim();
-
-    bismillah.style.cssText = `
-        display: block !important;
-        visibility: visible !important;
-        opacity: 1 !important;
-        text-align: center;
-        direction: rtl;
-        font-family: 'UthmanicWarsh', serif;
-        font-size: 30px;
-        line-height: 2.2;
-        color: #222;
-        margin: 0 auto 24px;
-        width: 100%;
-    `;
-
-    fragment.appendChild(bismillah);
-}
-    let ayahCount = 0;
-
-  for (const surah of data.surahs) {
-    for (const ayah of surah.ayahs) {
-
-        const isFirstAyah = Number(ayah.number) === 1;
-        const isFatiha = Number(surah.id) === 1;
-        const isTawbah = Number(surah.id) === 9;
-
-        // لا نضيف البسملة إلا إذا كانت بداية السورة في الصفحة الحالية
-        if (
-            isFirstAyah &&
-            !isFatiha &&
-            !isTawbah &&
-            Number(ayah.page_number) === Number(pageNum)
-        ) {
+        // بسملة الفاتحة
+        if (pageNumber === 1 && data.bismillah) {
             const bismillah = document.createElement('div');
             bismillah.className = 'warsh-bismillah';
-            bismillah.textContent = String(data.bismillah || '').trim();
+            bismillah.textContent = String(data.bismillah).trim();
 
             bismillah.style.cssText = `
-                display: block !important;
+                display: block;
                 text-align: center;
                 direction: rtl;
                 font-family: 'UthmanicWarsh', serif;
                 font-size: 30px;
                 line-height: 2.2;
-                margin: 18px auto;
+                margin: 0 auto 24px;
                 width: 100%;
             `;
 
             fragment.appendChild(bismillah);
         }
 
-        if (Number(ayah.page_number) !== Number(pageNum)) {
-            continue;
-        }
+        // عرض آيات الصفحة حسب بيانات ورش
+        for (const surah of data.surahs) {
+            for (const ayah of surah.ayahs) {
 
-        const ayahSpan = document.createElement('span');
-        ayahSpan.className = 'warsh-ayah';
-        ayahSpan.textContent = ayah.text || '';
-        fragment.appendChild(ayahSpan);
+                if (Number(ayah.page_number) !== pageNumber) {
+                    continue;
+                }
 
-        if (ayah.marker) {
-            const markerSpan = document.createElement('span');
-            markerSpan.className = 'warsh-marker';
-            markerSpan.textContent = ayah.marker;
-            fragment.appendChild(markerSpan);
-        }
+                // بسملة بداية السورة باستثناء الفاتحة والتوبة
+                if (
+                    Number(ayah.number) === 1 &&
+                    Number(surah.id) !== 1 &&
+                    Number(surah.id) !== 9 &&
+                    data.bismillah
+                ) {
+                    const bismillah = document.createElement('div');
+                    bismillah.className = 'warsh-bismillah';
+                    bismillah.textContent = String(data.bismillah).trim();
 
-        fragment.appendChild(document.createTextNode(' '));
-        ayahCount++;
-    }
-}
-        if (Number(ayah.page_number) !== Number(pageNum)) {
-            continue;
-        }
-            if (Number(ayah.page_number) !== Number(pageNum)) {
-                continue;
+                    bismillah.style.cssText = `
+                        display: block;
+                        text-align: center;
+                        direction: rtl;
+                        font-family: 'UthmanicWarsh', serif;
+                        font-size: 30px;
+                        line-height: 2.2;
+                        margin: 18px auto;
+                        width: 100%;
+                    `;
+
+                    fragment.appendChild(bismillah);
+                }
+
+                // نص الآية
+                const ayahSpan = document.createElement('span');
+                ayahSpan.className = 'warsh-ayah';
+                ayahSpan.textContent = ayah.text || '';
+                fragment.appendChild(ayahSpan);
+
+                // علامة نهاية الآية
+                if (ayah.marker) {
+                    const markerSpan = document.createElement('span');
+                    markerSpan.className = 'warsh-marker';
+                    markerSpan.textContent = ayah.marker;
+                    fragment.appendChild(markerSpan);
+                }
+
+                fragment.appendChild(document.createTextNode(' '));
+                ayahCount++;
             }
-
-            const ayahSpan = document.createElement('span');
-            ayahSpan.className = 'warsh-ayah';
-            ayahSpan.textContent = ayah.text || '';
-            fragment.appendChild(ayahSpan);
-
-            if (ayah.marker) {
-                const markerSpan = document.createElement('span');
-                markerSpan.className = 'warsh-marker';
-                markerSpan.textContent = ayah.marker;
-                fragment.appendChild(markerSpan);
-            }
-
-            fragment.appendChild(document.createTextNode(' '));
-            ayahCount++;
         }
+
+        if (ayahCount === 0) {
+            throw new Error('لا توجد آيات مسجلة لهذه الصفحة');
+        }
+
+        container.replaceChildren(fragment);
+        container.hidden = false;
+        container.style.display = 'block';
+
+        if (el.pageImg) {
+            el.pageImg.style.display = 'none';
+        }
+
+        state.imgLoaded = true;
     }
-
-    if (ayahCount === 0) {
-        throw new Error('لا توجد آيات مسجلة لهذه الصفحة');
-    }
-
-    container.replaceChildren(fragment);
-    container.hidden = false;
-
-    if (el.pageImg) {
-        el.pageImg.style.display = 'none';
-    }
-
-    state.imgLoaded = true;
-}
 
     // Surah start pages (Uthmani Mushaf, standard 604-page edition)
     const SURAH_PAGES = [
