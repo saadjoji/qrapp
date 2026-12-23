@@ -44,6 +44,54 @@ async function loadWarshData() {
 
     return warshLoadingPromise;
 }
+    // عرض آيات صفحة محددة من مصحف ورش
+async function renderWarshPage(pageNum) {
+    const data = await loadWarshData();
+    const container = el.warshTextPage;
+
+    if (!container) {
+        throw new Error('عنصر عرض المصحف النصي غير موجود');
+    }
+
+    const fragment = document.createDocumentFragment();
+    let ayahCount = 0;
+
+    for (const surah of data.surahs) {
+        for (const ayah of surah.ayahs) {
+            if (Number(ayah.page_number) !== Number(pageNum)) {
+                continue;
+            }
+
+            const ayahSpan = document.createElement('span');
+            ayahSpan.className = 'warsh-ayah';
+            ayahSpan.textContent = ayah.text || '';
+            fragment.appendChild(ayahSpan);
+
+            if (ayah.marker) {
+                const markerSpan = document.createElement('span');
+                markerSpan.className = 'warsh-marker';
+                markerSpan.textContent = ayah.marker;
+                fragment.appendChild(markerSpan);
+            }
+
+            fragment.appendChild(document.createTextNode(' '));
+            ayahCount++;
+        }
+    }
+
+    if (ayahCount === 0) {
+        throw new Error('لا توجد آيات مسجلة لهذه الصفحة');
+    }
+
+    container.replaceChildren(fragment);
+    container.hidden = false;
+
+    if (el.pageImg) {
+        el.pageImg.style.display = 'none';
+    }
+
+    state.imgLoaded = true;
+}
 // بيانات المصحف النصي برواية ورش عن نافع
 const WARSH_DATA_URL = './mushaf-warsh.json';
 let warshData = null;
