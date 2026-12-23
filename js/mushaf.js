@@ -80,7 +80,38 @@ if (Number(pageNum) === 1) {
     let ayahCount = 0;
 
     for (const surah of data.surahs) {
-        for (const ayah of surah.ayahs) {
+    for (const ayah of surah.ayahs) {
+
+        // إضافة البسملة عند بداية السورة
+        if (
+            Number(ayah.number) === 1 &&
+            Number(surah.number) !== 1 &&
+            Number(surah.number) !== 9
+        ) {
+            const bismillah = document.createElement('div');
+            bismillah.className = 'warsh-bismillah';
+
+            bismillah.textContent = String(data.bismillah || '').trim();
+
+            bismillah.style.cssText = `
+                display: block;
+                text-align: center;
+                direction: rtl;
+                font-family: 'UthmanicWarsh', serif;
+                font-size: 30px;
+                line-height: 2.2;
+                margin: 18px auto;
+                width: 100%;
+            `;
+
+            if (Number(ayah.page_number) === Number(pageNum)) {
+                fragment.appendChild(bismillah);
+            }
+        }
+
+        if (Number(ayah.page_number) !== Number(pageNum)) {
+            continue;
+        }
             if (Number(ayah.page_number) !== Number(pageNum)) {
                 continue;
             }
