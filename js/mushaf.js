@@ -16,6 +16,34 @@
 const WARSH_DATA_URL = './mushaf-warsh.json';
 let warshData = null;
 let warshLoadingPromise = null;
+    // تحميل بيانات مصحف ورش مرة واحدة
+async function loadWarshData() {
+    if (warshData) return warshData;
+
+    if (!warshLoadingPromise) {
+        warshLoadingPromise = fetch(WARSH_DATA_URL)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('تعذر تحميل ملف مصحف ورش');
+                }
+                return response.json();
+            })
+            .then(json => {
+                if (!json.data || !Array.isArray(json.data.surahs)) {
+                    throw new Error('صيغة ملف مصحف ورش غير صحيحة');
+                }
+
+                warshData = json.data;
+                return warshData;
+            })
+            .catch(error => {
+                warshLoadingPromise = null;
+                throw error;
+            });
+    }
+
+    return warshLoadingPromise;
+}
 // بيانات المصحف النصي برواية ورش عن نافع
 const WARSH_DATA_URL = './mushaf-warsh.json';
 let warshData = null;
