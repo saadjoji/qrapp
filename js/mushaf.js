@@ -370,6 +370,48 @@ async function downloadFullMushaf() {
 function cancelMushafDownload() {
     mushafDownloadCancelled = true;
 }
+    
+// ─── Automatic Mushaf Download ────────────────────────────────
+let mushafAutoCheckRunning = false;
+
+async function autoDownloadMushafIfNeeded() {
+    if (!navigator.onLine || mushafDownloadRunning || mushafAutoCheckRunning) {
+        return;
+    }
+
+    mushafAutoCheckRunning = true;
+
+    try {
+        const cache = await caches.open(MUSHAF_CACHE);
+        let savedPages = 0;
+
+        for (let page = 1; page <= TOTAL_PAGES; page++) {
+            const url = IMG_BASE + page + '.jpg';
+
+            if (await cache.match(url)) {
+                savedPages++;
+            }
+        }
+
+        if (savedPages < TOTAL_PAGES) {
+            downloadFullMushaf();
+        }
+
+    } catch (error) {
+        console.warn('Auto Mushaf download:', error);
+    } finally {
+        mushafAutoCheckRunning = false;
+    }
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', autoDownloadMushafIfNeeded);
+} else {
+    autoDownloadMushafIfNeeded();
+}
+
+window.addEventListener('online', autoDownloadMushafIfNeeded);
+
     // ─── Skeleton & Image Events ───────────────────────────────────────────────
     function showSkeleton(show) {
         if (show) {
