@@ -5,6 +5,8 @@ const MAX_MUSHAF_PAGES = 604;
 const CORE_ASSETS = [
     './',
     './index.html',
+    './mushaf-warsh.json',
+    './UthmanicWarsh-v-3.0.woff2',
     './css/styles.css',
     './js/app.js',
     './js/data.js',
