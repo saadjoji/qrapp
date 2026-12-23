@@ -200,8 +200,6 @@ if (Number(pageNum) === 1) {
         }
 
     
-        }
-
         const ayahSpan = document.createElement('span');
         ayahSpan.className = 'warsh-ayah';
         ayahSpan.textContent = ayah.text || '';
