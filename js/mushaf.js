@@ -272,7 +272,104 @@
             }
         });
     }
+// ─── Download Full Mushaf for Offline Use ────────────────────────────────
+let mushafDownloadCancelled = false;
+let mushafDownloadRunning = false;
 
+async function downloadFullMushaf() {
+    if (mushafDownloadRunning) return;
+
+    if (!('caches' in window)) {
+        alert('المتصفح لا يدعم التخزين دون إنترنت.');
+        return;
+    }
+
+    const downloadBtn = document.getElementById('mushafBtnDownloadAll');
+    const cancelBtn = document.getElementById('mushafBtnCancelDownload');
+    const status = document.getElementById('mushafDownloadStatus');
+
+    if (!downloadBtn || !cancelBtn || !status) return;
+
+    mushafDownloadRunning = true;
+    mushafDownloadCancelled = false;
+
+    downloadBtn.disabled = true;
+    cancelBtn.style.display = 'inline-block';
+
+    let completed = 0;
+    let failed = [];
+
+    try {
+        const cache = await caches.open(MUSHAF_CACHE);
+
+        // Count pages already saved
+        for (let p = 1; p <= TOTAL_PAGES; p++) {
+            const url = IMG_BASE + p + '.jpg';
+            if (await cache.match(url)) completed++;
+        }
+
+        status.textContent = `الصفحات المحفوظة: ${completed} / ${TOTAL_PAGES}`;
+
+        let nextPage = 1;
+
+        async function worker() {
+            while (true) {
+                if (mushafDownloadCancelled) return;
+
+                const page = nextPage++;
+                if (page > TOTAL_PAGES) return;
+
+                const url = IMG_BASE + page + '.jpg';
+
+                try {
+                    const existing = await cache.match(url);
+
+                    if (!existing) {
+                        const response = await fetch(url);
+
+                        if (!response.ok) {
+                            throw new Error('HTTP ' + response.status);
+                        }
+
+                        await cache.put(url, response.clone());
+                    }
+
+                    completed++;
+                } catch (error) {
+                    failed.push(page);
+                }
+
+                status.textContent =
+                    `جارٍ التحميل: ${completed} / ${TOTAL_PAGES} | فشل: ${failed.length}`;
+            }
+        }
+
+        // Two simultaneous downloads to avoid stressing the connection
+        await Promise.all([worker(), worker()]);
+
+        if (mushafDownloadCancelled) {
+            status.textContent =
+                `تم إيقاف التحميل. المحفوظ: ${completed} صفحة. اضغط استئناف لإكماله.`;
+        } else if (failed.length > 0) {
+            status.textContent =
+                `انتهى مع ${failed.length} صفحات لم تُحمّل. اضغط إعادة المحاولة.`;
+        } else {
+            status.textContent =
+                `اكتمل تحميل المصحف كاملاً: ${TOTAL_PAGES} / ${TOTAL_PAGES} ✓`;
+        }
+
+    } catch (error) {
+        status.textContent = 'حدث خطأ في التخزين. حاول مرة أخرى.';
+    } finally {
+        mushafDownloadRunning = false;
+        downloadBtn.disabled = false;
+        cancelBtn.style.display = 'none';
+    }
+}
+
+function cancelMushafDownload() {
+    mushafDownloadCancelled = true;
+}
     // ─── Skeleton & Image Events ───────────────────────────────────────────────
     function showSkeleton(show) {
         if (show) {
