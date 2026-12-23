@@ -12,7 +12,10 @@
     const IMG_BASE = 'https://raw.githubusercontent.com/nawafalqari/ayah/main/src/data/images/';
     const MUSHAF_CACHE = 'mushaf-pages-v1';
     const MAX_CACHE_PAGES = 604;
-    
+    // ─── مصحف ورش عن نافع ─────────────────────────────
+const WARSH_DATA_URL = './mushaf-warsh.json';
+let warshData = null;
+let warshLoadingPromise = null;
 // بيانات المصحف النصي برواية ورش عن نافع
 const WARSH_DATA_URL = './mushaf-warsh.json';
 let warshData = null;
