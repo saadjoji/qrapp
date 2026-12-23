@@ -79,22 +79,26 @@ if (Number(pageNum) === 1) {
 }
     let ayahCount = 0;
 
-    for (const surah of data.surahs) {
+  for (const surah of data.surahs) {
     for (const ayah of surah.ayahs) {
 
-        // إضافة البسملة عند بداية السورة
+        const isFirstAyah = Number(ayah.number) === 1;
+        const isFatiha = Number(surah.id) === 1;
+        const isTawbah = Number(surah.id) === 9;
+
+        // لا نضيف البسملة إلا إذا كانت بداية السورة في الصفحة الحالية
         if (
-            Number(ayah.number) === 1 &&
-            Number(surah.number) !== 1 &&
-            Number(surah.number) !== 9
+            isFirstAyah &&
+            !isFatiha &&
+            !isTawbah &&
+            Number(ayah.page_number) === Number(pageNum)
         ) {
             const bismillah = document.createElement('div');
             bismillah.className = 'warsh-bismillah';
-
             bismillah.textContent = String(data.bismillah || '').trim();
 
             bismillah.style.cssText = `
-                display: block;
+                display: block !important;
                 text-align: center;
                 direction: rtl;
                 font-family: 'UthmanicWarsh', serif;
@@ -104,11 +108,29 @@ if (Number(pageNum) === 1) {
                 width: 100%;
             `;
 
-            if (Number(ayah.page_number) === Number(pageNum)) {
-                fragment.appendChild(bismillah);
-            }
+            fragment.appendChild(bismillah);
         }
 
+        if (Number(ayah.page_number) !== Number(pageNum)) {
+            continue;
+        }
+
+        const ayahSpan = document.createElement('span');
+        ayahSpan.className = 'warsh-ayah';
+        ayahSpan.textContent = ayah.text || '';
+        fragment.appendChild(ayahSpan);
+
+        if (ayah.marker) {
+            const markerSpan = document.createElement('span');
+            markerSpan.className = 'warsh-marker';
+            markerSpan.textContent = ayah.marker;
+            fragment.appendChild(markerSpan);
+        }
+
+        fragment.appendChild(document.createTextNode(' '));
+        ayahCount++;
+    }
+}
         if (Number(ayah.page_number) !== Number(pageNum)) {
             continue;
         }
