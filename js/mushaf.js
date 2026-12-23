@@ -44,8 +44,8 @@ async function loadWarshData() {
 
     return warshLoadingPromise;
 }
-    // عرض آيات صفحة محددة من مصحف ورش
-// عرض آيات صفحة محددة من مصحف ورش
+
+// عرض صفحة محددة من مصحف ورش عن نافع
 async function renderWarshPage(pageNum) {
     const data = await loadWarshData();
     const container = el.warshTextPage;
@@ -54,59 +54,42 @@ async function renderWarshPage(pageNum) {
         throw new Error('عنصر عرض المصحف النصي غير موجود');
     }
 
+    const pageNumber = Number(pageNum);
     const fragment = document.createDocumentFragment();
     let ayahCount = 0;
-
-    // بسملة الفاتحة
-    if (Number(pageNum) === 1 && data.bismillah) {
-        const bismillah = document.createElement('div');
-        bismillah.className = 'warsh-bismillah';
-        bismillah.textContent = String(data.bismillah).trim();
-
-        bismillah.style.cssText = `
-            display: block !important;
-            text-align: center;
-            direction: rtl;
-            font-family: 'UthmanicWarsh', serif;
-            font-size: 30px;
-            line-height: 2.2;
-            margin: 0 auto 24px;
-            width: 100%;
-        `;
-
-        fragment.appendChild(bismillah);
-    }
 
     // المرور على السور والآيات
     for (const surah of data.surahs) {
         for (const ayah of surah.ayahs) {
 
-            // تجاهل الآيات التي لا تنتمي للصفحة الحالية
-            if (Number(ayah.page_number) !== Number(pageNum)) {
+            // تجاهل الآيات التي لا تخص الصفحة الحالية
+            if (Number(ayah.page_number) !== pageNumber) {
                 continue;
+            }
+
+            // بسملة الفاتحة
+            if (
+                pageNumber === 1 &&
+                Number(surah.id) === 1 &&
+                Number(ayah.number) === 1 &&
+                data.bismillah
+            ) {
+                const bismillah = document.createElement('div');
+                bismillah.className = 'warsh-bismillah';
+                bismillah.textContent = String(data.bismillah).trim();
+                fragment.appendChild(bismillah);
             }
 
             // بسملة بداية السورة باستثناء الفاتحة والتوبة
             if (
                 Number(ayah.number) === 1 &&
                 Number(surah.id) !== 1 &&
-                Number(surah.id) !== 9
+                Number(surah.id) !== 9 &&
+                data.bismillah
             ) {
                 const bismillah = document.createElement('div');
                 bismillah.className = 'warsh-bismillah';
-                bismillah.textContent = String(data.bismillah || '').trim();
-
-                bismillah.style.cssText = `
-                    display: block !important;
-                    text-align: center;
-                    direction: rtl;
-                    font-family: 'UthmanicWarsh', serif;
-                    font-size: 30px;
-                    line-height: 2.2;
-                    margin: 18px auto;
-                    width: 100%;
-                `;
-
+                bismillah.textContent = String(data.bismillah).trim();
                 fragment.appendChild(bismillah);
             }
 
@@ -116,7 +99,7 @@ async function renderWarshPage(pageNum) {
             ayahSpan.textContent = ayah.text || '';
             fragment.appendChild(ayahSpan);
 
-            // علامة الآية
+            // علامة نهاية الآية
             if (ayah.marker) {
                 const markerSpan = document.createElement('span');
                 markerSpan.className = 'warsh-marker';
@@ -135,117 +118,7 @@ async function renderWarshPage(pageNum) {
 
     container.replaceChildren(fragment);
     container.hidden = false;
-
-    if (el.pageImg) {
-        el.pageImg.style.display = 'none';
-    }
-
-    state.imgLoaded = true;
-}
- // إضافة بسملة ورش في بداية الفاتحة
-if (Number(pageNum) === 1) {
-    const bismillah = document.createElement('div');
-
-    bismillah.className = 'warsh-bismillah';
-    bismillah.textContent = String(data.bismillah || '').trim();
-
-    bismillah.style.cssText = `
-        display: block !important;
-        visibility: visible !important;
-        opacity: 1 !important;
-        text-align: center;
-        direction: rtl;
-        font-family: 'UthmanicWarsh', serif;
-        font-size: 30px;
-        line-height: 2.2;
-        color: #222;
-        margin: 0 auto 24px;
-        width: 100%;
-    `;
-
-    fragment.appendChild(bismillah);
-}
-    let ayahCount = 0;
-
-  for (const surah of data.surahs) {
-    for (const ayah of surah.ayahs) {
-
-        const isFirstAyah = Number(ayah.number) === 1;
-        const isFatiha = Number(surah.id) === 1;
-        const isTawbah = Number(surah.id) === 9;
-
-        // لا نضيف البسملة إلا إذا كانت بداية السورة في الصفحة الحالية
-        if (
-            isFirstAyah &&
-            !isFatiha &&
-            !isTawbah &&
-            Number(ayah.page_number) === Number(pageNum)
-        ) {
-            const bismillah = document.createElement('div');
-            bismillah.className = 'warsh-bismillah';
-            bismillah.textContent = String(data.bismillah || '').trim();
-
-            bismillah.style.cssText = `
-                display: block !important;
-                text-align: center;
-                direction: rtl;
-                font-family: 'UthmanicWarsh', serif;
-                font-size: 30px;
-                line-height: 2.2;
-                margin: 18px auto;
-                width: 100%;
-            `;
-
-            fragment.appendChild(bismillah);
-        }
-
-        
-        const ayahSpan = document.createElement('span');
-        ayahSpan.className = 'warsh-ayah';
-        ayahSpan.textContent = ayah.text || '';
-        fragment.appendChild(ayahSpan);
-
-        if (ayah.marker) {
-            const markerSpan = document.createElement('span');
-            markerSpan.className = 'warsh-marker';
-            markerSpan.textContent = ayah.marker;
-            fragment.appendChild(markerSpan);
-        }
-
-        fragment.appendChild(document.createTextNode(' '));
-        ayahCount++;
-    }
-}
-        if (Number(ayah.page_number) !== Number(pageNum)) {
-            continue;
-        }
-            if (Number(ayah.page_number) !== Number(pageNum)) {
-                continue;
-            }
-
-            const ayahSpan = document.createElement('span');
-            ayahSpan.className = 'warsh-ayah';
-            ayahSpan.textContent = ayah.text || '';
-            fragment.appendChild(ayahSpan);
-
-            if (ayah.marker) {
-                const markerSpan = document.createElement('span');
-                markerSpan.className = 'warsh-marker';
-                markerSpan.textContent = ayah.marker;
-                fragment.appendChild(markerSpan);
-            }
-
-            fragment.appendChild(document.createTextNode(' '));
-            ayahCount++;
-        }
-    }
-
-    if (ayahCount === 0) {
-        throw new Error('لا توجد آيات مسجلة لهذه الصفحة');
-    }
-
-    container.replaceChildren(fragment);
-    container.hidden = false;
+    container.style.display = 'block';
 
     if (el.pageImg) {
         el.pageImg.style.display = 'none';
