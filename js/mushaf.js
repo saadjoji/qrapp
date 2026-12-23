@@ -131,15 +131,8 @@ if (Number(pageNum) === 1) {
         ayahCount++;
     }
 }
-        }
-            if (Number(ayah.page_number) !== Number(pageNum)) {
-                continue;
-            }
 
-            const ayahSpan = document.createElement('span');
-            ayahSpan.className = 'warsh-ayah';
-            ayahSpan.textContent = ayah.text || '';
-            fragment.appendChild(ayahSpan);
+
 
             if (ayah.marker) {
                 const markerSpan = document.createElement('span');
