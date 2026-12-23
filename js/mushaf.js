@@ -557,33 +557,44 @@ if (document.readyState === 'loading') {
 window.addEventListener('online', autoDownloadMushafIfNeeded);
 
     // ─── Skeleton & Image Events ───────────────────────────────────────────────
-    function showSkeleton(show) {
-        if (show) {
-            // Only show skeleton if there's no image currently displayed
-            // (i.e. first ever load). During navigation, keep old image dimmed.
-            if (!state.imgLoaded) {
-                el.skeletonLoader.style.display = 'flex';
+function showSkeleton(show) {
+    if (show) {
+        if (!state.imgLoaded) {
+            el.skeletonLoader.style.display = 'flex';
+
+            if (el.pageImg) {
                 el.pageImg.style.display = 'none';
             }
-            // else: skeleton stays hidden, old image stays dimmed (0.3)
+        }
+    } else {
+        el.skeletonLoader.style.display = 'none';
+
+        // لا نظهر الصورة إذا كان نص ورش معروضاً
+        if (el.warshTextPage && !el.warshTextPage.hidden) {
+            el.pageImg.style.display = 'none';
         } else {
-            // Hide skeleton, show image
-            el.skeletonLoader.style.display = 'none';
             el.pageImg.style.display = 'block';
         }
     }
+}
 
-    function onImageLoad() {
-        state.imgLoaded = true;
-        state.retryCount = 0;
-        showSkeleton(false);
-        // Smooth fade-in from the dimmed state (0.3) to full opacity
-        requestAnimationFrame(() => {
-            el.pageImg.style.transition = 'opacity 0.35s ease';
-            el.pageImg.style.opacity = '1';
-        });
+function onImageLoad() {
+    // تجاهل تحميل الصورة إذا كان نص ورش معروضاً
+    if (el.warshTextPage && !el.warshTextPage.hidden) {
+        el.pageImg.style.display = 'none';
+        return;
     }
 
+    state.imgLoaded = true;
+    state.retryCount = 0;
+
+    showSkeleton(false);
+
+    requestAnimationFrame(() => {
+        el.pageImg.style.transition = 'opacity 0.35s ease';
+        el.pageImg.style.opacity = '1';
+    });
+}
     function onImageError() {
         if (state.retryCount < 2) {
             state.retryCount++;
