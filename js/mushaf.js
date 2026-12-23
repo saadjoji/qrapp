@@ -92,38 +92,7 @@ async function renderWarshPage(pageNum) {
 
     state.imgLoaded = true;
 }
-// بيانات المصحف النصي برواية ورش عن نافع
-const WARSH_DATA_URL = './mushaf-warsh.json';
-let warshData = null;
-let warshDataPromise = null;
 
-async function loadWarshData() {
-    if (warshData) return warshData;
-
-    if (!warshDataPromise) {
-        warshDataPromise = fetch(WARSH_DATA_URL)
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error('تعذر تحميل بيانات مصحف ورش');
-                }
-                return response.json();
-            })
-            .then(json => {
-                if (!json?.data?.surahs) {
-                    throw new Error('بنية بيانات مصحف ورش غير صحيحة');
-                }
-
-                warshData = json.data;
-                return warshData;
-            })
-            .catch(error => {
-                warshDataPromise = null;
-                throw error;
-            });
-    }
-
-    return warshDataPromise;
-}
     // Surah start pages (Uthmani Mushaf, standard 604-page edition)
     const SURAH_PAGES = [
         1,   2,   50,  77,  106, 128, 151, 177, 187, 208,
