@@ -84,10 +84,7 @@
         // عرض آيات الصفحة حسب بيانات ورش
         for (const surah of data.surahs) {
             for (const ayah of surah.ayahs) {
-
-                if (Number(ayah.page_number) !== pageNumber) {
-                    continue;
-                }
+                
 
                 // بسملة بداية السورة باستثناء الفاتحة والتوبة
                 if (
