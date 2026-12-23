@@ -199,8 +199,7 @@ if (Number(pageNum) === 1) {
             fragment.appendChild(bismillah);
         }
 
-        if (Number(ayah.page_number) !== Number(pageNum)) {
-            continue;
+    
         }
 
         const ayahSpan = document.createElement('span');
