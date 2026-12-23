@@ -75,53 +75,7 @@ async function loadWarshData() {
                     continue;
                 }
 
-                // بسملة بداية السورة باستثناء الفاتحة والتوبة
-                if (
-                    Number(ayah.number) === 1 &&
-                    Number(surah.id) !== 1 &&
-                    Number(surah.id) !== 9 &&
-                    data.bismillah
-                ) {
-                    const bismillah = document.createElement('div');
-                    bismillah.className = 'warsh-bismillah';
-                    bismillah.textContent = String(data.bismillah).trim();
-                    fragment.appendChild(bismillah);
-                }
-
-                // نص الآية
-                const ayahSpan = document.createElement('span');
-                ayahSpan.className = 'warsh-ayah';
-                ayahSpan.textContent = ayah.text || '';
-                fragment.appendChild(ayahSpan);
-
-                // علامة الآية
-                if (ayah.marker) {
-                    const markerSpan = document.createElement('span');
-                    markerSpan.className = 'warsh-marker';
-                    markerSpan.textContent = ayah.marker;
-                    fragment.appendChild(markerSpan);
-                }
-
-                fragment.appendChild(document.createTextNode(' '));
-                ayahCount++;
-            }
-        }
-
-        if (ayahCount === 0) {
-            throw new Error('لا توجد آيات مسجلة لهذه الصفحة');
-        }
-
-        container.replaceChildren(fragment);
-        container.hidden = false;
-        container.style.display = 'block';
-
-        if (el.pageImg) {
-            el.pageImg.style.display = 'none';
-        }
-
-        state.imgLoaded = true;
-    }
-
+                
     // Surah start pages (Uthmani Mushaf, standard 604-page edition)
     const SURAH_PAGES = [
         1,   2,   50,  77,  106, 128, 151, 177, 187, 208,
