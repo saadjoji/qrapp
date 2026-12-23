@@ -54,13 +54,27 @@ async function renderWarshPage(pageNum) {
     }
 
     const fragment = document.createDocumentFragment();
-    // إضافة البسملة في بداية الفاتحة
-if (Number(pageNum) === 1 && data.bismillah) {
+ // إضافة بسملة ورش في بداية الفاتحة
+if (Number(pageNum) === 1) {
     const bismillah = document.createElement('div');
+
     bismillah.className = 'warsh-bismillah';
-    bismillah.textContent = data.bismillah;
-    bismillah.style.textAlign = 'center';
-    bismillah.style.marginBottom = '18px';
+    bismillah.textContent = String(data.bismillah || '').trim();
+
+    bismillah.style.cssText = `
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        text-align: center;
+        direction: rtl;
+        font-family: 'UthmanicWarsh', serif;
+        font-size: 30px;
+        line-height: 2.2;
+        color: #222;
+        margin: 0 auto 24px;
+        width: 100%;
+    `;
+
     fragment.appendChild(bismillah);
 }
     let ayahCount = 0;
