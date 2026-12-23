@@ -4902,18 +4902,28 @@ input[type=range]::-moz-range-thumb {
     font-family: 'UthmanicWarsh', serif;
     white-space: nowrap;
 }
-/* مصحف ورش عن نافع */
+
+/* خط مصحف ورش عن نافع */
 @font-face {
     font-family: 'UthmanicWarsh';
     src: url('../UthmanicWarsh-v-3.0.woff2') format('woff2');
-    font-display: swap;
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
 }
 
+/* عرض النص القرآني */
 #mushafTextPage {
     direction: rtl;
-    font-family: 'UthmanicWarsh', serif;
+    font-family: 'UthmanicWarsh', serif !important;
     font-size: 30px;
-    line-height: 2.2;
+    font-weight: 400;
+    line-height: 2.4;
+    letter-spacing: normal !important;
+    word-spacing: normal;
+    font-kerning: normal;
+    font-variant-ligatures: normal;
+    font-synthesis: none;
     text-align: justify;
     color: #222;
     background: #fff;
@@ -4921,6 +4931,9 @@ input[type=range]::-moz-range-thumb {
     width: 100%;
     min-height: 100%;
     box-sizing: border-box;
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: normal;
 }
 
 #mushafTextPage[hidden] {
@@ -4929,5 +4942,9 @@ input[type=range]::-moz-range-thumb {
 
 #mushafTextPage .warsh-ayah,
 #mushafTextPage .warsh-marker {
-    font-family: 'UthmanicWarsh', serif;
+    font-family: 'UthmanicWarsh', serif !important;
+    letter-spacing: normal !important;
+    word-spacing: normal;
+    overflow-wrap: normal;
 }
+
