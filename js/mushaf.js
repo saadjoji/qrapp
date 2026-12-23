@@ -877,6 +877,12 @@ function cancelMushafDownload() {
         // Mode toggle
         el.modeToggleMushaf?.addEventListener('click', showMushafMode);
         el.modeToggleTafsir?.addEventListener('click', showTafsirMode);
+        // Full Mushaf offline download
+document.getElementById('mushafBtnDownloadAll')
+    ?.addEventListener('click', downloadFullMushaf);
+
+document.getElementById('mushafBtnCancelDownload')
+    ?.addEventListener('click', cancelMushafDownload);
 
         // Page navigation
         // RTL FIX: In Arabic Mushaf, the LEFT button (‹) moves FORWARD (next page = higher number)
