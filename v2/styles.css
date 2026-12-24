@@ -9,3 +9,5 @@ body.dark{--paper:#101d19;--ink:#e8eee8;--card:#182a23;--line:#2b3c34;--muted:#a
 @media(max-width:360px){.surah-list{grid-template-columns:1fr}.welcome h1{font-size:27px}.reader-tools{grid-template-columns:1fr}}
 
 .source-link{display:inline-block;margin:0 0 13px;color:#987642;font-size:11px;text-decoration:underline;text-underline-offset:3px}body.dark .source-link{color:#ddc18c}
+
+.reader-verses{margin-top:16px;display:grid;gap:12px}.ayah-card{padding:18px 16px 12px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.ayah-text{font:26px/2.15 Amiri,serif;text-align:justify;color:var(--ink);margin:0}.ayah-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:9px;margin-top:8px}.ayah-marker,.ayah-copy{border:0;background:var(--mint);color:var(--green);border-radius:10px;padding:6px 11px;font:inherit;font-size:10px;cursor:pointer}.ayah-copy{background:transparent;color:var(--muted)}
