@@ -18,6 +18,7 @@
 المراجع:
 - https://holyquran.shj.ae/news-details/119
 - https://holyquran.shj.ae/publications/warsh-aan-nafi
+- العارض الرقمي الرسمي لمجلد شرح رواية ورش: https://viewer.holyquran.shj.ae/series/12/volume/37
 - https://viewer.holyquran.shj.ae/series/12/volume/37
 - https://azhar.eg/details-multi-portal/ArtMID/3500/ArticleID/104719/
 
