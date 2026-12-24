@@ -1,4 +1,4 @@
-const CACHE_NAME = 'noor-quran-pwa-v20';
+const CACHE_NAME = 'noor-quran-pwa-v21';
 const MUSHAF_CACHE = 'mushaf-pages-v1';
 const API_CACHE = 'noor-quran-api-cache-v17';
 const MAX_MUSHAF_PAGES = 604;
@@ -7,6 +7,7 @@ const CORE_ASSETS = [
     './index.html',
     './mushaf-warsh.json',
     './UthmanicWarsh-v-3.0.woff2',
+    './UthmanicWarsh-v-3.0.ttf',
     './css/styles.css',
     './js/app.js',
     './js/data.js',
