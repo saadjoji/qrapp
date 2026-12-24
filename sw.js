@@ -1,6 +1,6 @@
-const CACHE_NAME = 'noor-quran-pwa-v16';
+const CACHE_NAME = 'noor-quran-pwa-v17';
 const MUSHAF_CACHE = 'mushaf-pages-v1';
-const API_CACHE = 'noor-quran-api-cache-v16';
+const API_CACHE = 'noor-quran-api-cache-v17';
 const MAX_MUSHAF_PAGES = 604;
 const CORE_ASSETS = [
     './',
@@ -76,7 +76,7 @@ self.addEventListener('fetch', (event) => {
         event.respondWith((async () => {
             const cache = await caches.open(CACHE_NAME);
             try {
-                const response = await fetch(event.request);
+                const response = await fetch(new Request(event.request, { cache: 'no-cache' }));
                 if (response && response.ok) await cache.put('./index.html', response.clone());
                 return response;
             } catch (error) {
@@ -123,7 +123,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith((async () => {
         const cache = await caches.open(CACHE_NAME);
         try {
-            const response = await fetch(event.request);
+            const response = await fetch(new Request(event.request, { cache: 'no-cache' }));
             if (response && response.ok && response.type !== 'opaque') {
                 await cache.put(event.request, response.clone());
             }
