@@ -1,6 +1,6 @@
-const CACHE_NAME = 'noor-quran-pwa-v15';
+const CACHE_NAME = 'noor-quran-pwa-v16';
 const MUSHAF_CACHE = 'mushaf-pages-v1';
-const API_CACHE = 'noor-quran-api-cache-v15';
+const API_CACHE = 'noor-quran-api-cache-v16';
 const MAX_MUSHAF_PAGES = 604;
 const CORE_ASSETS = [
     './',
@@ -117,19 +117,31 @@ self.addEventListener('fetch', (event) => {
     if (url.hostname.includes('timeapi.io')) return;
     if (url.hostname.includes('worldtimeapi.org')) return;
 
-    // ── Core assets (Cache-first) ─────────────────────────────────
-    event.respondWith(
-        caches.match(event.request).then((cached) => {
-            return cached || fetch(event.request).then((fetchRes) => {
-                if (!fetchRes || fetchRes.status !== 200 || fetchRes.type !== 'basic') {
-                    return fetchRes;
-                }
-                const clone = fetchRes.clone();
-                caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-                return fetchRes;
-            });
-        })
-    );
+    // ── Same-origin app files: network first, current-cache fallback ──
+    if (url.origin !== self.location.origin) return;
+
+    event.respondWith((async () => {
+        const cache = await caches.open(CACHE_NAME);
+        try {
+            const response = await fetch(event.request);
+            if (response && response.ok && response.type !== 'opaque') {
+                await cache.put(event.request, response.clone());
+            }
+            return response;
+        } catch (error) {
+            const cached = await cache.match(event.request, { ignoreSearch: true });
+            if (cached) return cached;
+
+            if (event.request.destination === 'document') {
+                return (await cache.match('./index.html')) ||
+                       new Response('تعذر تحميل التطبيق. تحقق من اتصال الإنترنت.', {
+                           status: 503,
+                           headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+                       });
+            }
+            return new Response('', { status: 503, statusText: 'Offline' });
+        }
+    })());
 });
 
 // ─── Mushaf Cache Strategy: Cache → Network → Cache ───────────────
