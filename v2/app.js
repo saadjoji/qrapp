@@ -30,7 +30,7 @@ async function openSurah(i){
  $('readerSurah').textContent='سورة '+surahs[i][0];$('readerMeta').textContent=surahs[i][1]+' · '+num(surahs[i][2])+' آيات';
  $('bookmarkSurah').textContent=read(KEYS.saved,[]).includes(i)?'★ في المحفوظات':'☆ أضف للمحفوظات';
  $('readerVerses').hidden=true;$('readerVerses').replaceChildren();$('readerNotice').hidden=false;showView('readerView');
- try{await loadQuranCorpus();renderReader();if(currentAyah>1)setTimeout(()=>document.getElementById('ayah-'+(i+1)+'-'+currentAyah)?.scrollIntoView({behavior:'smooth',block:'center'}),100)}
+ try{await loadQuranCorpus();const targetAyah=currentAyah;renderReader();if(targetAyah>1)setTimeout(()=>document.getElementById('ayah-'+(i+1)+'-'+targetAyah)?.scrollIntoView({behavior:'smooth',block:'center'}),100)}
  catch(error){$('readerNotice').hidden=false;$('readerNotice').querySelector('h2').textContent='النص القرآني لم يُعتمد بعد';$('readerNotice').querySelector('p').textContent=error.message+' لن نعرض نصاً غير موثوق.'}
 }
 function savePosition(){localStorage.setItem(KEYS.last,JSON.stringify({index:currentSurah,ayah:currentAyah}));updateLast();toast('تم حفظ موضعك عند الآية '+num(currentAyah))}
