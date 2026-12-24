@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123d32"><meta name="description" content="نور القرآن - تجربة هادئة لقراءة القرآن الكريم">
+<title>نور القرآن | الإصدار الثاني</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="app-shell">
+<header class="topbar">
+  <a class="brand" href="#" aria-label="نور القرآن"><span class="brand-mark">ن</span><span><b>نور القرآن</b><small>رفيق تلاوتك</small></span></a>
+  <div class="top-actions"><button class="icon-btn" id="themeBtn" aria-label="تغيير المظهر"><span id="themeIcon">☾</span></button><button class="avatar" aria-label="الإعدادات">⌘</button></div>
+</header>
+<main>
+<section class="welcome"><div><span class="eyebrow">السَّلَامُ عَلَيْكُمْ</span><h1>أنِر قلبك<br><em>بكلام الله</em></h1><p>اجعل لك من القرآن نوراً كل يوم.</p></div><div class="ornament" aria-hidden="true">۞</div></section>
+<section class="daily-card">
+ <div class="daily-head"><span>آية اليوم</span><span class="tag">تدبّر</span></div>
+ <div class="daily-ayah">﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾</div>
+ <div class="daily-foot"><span>سورة الرعد · ٢٨</span><button class="text-btn" id="copyAyah">نسخ الآية ↗</button></div>
+</section>
+<section class="continue-section">
+ <div class="section-title"><div><span class="eyebrow">واصل رحلتك</span><h2>متابعة القراءة</h2></div><span class="soft-icon">◷</span></div>
+ <button class="continue-card" id="continueBtn"><span class="book-icon">۞</span><span class="continue-info"><b id="lastSurah">سورة الفاتحة</b><small id="lastMeta">الآية ١ · آخر موضع قراءة</small><span class="progress"><i id="progressBar"></i></span></span><span class="arrow">←</span></button>
+</section>
+<section class="surah-section" id="surahSection">
+ <div class="section-title"><div><span class="eyebrow">تصفّح المصحف</span><h2>السور</h2></div><span class="count">١١٤ سورة</span></div>
+ <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="ابحث عن سورة..." autocomplete="off"></label>
+ <div class="filter-row"><button class="filter active" data-filter="all">الكل</button><button class="filter" data-filter="meccan">مكية</button><button class="filter" data-filter="medinan">مدنية</button></div>
+ <div class="surah-list" id="surahList"></div>
+</section>
+<section class="quote"><span>۞</span><p>«خيركم من تعلّم القرآن وعلّمه»</p><small>صحيح البخاري</small></section>
+</main>
+<nav class="bottom-nav" aria-label="التنقل الرئيسي"><button class="nav-item selected" data-target="home"><span>⌂</span><small>الرئيسية</small></button><button class="nav-item" data-target="surahSection"><span>▤</span><small>المصحف</small></button><button class="nav-item" data-target="saved"><span>☆</span><small>المحفوظات</small></button><button class="nav-item" data-target="settings"><span>⚙</span><small>الإعدادات</small></button></nav>
+<div class="toast" id="toast" role="status"></div>
+</div>
+<script src="./app.js" defer></script>
+</body></html>
