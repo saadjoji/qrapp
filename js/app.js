@@ -1891,7 +1891,9 @@ document.addEventListener('DOMContentLoaded', () => {
     localStorage.setItem('usage', JSON.stringify(usageStats));
 
     if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js').catch(console.error);
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+            .then((registration) => registration.update())
+            .catch((error) => console.warn('تعذر تحديث التطبيق:', error));
     }
 
     loadSurahs();
