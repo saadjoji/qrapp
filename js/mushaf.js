@@ -119,7 +119,14 @@ async function renderWarshPage(pageNum) {
             if (ayah.marker) {
                 const markerSpan = document.createElement('span');
                 markerSpan.className = 'warsh-marker';
-                markerSpan.textContent = ayah.marker;
+
+                // رموز علامات الآيات في بيانات ورش تبدأ من FC00 كعلامة بلا رقم،
+                // بينما FC01 يعرض الرقم 1؛ لذلك نزيح الرمز درجة واحدة.
+                const markerCodePoint = ayah.marker.codePointAt(0);
+                markerSpan.textContent = Number.isInteger(markerCodePoint)
+                    ? String.fromCodePoint(markerCodePoint + 1)
+                    : ayah.marker;
+
                 fragment.appendChild(markerSpan);
             }
 
