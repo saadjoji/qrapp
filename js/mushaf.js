@@ -66,7 +66,7 @@ async function renderWarshPage(pageNum) {
             display: block !important;
             text-align: center;
             direction: rtl;
-            font-family: 'UthmanicWarsh', serif;
+            font-family: 'Noto Naskh Arabic', 'Amiri', serif;
             font-size: 30px;
             line-height: 2.2;
             margin: 0 auto 24px;
@@ -99,7 +99,7 @@ async function renderWarshPage(pageNum) {
                     display: block !important;
                     text-align: center;
                     direction: rtl;
-                    font-family: 'UthmanicWarsh', serif;
+                    font-family: 'Noto Naskh Arabic', 'Amiri', serif;
                     font-size: 30px;
                     line-height: 2.2;
                     margin: 18px auto;
