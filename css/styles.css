@@ -1,3 +1,11 @@
+@font-face {
+    font-family: 'UthmanicWarsh';
+    src: url('../UthmanicWarsh-v-3.0.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
 :root {
     /* Base Font Sizing for Accessibility */
     --font-scale: 1;
@@ -4869,7 +4877,7 @@ input[type=range]::-moz-range-thumb {
 /* صفحة المصحف النصية */
 #mushafTextPage {
     direction: rtl;
-    font-family: 'Noto Naskh Arabic', 'Amiri', serif;
+    font-family: 'UthmanicWarsh', serif;
     font-size: 30px;
     line-height: 2.2;
     text-align: justify;
@@ -4893,7 +4901,7 @@ input[type=range]::-moz-range-thumb {
 }
 
 #mushafTextPage .warsh-marker {
-    font-family: 'Noto Naskh Arabic', 'Amiri', serif;
+    font-family: 'UthmanicWarsh', serif;
     white-space: nowrap;
 }
 
@@ -4901,7 +4909,7 @@ input[type=range]::-moz-range-thumb {
 /* عرض النص القرآني */
 #mushafTextPage {
     direction: rtl;
-    font-family: 'Noto Naskh Arabic', 'Amiri', serif !important;
+    font-family: 'UthmanicWarsh', serif !important;
     font-size: 30px;
     font-weight: 400;
     line-height: 2.4;
@@ -4928,7 +4936,7 @@ input[type=range]::-moz-range-thumb {
 
 #mushafTextPage .warsh-ayah,
 #mushafTextPage .warsh-marker {
-    font-family: 'Noto Naskh Arabic', 'Amiri', serif !important;
+    font-family: 'UthmanicWarsh', serif !important;
     letter-spacing: normal !important;
     word-spacing: normal;
     overflow-wrap: normal;
