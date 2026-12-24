@@ -1,30 +1,35 @@
-const CACHE_NAME = 'noor-quran-pwa-v14';
+const CACHE_NAME = 'noor-quran-pwa-v15';
 const MUSHAF_CACHE = 'mushaf-pages-v1';
-const API_CACHE = 'noor-quran-api-cache-v14';
+const API_CACHE = 'noor-quran-api-cache-v15';
 const MAX_MUSHAF_PAGES = 604;
 const CORE_ASSETS = [
     './',
     './index.html',
     './mushaf-warsh.json',
-    './UthmanicWarsh-v-3.0.woff2',
     './css/styles.css',
     './js/app.js',
     './js/data.js',
     './js/mushaf.js',
     './js/sync-engine.js',
     './manifest.json',
-    './icons/icon.svg',
-    'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap'
+    './icons/icon.svg'
 ];
 
-// ─── Install: cache core assets ────────────────────────────────────
+// ─── Install: cache core assets safely ────────────────────────────
 self.addEventListener('install', (event) => {
-    event.waitUntil(
-        caches.open(CACHE_NAME).then((cache) => {
-            return cache.addAll(CORE_ASSETS);
-        })
-    );
-    self.skipWaiting();
+    event.waitUntil((async () => {
+        const cache = await caches.open(CACHE_NAME);
+        // Cache assets independently: one unavailable file cannot block the update.
+        await Promise.allSettled(CORE_ASSETS.map(async (asset) => {
+            try {
+                const response = await fetch(new Request(asset, { cache: 'reload' }));
+                if (response && response.ok) await cache.put(asset, response.clone());
+            } catch (error) {
+                console.warn('تعذر تخزين ملف التطبيق:', asset, error);
+            }
+        }));
+        await self.skipWaiting();
+    })());
 });
 
 // ─── Activate: clean old caches ────────────────────────────────────
@@ -34,7 +39,12 @@ self.addEventListener('activate', (event) => {
             return Promise.all(
                 cacheNames.map((cache) => {
                     // Keep mushaf cache and new caches, delete old ones
-                    if (cache !== CACHE_NAME && cache !== MUSHAF_CACHE && cache !== API_CACHE) {
+                    if (
+                        cache !== CACHE_NAME &&
+                        cache !== MUSHAF_CACHE &&
+                        cache !== API_CACHE &&
+                        (cache.startsWith('noor-quran-pwa-') || cache.startsWith('noor-quran-api-cache-'))
+                    ) {
                         return caches.delete(cache);
                     }
                 })
@@ -60,6 +70,26 @@ self.addEventListener('fetch', (event) => {
     if (event.request.method !== 'GET') return;
 
     const url = new URL(event.request.url);
+
+    // ── HTML navigation: network first, cached fallback ───────────
+    if (event.request.mode === 'navigate') {
+        event.respondWith((async () => {
+            const cache = await caches.open(CACHE_NAME);
+            try {
+                const response = await fetch(event.request);
+                if (response && response.ok) await cache.put('./index.html', response.clone());
+                return response;
+            } catch (error) {
+                return (await cache.match('./index.html')) ||
+                       (await cache.match('./')) ||
+                       new Response('تعذر فتح التطبيق دون اتصال بالإنترنت.', {
+                           status: 503,
+                           headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+                       });
+            }
+        })());
+        return;
+    }
 
     // ── Mushaf page images (GitHub raw CDN) ──────────────────────
     if (url.hostname === 'raw.githubusercontent.com' && url.pathname.includes('/nawafalqari/ayah/')) {
