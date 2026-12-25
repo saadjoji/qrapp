@@ -103,3 +103,179 @@ if (installButton) {
 }
 syncInstallButton();
 window.matchMedia('(display-mode: standalone)').addEventListener?.('change', syncInstallButton);
+
+
+// Location-aware prayer times and in-app Adhan.
+const PRAYER_KEYS = {
+  location: 'noor-v2-location',
+  adhan: 'noor-v2-adhan-enabled',
+  lastAlert: 'noor-v2-last-adhan-alert'
+};
+const prayerNames = [
+  ['الفجر','Fajr'],['الشروق','Sunrise'],['الظهر','Dhuhr'],
+  ['العصر','Asr'],['المغرب','Maghrib'],['العشاء','Isha']
+];
+let prayerData = null;
+let prayerTimer = null;
+let prayerBusy = false;
+const prayerAudio = $('adhanAudio');
+
+function savedLocation(){ return read(PRAYER_KEYS.location, null); }
+function setPrayerStatus(message){ if($('prayerStatus')) $('prayerStatus').textContent = message; }
+function prayerDateString(date){
+  return String(date.getDate()).padStart(2,'0')+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+date.getFullYear();
+}
+function prayerTimeText(value, timezone){
+  const d = new Date(value);
+  if(Number.isNaN(d.getTime())) return '--:--';
+  try { return new Intl.DateTimeFormat('ar-DZ',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:timezone}).format(d); }
+  catch { return new Intl.DateTimeFormat('ar-DZ',{hour:'2-digit',minute:'2-digit',hour12:false}).format(d); }
+}
+async function reverseLocation(lat, lon){
+  try {
+    const url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon)+'&zoom=10&addressdetails=1';
+    const response = await fetch(url, {headers:{'Accept':'application/json'}});
+    if(!response.ok) throw new Error('reverse geocoding unavailable');
+    const data = await response.json();
+    const a = data.address || {};
+    const city = a.city || a.town || a.village || a.municipality || a.county || a.state || '';
+    return {city:city, country:a.country || '', countryCode:(a.country_code || '').toUpperCase()};
+  } catch { return {city:'',country:'',countryCode:''}; }
+}
+function updatePrayerLocationText(location){
+  const label = [location.city,location.country].filter(Boolean).join('، ') || 'موقعك الحالي';
+  $('prayerLocation').textContent = label;
+  $('settingsLocation').textContent = label + ' · ' + Number(location.lat).toFixed(4) + ', ' + Number(location.lon).toFixed(4);
+}
+async function loadPrayerTimes(location){
+  if(prayerBusy) return;
+  prayerBusy = true;
+  setPrayerStatus('جارٍ حساب المواقيت حسب موقعك الدقيق…');
+  try {
+    const date = prayerDateString(new Date());
+    const params = new URLSearchParams({
+      latitude:String(location.lat),
+      longitude:String(location.lon),
+      iso8601:'true'
+    });
+    // Use Algeria's official preset when reverse geocoding identifies DZ.
+    // Else leave method unset so AlAdhan selects the nearest local authority.
+    if(location.countryCode === 'DZ') params.set('method','19');
+    const response = await fetch('https://api.aladhan.com/v1/timings/'+date+'?'+params.toString(), {cache:'no-store'});
+    if(!response.ok) throw new Error('تعذر جلب مواقيت الصلاة حالياً.');
+    const payload = await response.json();
+    if(payload.code !== 200 || !payload.data || !payload.data.timings) throw new Error('استجابة مواقيت الصلاة غير مكتملة.');
+    const data = payload.data;
+    const timezone = (data.meta && data.meta.timezone) || Intl.DateTimeFormat().resolvedOptions().timeZone;
+    prayerData = {timings:data.timings,timezone:timezone,method:data.meta && data.meta.method};
+    renderPrayerTimes();
+    const methodName = prayerData.method && prayerData.method.name ? prayerData.method.name : 'الطريقة الأقرب لموقعك';
+    $('prayerMethod').textContent = methodName + ' · التوقيت المحلي';
+    setPrayerStatus('الموقع محدد عبر GPS. قد تختلف الدقائق قليلاً عن رزنامة المسجد المحلي.');
+    checkPrayerMoment();
+    if(prayerTimer) clearInterval(prayerTimer);
+    prayerTimer = setInterval(checkPrayerMoment, 15000);
+  } catch(error) {
+    setPrayerStatus(error.message || 'حدث خطأ أثناء حساب المواقيت.');
+    $('nextPrayer').textContent = 'تعذر تحميل المواقيت';
+  } finally { prayerBusy = false; }
+}
+function renderPrayerTimes(){
+  if(!prayerData) return;
+  const container = $('prayerTimes');
+  container.replaceChildren();
+  prayerNames.forEach(item => {
+    const span = document.createElement('span');
+    const name = document.createElement('span');
+    name.textContent = item[0];
+    const time = document.createElement('b');
+    time.textContent = prayerTimeText(prayerData.timings[item[1]],prayerData.timezone);
+    span.append(name,time);
+    container.append(span);
+  });
+  const now = Date.now();
+  const upcoming = prayerNames.filter(item => item[1] !== 'Sunrise').map(item => ({
+    name:item[0], key:item[1], at:new Date(prayerData.timings[item[1]]).getTime()
+  })).filter(item => Number.isFinite(item.at) && item.at > now).sort((a,b)=>a.at-b.at)[0];
+  if(upcoming) $('nextPrayer').textContent = 'الصلاة القادمة: ' + upcoming.name + ' · ' + prayerTimeText(prayerData.timings[upcoming.key],prayerData.timezone);
+  else $('nextPrayer').textContent = 'تم عرض مواقيت اليوم · حدّث الصفحة غداً';
+}
+function checkPrayerMoment(){
+  if(!prayerData) return;
+  const now = Date.now();
+  for(const item of prayerNames){
+    if(item[1] === 'Sunrise') continue;
+    const at = new Date(prayerData.timings[item[1]]).getTime();
+    if(!Number.isFinite(at) || now < at || now-at > 45000) continue;
+    const key = new Date(at).toISOString() + ':' + item[1];
+    if(localStorage.getItem(PRAYER_KEYS.lastAlert) === key) continue;
+    localStorage.setItem(PRAYER_KEYS.lastAlert,key);
+    const enabled = localStorage.getItem(PRAYER_KEYS.adhan) === '1';
+    if(enabled) playAdhanAtPrayer(item[0]);
+    if('Notification' in window && Notification.permission === 'granted'){
+      try { new Notification('حان وقت صلاة ' + item[0], {body:'حيّ على الصلاة، حيّ على الفلاح',icon:'./icon.svg',tag:key}); } catch {}
+    }
+  }
+  renderPrayerTimes();
+}
+async function playAdhanAtPrayer(name){
+  if(!prayerAudio) return;
+  try {
+    prayerAudio.currentTime = 0;
+    await prayerAudio.play();
+    toast('حان الآن وقت صلاة ' + name);
+  } catch {
+    toast('حان وقت الصلاة ' + name + '؛ اضغط «تشغيل» لتجربة الأذان والسماح بالصوت.');
+  }
+}
+function setAdhanSwitch(enabled){
+  localStorage.setItem(PRAYER_KEYS.adhan,enabled?'1':'0');
+  $('adhanSwitch').setAttribute('aria-checked',String(enabled));
+}
+function requestDeviceLocation(){
+  if(!navigator.geolocation){
+    setPrayerStatus('هذا المتصفح لا يدعم تحديد الموقع.');
+    return;
+  }
+  setPrayerStatus('نطلب إذن الموقع من جهازك…');
+  navigator.geolocation.getCurrentPosition(async position => {
+    const lat = position.coords.latitude;
+    const lon = position.coords.longitude;
+    const place = await reverseLocation(lat,lon);
+    const location = {lat:lat,lon:lon,city:place.city,country:place.country,countryCode:place.countryCode,accuracy:position.coords.accuracy,updatedAt:Date.now()};
+    localStorage.setItem(PRAYER_KEYS.location,JSON.stringify(location));
+    updatePrayerLocationText(location);
+    await loadPrayerTimes(location);
+  }, error => {
+    const messages = {
+      1:'لم تسمح بإذن الموقع. فعّل إذن الموقع من إعدادات المتصفح.',
+      2:'تعذر تحديد موقعك. تحقق من GPS أو اتصال الإنترنت.',
+      3:'انتهت مهلة تحديد الموقع. حاول مرة أخرى.'
+    };
+    setPrayerStatus(messages[error.code] || 'تعذر تحديد الموقع.');
+  }, {enableHighAccuracy:true,timeout:20000,maximumAge:60000});
+}
+$('locateBtn').addEventListener('click',requestDeviceLocation);
+$('settingsLocate').addEventListener('click',requestDeviceLocation);
+$('adhanSwitch').addEventListener('click',()=>setAdhanSwitch($('adhanSwitch').getAttribute('aria-checked')!=='true'));
+$('testAdhan').addEventListener('click',async()=>{
+  try { prayerAudio.currentTime=0; await prayerAudio.play(); toast('بدأ تشغيل الأذان'); }
+  catch { toast('تعذر تشغيل الصوت. تحقق من اتصال الإنترنت.'); }
+});
+$('notifyBtn').addEventListener('click',async()=>{
+  if(!('Notification' in window)){toast('الإشعارات غير مدعومة في هذا المتصفح');return;}
+  const permission = await Notification.requestPermission();
+  $('notifyBtn').textContent = permission === 'granted' ? 'مفعّلة' : 'إعادة المحاولة';
+  toast(permission === 'granted' ? 'تم تفعيل إشعارات الصلاة' : 'لم يتم منح إذن الإشعارات');
+});
+setAdhanSwitch(localStorage.getItem(PRAYER_KEYS.adhan)==='1');
+$('notifyBtn').textContent = ('Notification' in window && Notification.permission==='granted') ? 'مفعّلة' : 'تفعيل';
+const initialLocation = savedLocation();
+if(initialLocation){
+  updatePrayerLocationText(initialLocation);
+  loadPrayerTimes(initialLocation);
+} else {
+  $('prayerLocation').textContent='لم يتم تحديد الموقع بعد';
+  $('settingsLocation').textContent='لم يتم تحديد الموقع';
+  setPrayerStatus('اضغط «تحديد موقعي» واسمح للمتصفح باستخدام GPS لعرض مواقيت منطقتك.');
+}
