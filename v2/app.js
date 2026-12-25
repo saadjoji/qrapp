@@ -49,3 +49,52 @@ document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',(
 document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.view;showView(id);if(b.hasAttribute('data-scroll-surahs'))$('surahList').scrollIntoView({behavior:'smooth',block:'start'})}));
 $('resetProgress').addEventListener('click',()=>{if(!confirm('هل تريد مسح موضع القراءة وجميع المحفوظات من هذا الجهاز؟'))return;localStorage.removeItem(KEYS.last);localStorage.removeItem(KEYS.saved);updateLast();renderSaved();toast('تم مسح بيانات القراءة والمحفوظات')});
 if(localStorage.getItem(KEYS.dark)==='1')document.body.classList.add('dark');$('themeBtn').textContent=document.body.classList.contains('dark')?'☀':'☾';updateLast();renderSurahs();syncThemeSwitch();
+
+
+// PWA installation: native prompt on supported browsers, guided setup on iOS.
+let deferredInstallPrompt = null;
+const installButton = $('installBtn');
+const isStandaloneApp = () =>
+  window.matchMedia('(display-mode: standalone)').matches ||
+  window.navigator.standalone === true;
+const isIOSDevice = /iphone|ipad|ipod/i.test(window.navigator.userAgent) ||
+  (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
+
+function syncInstallButton() {
+  if (!installButton) return;
+  installButton.hidden = isStandaloneApp() || (!deferredInstallPrompt && !isIOSDevice);
+}
+
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  syncInstallButton();
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  syncInstallButton();
+  toast('تم تثبيت نور القرآن بنجاح');
+});
+
+if (installButton) {
+  installButton.addEventListener('click', async () => {
+    if (isStandaloneApp()) {
+      syncInstallButton();
+      return;
+    }
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      syncInstallButton();
+      if (choice && choice.outcome === 'accepted') toast('بدأ تثبيت نور القرآن');
+      return;
+    }
+    if (isIOSDevice) {
+      alert('لتثبيت نور القرآن على iPhone أو iPad:\\n1. افتح الصفحة في Safari.\\n2. اضغط زر المشاركة.\\n3. اختر «إضافة إلى الشاشة الرئيسية».\\n4. اضغط «إضافة».');
+    }
+  });
+}
+syncInstallButton();
+window.matchMedia('(display-mode: standalone)').addEventListener?.('change', syncInstallButton);
