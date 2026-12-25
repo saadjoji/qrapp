@@ -1,5 +1,89 @@
-const CACHE='noor-quran-v2-shell-4';
-const FILES=['./','./index.html','./styles.css','./app.js','./manifest.webmanifest','./icon.svg'];
-self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',event=>{const req=event.request;if(req.method!=='GET'||new URL(req.url).origin!==self.location.origin)return;event.respondWith(caches.match(req).then(cached=>cached||fetch(req).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(req,copy))}return response}).catch(()=>req.mode==='navigate'?caches.match('./index.html'):Response.error())))});
+/* Noor Quran V2 — resilient offline shell.
+ * Inspired by proven PWA caching patterns; no external Quran text is cached
+ * unless it is explicitly requested by the app.
+ */
+const CACHE_PREFIX = 'noor-quran-v2-';
+const SHELL_CACHE = CACHE_PREFIX + 'shell-5';
+const SHELL_FILES = [
+  './',
+  './index.html',
+  './styles.css',
+  './app.js',
+  './manifest.webmanifest',
+  './icon.svg'
+];
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(SHELL_CACHE);
+    // A single missing optional resource must not prevent installation.
+    await Promise.all(SHELL_FILES.map(async file => {
+      try {
+        const response = await fetch(file, { cache: 'reload' });
+        if (response.ok) await cache.put(file, response);
+      } catch (error) {
+        console.warn('[Noor Quran] Pre-cache skipped:', file, error);
+      }
+    }));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names
+      .filter(name => name.startsWith(CACHE_PREFIX) && name !== SHELL_CACHE)
+      .map(name => caches.delete(name)));
+    await self.clients.claim();
+  })());
+});
+
+async function networkFirst(request) {
+  const cache = await caches.open(SHELL_CACHE);
+  try {
+    const response = await fetch(request);
+    if (response && response.ok) {
+      await cache.put('./index.html', response.clone());
+    }
+    return response;
+  } catch (error) {
+    const cached = await cache.match(request, { ignoreSearch: true });
+    return cached || cache.match('./index.html');
+  }
+}
+
+async function cacheFirst(request) {
+  const cache = await caches.open(SHELL_CACHE);
+  const cached = await cache.match(request);
+  if (cached) {
+    // Refresh the cached copy in the background for the next visit.
+    fetch(request).then(response => {
+      if (response && response.ok) return cache.put(request, response);
+    }).catch(() => {});
+    return cached;
+  }
+  try {
+    const response = await fetch(request);
+    if (response && response.ok) await cache.put(request, response.clone());
+    return response;
+  } catch (error) {
+    return Response.error();
+  }
+}
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (request.mode === 'navigate') {
+    event.respondWith(networkFirst(request));
+    return;
+  }
+
+  // Keep the app shell available offline; Quran corpus files are not
+  // fabricated or substituted by the service worker.
+  event.respondWith(cacheFirst(request));
+});
