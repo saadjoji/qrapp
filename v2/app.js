@@ -51,7 +51,7 @@ $('resetProgress').addEventListener('click',()=>{if(!confirm('هل تريد مس
 if(localStorage.getItem(KEYS.dark)==='1')document.body.classList.add('dark');$('themeBtn').textContent=document.body.classList.contains('dark')?'☀':'☾';updateLast();renderSurahs();syncThemeSwitch();
 
 
-// PWA installation: native prompt on supported browsers, guided setup on iOS.
+// PWA installation: keep the button visible in browsers that may install from their menu.
 let deferredInstallPrompt = null;
 const installButton = $('installBtn');
 const isStandaloneApp = () =>
@@ -62,7 +62,8 @@ const isIOSDevice = /iphone|ipad|ipod/i.test(window.navigator.userAgent) ||
 
 function syncInstallButton() {
   if (!installButton) return;
-  installButton.hidden = isStandaloneApp() || (!deferredInstallPrompt && !isIOSDevice);
+  // Do not hide the in-page button just because beforeinstallprompt has not fired.
+  installButton.hidden = isStandaloneApp();
 }
 
 window.addEventListener('beforeinstallprompt', event => {
@@ -92,7 +93,11 @@ if (installButton) {
       return;
     }
     if (isIOSDevice) {
-      alert('لتثبيت نور القرآن على iPhone أو iPad:\n1. افتح الصفحة في Safari.\n2. اضغط زر المشاركة.\n3. اختر «إضافة إلى الشاشة الرئيسية».\n4. اضغط «إضافة».');
+      alert('لتثبيت نور القرآن على iPhone أو iPad:\\n1. افتح الصفحة في Safari.\\n2. اضغط زر المشاركة.\\n3. اختر «إضافة إلى الشاشة الرئيسية».\\n4. اضغط «إضافة».');
+    } else if (!window.isSecureContext) {
+      alert('لتثبيت نور القرآن، افتح الموقع من رابط آمن يبدأ بـ https://.');
+    } else {
+      alert('التثبيت المباشر غير متاح من هذا المتصفح حالياً. افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');
     }
   });
 }
