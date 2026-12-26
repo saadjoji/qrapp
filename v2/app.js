@@ -6,7 +6,31 @@ const KEYS={last:'noor-v2-last',saved:'noor-v2-saved',dark:'noor-v2-dark'};
 let filter='all',currentSurah=0,currentAyah=1,quranCorpus=null,corpusPromise=null,readingObserver=null;
 function read(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v??fallback}catch{return fallback}}
 function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(window.__noorToast);window.__noorToast=setTimeout(()=>el.classList.remove('show'),2300)}
-function resetViewScroll(view){const html=document.documentElement,shell=document.querySelector('.app-shell');const oldBehavior=html.style.scrollBehavior;html.style.scrollBehavior='auto';const reset=()=>{const root=document.scrollingElement||html;if(shell)shell.scrollTop=0;root.scrollTop=0;html.scrollTop=0;document.body.scrollTop=0;window.scrollTo(0,0);if(view){view.scrollTop=0;view.querySelectorAll('*').forEach(el=>{if(el.scrollHeight>el.clientHeight)el.scrollTop=0})}};reset();requestAnimationFrame(()=>{reset();html.style.scrollBehavior=oldBehavior})}function showView(id){const views=[...document.querySelectorAll('.view')];views.forEach(v=>{const active=v.id===id;v.classList.toggle('active',active);v.hidden=!active});document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('selected',b.dataset.view===id||(id==='readerView'&&b.dataset.view==='homeView')));const activeView=document.getElementById(id);resetViewScroll(activeView);if(id==='savedView')renderSaved();if(id==='settingsView')syncThemeSwitch()}
+function resetViewScroll(view){
+  const content=$('appContent');
+  const reset=()=>{
+    if(content)content.scrollTop=0;
+    if(view)view.scrollTop=0;
+  };
+  reset();
+  requestAnimationFrame(reset);
+}
+function showView(id){
+  const views=[...document.querySelectorAll('.view')];
+  views.forEach(view=>{
+    const active=view.id===id;
+    view.classList.toggle('active',active);
+    view.hidden=!active;
+    view.setAttribute('aria-hidden',String(!active));
+  });
+  document.querySelectorAll('.nav-item').forEach(button=>
+    button.classList.toggle('selected',
+      button.dataset.view===id||(id==='readerView'&&button.dataset.view==='homeView'))
+  );
+  resetViewScroll(document.getElementById(id));
+  if(id==='savedView')renderSaved();
+  if(id==='settingsView')syncThemeSwitch();
+}
 function normalizeArabicSearch(value){return String(value||'').normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ؤ/g,'و').replace(/[ئى]/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim()}
 function normalizeSearchDigits(value){return String(value||'').replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))}
 function renderSurahs(){const list=$('surahList'),q=normalizeArabicSearch($('searchInput').value),numberQuery=normalizeSearchDigits(q);list.replaceChildren();surahs.forEach((s,i)=>{if((filter==='all'||(filter==='meccan'?s[1]==='مكية':s[1]==='مدنية'))&&(!q||normalizeArabicSearch(s[0]).includes(q)||(numberQuery&&String(i+1)===numberQuery))){const b=document.createElement('button');b.className='surah-item';b.type='button';const n=document.createElement('span');n.className='surah-num';n.textContent=num(i+1);const c=document.createElement('span');c.className='surah-copy';const name=document.createElement('b');name.textContent=s[0];const meta=document.createElement('small');meta.textContent=s[1]+' · '+num(s[2])+' آية';c.append(name,meta);const ornament=document.createElement('span');ornament.className='surah-ar';ornament.textContent='۞';b.append(n,c,ornament);b.addEventListener('click',()=>openSurah(i));list.append(b)}});if(!list.children.length){const p=document.createElement('p');p.className='empty-hint';p.textContent='لم نعثر على سورة بهذا الاسم أو الرقم.';list.append(p)}}
