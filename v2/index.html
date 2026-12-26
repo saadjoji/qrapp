@@ -37,6 +37,21 @@
 </head>
 <body>
 <div class="app-shell">
+<div id="prayerSetupGate" class="prayer-setup-gate" role="dialog" aria-modal="true" aria-labelledby="prayerSetupTitle" hidden>
+ <div class="prayer-setup-panel">
+  <div class="prayer-setup-mark">۞</div>
+  <span class="eyebrow">الإعداد الأول</span>
+  <h1 id="prayerSetupTitle">مرحباً بك في نور القرآن</h1>
+  <p class="prayer-setup-intro">قبل الدخول، أكمل إعداد إشعارات الصلاة والأذان حتى يصلك التنبيه في وقته.</p>
+  <div class="prayer-setup-step"><div><b>١. إشعارات الصلاة والموقع</b><small>السماح بإشعارات الهاتف وتحديد موقعك وربط هذا الجهاز.</small></div><button id="setupEnablePush" type="button" class="primary-btn">تفعيل الإشعارات والموقع</button></div>
+  <div class="prayer-setup-step"><div><b>٢. صوت الأذان</b><small>سيُستخدم صوت المؤذن المختار عند توفر تشغيل الصوت داخل التطبيق.</small></div><div class="setup-audio-controls"><select id="setupAdhanVoice" aria-label="اختيار صوت الأذان"><option value="mansour">منصور الزهراني</option><option value="ahmad">أحمد النفيس</option><option value="hafiz">حافظ مصطفى أوزجان</option><option value="mishary">مشاري راشد العفاسي</option></select><button id="setupEnableAdhan" type="button" class="secondary-btn">تفعيل الأذان</button></div></div>
+  <div class="prayer-setup-step"><div><b>٣. تحميل صوت الأذان</b><small>تحميله على الجهاز ليكون متاحاً دون إنترنت.</small></div><button id="setupDownloadAdhan" type="button" class="secondary-btn">تحميل صوت الأذان</button></div>
+  <div class="prayer-setup-step battery"><div><b>٤. البطارية والعمل في الخلفية</b><small>من إعدادات الهاتف، اسمح لنور القرآن بالعمل في الخلفية واختر «غير مقيّد» للبطارية إن كان الخيار متاحاً. هذا يساعد على وصول الإشعارات في وقتها.</small></div><button id="setupBatteryAck" type="button" class="secondary-btn">فهمت، سأسمح بالعمل في الخلفية</button></div>
+  <p class="prayer-setup-note">مهم: إذا أوقف الهاتف نشاط التطبيق في الخلفية فقد يتأخر التنبيه. إشعار Push النصي يمكن أن يصل والتطبيق مغلق، أما تشغيل ملف الأذان كاملاً تلقائياً فيعتمد على دعم الهاتف والمتصفح ولا يمكن ضمانه.</p>
+  <p id="prayerSetupStatus" class="prayer-setup-status" role="status" aria-live="polite">أكمل الخطوات الأربع للمتابعة.</p>
+  <button id="setupFinish" type="button" class="primary-btn setup-finish" disabled>الدخول إلى نور القرآن</button>
+ </div>
+</div>
 <header class="topbar"><a class="brand" href="#" id="brandHome"><span class="brand-mark">ن</span><span><b>نور القرآن</b><small>رفيق تلاوتك</small></span></a><div class="top-actions"><button class="install-btn" id="installBtn" type="button" hidden>＋ تثبيت التطبيق</button><button class="icon-btn" id="themeBtn" aria-label="تغيير المظهر">☾</button><button class="icon-btn" id="settingsTop" aria-label="الإعدادات">⚙</button></div></header>
 <div class="app-content" id="appContent">
 <main id="homeView" class="view active">
