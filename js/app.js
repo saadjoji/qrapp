@@ -1432,17 +1432,51 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
         }
 
+        const locationStatus = document.getElementById('locationStatus');
+
+        async function updateCityName(latitude, longitude) {
+            try {
+                const url = `https://geocoding-api.open-meteo.com/v1/reverse?latitude=${latitude}&longitude=${longitude}&language=ar&format=json`;
+                const response = await fetch(url, { cache: 'no-store' });
+                if (!response.ok) throw new Error('Reverse geocoding failed');
+                const result = await response.json();
+                const place = result && result.results && result.results[0];
+                if (place) {
+                    const city = place.city || place.name || place.locality || place.admin2 || place.admin1;
+                    const country = place.country || 'الجزائر';
+                    if (city) prayerCityInput.value = city;
+                    prayerCountryInput.value = country;
+                    localStorage.setItem('prayer_city', city || sCity);
+                    localStorage.setItem('prayer_country', country);
+                    if (locationStatus) locationStatus.textContent = `الموقع الحالي: ${city || 'موقعك الحالي'}، ${country} — يتم تحديث المواقيت تلقائياً`;
+                } else if (locationStatus) {
+                    locationStatus.textContent = 'تم تحديد موقعك، وتعذر معرفة اسم المدينة.';
+                }
+            } catch (error) {
+                console.warn('[نور القرآن] تعذر تحويل الإحداثيات إلى اسم مدينة:', error);
+                if (locationStatus) locationStatus.textContent = 'تم تحديد موقعك، لكن تعذر جلب اسم المدينة. المواقيت حسب موقعك الحالي.';
+            }
+        }
+
+        if (locationStatus) locationStatus.textContent = 'جارٍ تحديد موقعك وتحديث مواقيت الصلاة...';
+
         if (navigator.geolocation && !localStorage.getItem('prayer_city_manual')) {
             navigator.geolocation.getCurrentPosition(
-                (pos) => {
+                async (pos) => {
+                    await updateCityName(pos.coords.latitude, pos.coords.longitude);
                     fetchPrayerAPI(`https://api.aladhan.com/v1/timings?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&method=5`);
                 },
                 (err) => {
-                    fetchPrayerAPI(`https://api.aladhan.com/v1/timingsByCity?city=${sCity}&country=${sCountry}&method=5`);
-                }
+                    if (locationStatus) locationStatus.textContent = 'تعذر تحديد الموقع تلقائياً. نعرض مواقيت المدينة المحفوظة.';
+                    fetchPrayerAPI(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(sCity)}&country=${encodeURIComponent(sCountry)}&method=5`);
+                },
+                { enableHighAccuracy: true, timeout: 12000, maximumAge: 300000 }
             );
         } else {
-            fetchPrayerAPI(`https://api.aladhan.com/v1/timingsByCity?city=${sCity}&country=${sCountry}&method=5`);
+            if (locationStatus && localStorage.getItem('prayer_city_manual')) {
+                locationStatus.textContent = 'الموقع مضبوط يدوياً: ' + sCity + '، ' + sCountry;
+            }
+            fetchPrayerAPI(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(sCity)}&country=${encodeURIComponent(sCountry)}&method=5`);
         }
 
         document.getElementById('btnSaveLocation').addEventListener('click', () => {
@@ -1450,8 +1484,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const cnt = prayerCountryInput.value.trim() || 'Algeria';
             localStorage.setItem('prayer_city', c);
             localStorage.setItem('prayer_country', cnt);
-            localStorage.setItem('prayer_city_manual', 'true'); // bypass GPS
-            fetchPrayerAPI(`https://api.aladhan.com/v1/timingsByCity?city=${c}&country=${cnt}&method=5`);
+            localStorage.setItem('prayer_city_manual', 'true'); // manual location until user chooses automatic location
+            if (locationStatus) locationStatus.textContent = 'الموقع مضبوط يدوياً: ' + c + '، ' + cnt;
+            fetchPrayerAPI(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(c)}&country=${encodeURIComponent(cnt)}&method=5`);
         });
     }
 
