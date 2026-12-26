@@ -3,7 +3,7 @@
  * unless it is explicitly requested by the app.
  */
 const CACHE_PREFIX = 'noor-quran-v2-';
-const SHELL_CACHE = CACHE_PREFIX + 'shell-34';
+const SHELL_CACHE = CACHE_PREFIX + 'shell-35';
 const SHELL_FILES = [
   './',
   './index.html',
