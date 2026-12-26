@@ -27,9 +27,23 @@ function renderReader(){
  $('readerNotice').hidden=true;box.hidden=false;
  if('IntersectionObserver' in window){readingObserver=new IntersectionObserver(entries=>{const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio);if(!visible.length)return;const next=Number(visible[0].target.dataset.ayah);if(Number.isInteger(next)&&next>0&&next!==currentAyah){currentAyah=next;localStorage.setItem(KEYS.last,JSON.stringify({index:currentSurah,ayah:currentAyah}));updateLast()}},{root:null,rootMargin:'-28% 0px -58% 0px',threshold:[0,.25,.5,.75,1]});box.querySelectorAll('.ayah-card').forEach(article=>readingObserver.observe(article))}
 }
+function setupReaderNavigation(){
+ const select=$('surahJump');
+ if(!select)return;
+ if(select.options.length===1)surahs.forEach((s,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=num(i+1)+' — '+s[0];select.append(option)});
+ $('prevSurah').addEventListener('click',()=>{if(currentSurah>0)openSurah(currentSurah-1)});
+ $('nextSurah').addEventListener('click',()=>{if(currentSurah<113)openSurah(currentSurah+1)});
+ select.addEventListener('change',()=>{if(select.value!=='')openSurah(Number(select.value))});
+}
+function syncReaderNavigation(){
+ $('surahJump').value=String(currentSurah);
+ $('prevSurah').disabled=currentSurah===0;
+ $('nextSurah').disabled=currentSurah===113;
+}
+setupReaderNavigation();
 async function openSurah(i){
  currentSurah=i;const last=read(KEYS.last,null);currentAyah=last&&last.index===i?Math.max(1,Math.min(last.ayah||1,surahs[i][2])):1;
- $('readerSurah').textContent='سورة '+surahs[i][0];$('readerMeta').textContent=surahs[i][1]+' · '+num(surahs[i][2])+' آيات';
+ $('readerSurah').textContent='سورة '+surahs[i][0];$('readerMeta').textContent=surahs[i][1]+' · '+num(surahs[i][2])+' آيات';syncReaderNavigation();
  $('bookmarkSurah').textContent=read(KEYS.saved,[]).includes(i)?'★ في المحفوظات':'☆ أضف للمحفوظات';
  $('readerVerses').hidden=true;$('readerVerses').replaceChildren();$('readerNotice').hidden=false;showView('readerView');
  try{await loadQuranCorpus();const targetAyah=currentAyah;renderReader();if(targetAyah>1)setTimeout(()=>document.getElementById('ayah-'+(i+1)+'-'+targetAyah)?.scrollIntoView({behavior:'smooth',block:'center'}),100)}
