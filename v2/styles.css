@@ -671,7 +671,7 @@ body.dark .prayer-time-icon{color:#e3bd78;filter:drop-shadow(0 2px 4px rgba(0,0,
 .self-review-teaser-copy{min-width:0;flex:1}
 .self-review-teaser-copy span,.self-review-teaser-copy b,.self-review-teaser-copy small{display:block}
 .self-review-teaser-copy span{font-size:10px;color:#8b7954}.self-review-teaser-copy b{font-size:13px;color:#315743;margin:3px 0}.self-review-teaser-copy small{font-size:9px;color:#748477;line-height:1.6}
-.self-review-teaser>button{border:0;border-radius:11px;background:#557b65;color:white;padding:10px 11px;font:inherit;font-size:10px;white-space:nowrap;cursor:pointer}
+.self-review-teaser>button{border:0;border-radius:11px;background:#557b96;color:white;padding:10px 11px;font:inherit;font-size:10px;white-space:nowrap;cursor:pointer}
 #selfReviewView{padding:8px 16px 38px;background:radial-gradient(ellipse at 50% 0%,#e9f1e9 0,transparent 48%);border-radius:24px 24px 0 0}
 .self-review-hero{position:relative;overflow:hidden;text-align:center;padding:17px 18px 23px;margin:0 -16px 16px;color:#f8f3e7;background:linear-gradient(145deg,#385c74 0%,#557b96 58%,#6d8fa7 100%);border-radius:0 0 28px 28px;box-shadow:0 13px 28px #385c7426}
 .self-review-hero:before,.self-review-hero:after{content:"";position:absolute;border:1px solid #e6d2a333;border-radius:50%;pointer-events:none}
@@ -734,6 +734,6 @@ body.dark .self-review-teaser{background:linear-gradient(135deg,#1d3329,#302b25)
 body.dark .self-review-teaser-mark{background:#294637;color:#c8e2ce}
 body.dark .self-review-teaser-copy b{color:#d5e8d9}
 body.dark .self-review-teaser-copy small{color:#a0afa5}
-body.dark .self-review-teaser>button{background:#557b65;color:#fff}
+body.dark .self-review-teaser>button{background:#557b96;color:#fff}
 .self-review-save{color:#fff}
 @media(max-width:380px){.self-review-teaser{margin-left:11px;margin-right:11px;padding:12px;gap:9px}.self-review-teaser>button{font-size:9px;padding:9px 8px}.self-review-teaser-copy b{font-size:12px}#selfReviewView{padding-left:12px;padding-right:12px}.self-review-hero{margin-left:-12px;margin-right:-12px}}
