@@ -382,3 +382,47 @@ body.dark .more-group{border-color:#30384a}
 body.dark .more-group-heading b{color:#edf0f7}
 body.dark .more-group-icon.quran{background:#34304e;color:#d6cffa}
 body.dark .more-group-icon.qibla{background:#49374a;color:#f0c9dc}
+
+
+/* Cross-browser and small-screen compatibility layer */
+html{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
+button,input,select,textarea{font:inherit}
+button,a,select{-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #b9a9ee;outline-offset:3px}
+.app-shell{width:100%;min-height:100vh;min-height:100dvh;padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+.bottom-nav{height:calc(78px + env(safe-area-inset-bottom));padding-bottom:calc(8px + env(safe-area-inset-bottom));padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+.nav-item{min-width:0;flex:1;min-height:44px}
+.nav-item span{font-size:21px}
+.icon-btn,.back-btn,.location-btn,.mosque-find-btn,.qibla-btn,.reader-nav-btn,.filter,.primary-btn,.secondary-btn,.danger-btn{min-height:42px}
+input,select,textarea{max-width:100%;font-size:16px}
+img,svg,video,canvas{max-width:100%;height:auto}
+.view,.inner-view,.more-group{min-width:0;max-width:100%}
+.surah-item,.continue-card,.saved-card,.prayer-card,.mosque-card,.qibla-card{min-width:0}
+@supports(padding:max(0px)){
+  .topbar{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+}
+@media(max-width:340px){
+  .topbar{padding-left:10px;padding-right:10px}
+  .brand{gap:6px}.brand-mark{width:34px;height:34px}
+  .brand b{font-size:14px}.brand small{font-size:9px}
+  .top-actions{gap:4px}.icon-btn{width:35px;height:38px}
+  .install-btn{max-width:116px;overflow:hidden;text-overflow:ellipsis}
+  .bottom-nav{padding-left:4px;padding-right:4px}
+  .nav-item small{font-size:8px}
+  .prayer-home{margin-left:10px;margin-right:10px;padding:15px 11px}
+  .prayer-home .prayer-times{gap:4px}
+  .prayer-home .prayer-times>span{font-size:9px}
+  .prayer-home .prayer-times b{font-size:13px}
+  .inner-view{padding-left:12px;padding-right:12px}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .topbar{height:58px}
+  .app-shell{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .bottom-nav{height:calc(64px + env(safe-area-inset-bottom))}
+  .welcome{min-height:130px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
