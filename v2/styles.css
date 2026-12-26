@@ -166,3 +166,113 @@ body.dark .brand-mark{background:#263a48;color:#d5e5ef;border-color:#344c5d}
   .prayer-home,.continue-card,.surah-item,.nav-item,.icon-btn{transition:background .2s,border-color .2s,box-shadow .2s,transform .2s}
   .continue-card:active,.surah-item:active{transform:scale(.99)}
 }
+
+
+/* Noor Quran — Soft Cards visual system */
+:root{
+  --green:#5b79a8;--green2:#718fc0;--mint:#eef2ff;--gold:#d39a69;
+  --paper:#f8f9fc;--ink:#29364a;--muted:#8792a5;--line:#edf0f5;
+  --card:#fff;--shadow:0 9px 28px rgba(54,70,104,.075);
+}
+body{background:#f8f9fc;color:#29364a}
+.app-shell{background:#f8f9fc}
+.topbar{background:rgba(248,249,252,.94)}
+.brand{color:#34425b}
+.brand-mark{background:#eeeaff;color:#7866bb;border:1px solid #e6e0ff;box-shadow:none}
+.icon-btn{background:#fff;color:#7183a5;border:1px solid #edf0f5;box-shadow:0 4px 12px rgba(65,77,110,.05)}
+.prayer-home,.welcome,.daily-card,.continue-card,.surah-item,.search,.bottom-nav,
+.settings-group,.reader-notice,.saved-card,.empty-state,.reader-title,.ayah-card{
+  border:1px solid #edf0f5;box-shadow:0 9px 28px rgba(54,70,104,.07);
+}
+.prayer-home{
+  background:#fff!important;color:#29364a!important;border:1px solid #e9edf4!important;
+  border-radius:26px;box-shadow:0 12px 32px rgba(55,72,111,.09)!important;
+}
+.prayer-home:before{border-color:#e5e1fb;box-shadow:0 0 0 22px #f2efff99,0 0 0 46px #f8f6ff;opacity:.8}
+.prayer-kicker{color:#8b72c7}
+.prayer-date{color:#8994a8}
+.prayer-home .prayer-head h2{color:#34425b}
+.prayer-home .prayer-head small{color:#929bad}
+.prayer-home .location-btn{background:#eeeaff;color:#705eb1;border:1px solid #e7e0ff;border-radius:13px}
+.prayer-next{background:linear-gradient(120deg,#f0edff,#edf5ff);border:1px solid #e8e5fb;color:#394766;border-radius:18px}
+.prayer-next .next-label{color:#8b83b2}
+.prayer-next b{color:#394766}
+.prayer-next>strong{color:#6e6ac0}
+.prayer-home .prayer-times>span{background:#f8f9ff;border:1px solid #edf0fa;color:#8a94a8;border-radius:15px}
+.prayer-home .prayer-times>span:nth-child(1){background:#fff3ed;border-color:#ffe8dc;color:#b98269}
+.prayer-home .prayer-times>span:nth-child(2){background:#fff8e9;border-color:#f8edcf;color:#aa9056}
+.prayer-home .prayer-times>span:nth-child(3){background:#edf6ff;border-color:#e0edfc;color:#668cb8}
+.prayer-home .prayer-times>span:nth-child(4){background:#f1edff;border-color:#e7e0ff;color:#8773bd}
+.prayer-home .prayer-times>span:nth-child(5){background:#fff0f4;border-color:#f9e2e9;color:#bd7e96}
+.prayer-home .prayer-times>span:nth-child(6){background:#edf7f7;border-color:#dff0ef;color:#679a9a}
+.prayer-home .prayer-times b{color:#34425b}
+.prayer-home .prayer-times>span.is-next{background:#e9e6ff;border-color:#dcd5ff;color:#6f61b0;box-shadow:0 5px 14px #7766b51c}
+.prayer-home .prayer-times>span.is-next b{color:#554a98}
+.prayer-home .prayer-note{color:#929bad}
+.welcome{background:linear-gradient(120deg,#fff 0%,#f5f2ff 100%);border-color:#eee9ff;border-radius:22px}
+.welcome:after{border-color:#e3dcfb;box-shadow:0 0 0 22px #f4f1ff99,0 0 0 45px #faf9ff}
+.welcome .eyebrow{color:#927fc7}
+.welcome h1{color:#34425b}
+.welcome h1 em{color:#8370c5}
+.welcome p{color:#8994a7}
+.ornament{color:#d9d0fa}
+.daily-card{background:linear-gradient(135deg,#fff8ef,#fff 75%);border-color:#f8eadb;border-radius:22px}
+.daily-head,.daily-foot{color:#a18469}
+.daily-ayah{color:#5d4c40}
+.tag{background:#ffeddf;color:#b47d5a;border-radius:20px}
+.section-title h2,.continue-info b,.surah-copy b,.view-title,.reader-title h1,
+.reader-notice h2,.setting-row b,.saved-open,.empty-state b{color:#34425b}
+.soft-icon{background:#eeeaff;color:#806dc1;border-radius:14px}
+.continue-card{background:linear-gradient(115deg,#eef6ff,#fff);border-color:#e4eefb;border-radius:20px}
+.book-icon{background:#e4f0ff;color:#648bb8;border-radius:14px}
+.progress{background:#e8eef8}
+.progress i{background:#7d9fce}
+.surah-item{border-radius:17px}
+.surah-num{background:#fff0e9;color:#c1846d;border-radius:12px}
+.surah-ar,.reader-ornament{color:#b28c62}
+.search{border-radius:15px}
+.filter{background:#fff;border-color:#eceef5;color:#7d899e;border-radius:20px}
+.filter.active,.primary-btn,.install-btn{background:#7769bb;color:#fff;border-color:#7769bb}
+.secondary-btn,.ayah-marker{background:#edf4ff;color:#6487b3;border-radius:12px}
+.reader-title{background:linear-gradient(135deg,#fff,#f4f0ff);border-color:#ece6ff;border-radius:22px}
+.reader-notice{background:linear-gradient(135deg,#eff6ff,#fff);border-radius:20px}
+.notice-icon{background:#e1edff;color:#6c91bd;border-radius:14px}
+.quote{background:linear-gradient(120deg,#f3efff,#fdf3f6);color:#6c628d;border:1px solid #ece6fb;border-radius:20px}
+.quote span{color:#ad8ac2}
+.settings-group{border-radius:20px}
+.setting-row{border-color:#f0f1f6}
+.switch[aria-checked=true]{background:#8272c6}
+.bottom-nav{background:rgba(255,255,255,.96);border-radius:20px 20px 0 0}
+.nav-item.selected{color:#7868bd}
+.nav-item.selected span{background:#eeeaff;color:#7868bd;border-radius:12px}
+.toast{background:#394866}
+.source-link{color:#6f83b3}
+body.dark{
+  --paper:#151923;--ink:#edf0f7;--card:#202636;--line:#30384a;
+  --muted:#a6afc0;--mint:#2c3047;--green:#c7bfff;--green2:#8879c8;
+  --gold:#d7b88f;--shadow:0 10px 28px #0004;color-scheme:dark
+}
+body.dark .prayer-home,body.dark .welcome,body.dark .daily-card,body.dark .continue-card,
+body.dark .surah-item,body.dark .search,body.dark .bottom-nav,body.dark .settings-group,
+body.dark .reader-notice,body.dark .saved-card,body.dark .empty-state,body.dark .reader-title,
+body.dark .ayah-card{background:#202636!important;border-color:#30384a!important;color:#edf0f7}
+body.dark .prayer-home .prayer-head h2,body.dark .prayer-next b,body.dark .prayer-home .prayer-times b,
+body.dark .welcome h1,body.dark .daily-ayah,body.dark .section-title h2,body.dark .continue-info b,
+body.dark .surah-copy b,body.dark .view-title,body.dark .reader-title h1,body.dark .setting-row b{color:#edf0f7}
+body.dark .prayer-next{background:#302d49;border-color:#403b60}
+body.dark .prayer-home .prayer-times>span{background:#2a3040;border-color:#394155;color:#c2cada}
+body.dark .prayer-home .prayer-times>span.is-next{background:#443c68;border-color:#5b5089}
+body.dark .prayer-home .prayer-times>span.is-next b{color:#fff}
+body.dark .welcome p,body.dark .prayer-date,body.dark .prayer-home .prayer-note{color:#a6afc0}
+body.dark .daily-card{background:linear-gradient(135deg,#302a29,#202636)!important}
+body.dark .continue-card{background:linear-gradient(115deg,#253448,#202636)!important}
+body.dark .quote{background:#2c2940;color:#d6cffa;border-color:#403b5c}
+body.dark .prayer-home .location-btn,body.dark .secondary-btn,body.dark .soft-icon,
+body.dark .book-icon,body.dark .notice-icon{background:#34304e;color:#d6cffa}
+body.dark .brand-mark{background:#34304e;color:#d6cffa;border-color:#494268}
+@media(prefers-reduced-motion:no-preference){
+  .prayer-home,.welcome,.daily-card,.continue-card,.surah-item,.settings-group,.icon-btn,.nav-item{
+    transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease
+  }
+  .continue-card:active,.surah-item:active{transform:scale(.99)}
+}
