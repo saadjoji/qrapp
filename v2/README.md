@@ -69,7 +69,7 @@
 
 ## إشعارات Push عبر OneSignal
 - تم ربط Web SDK v16 بمعرّف التطبيق العام: `2a2bae42-de7f-4ec6-bd6c-618120c97eeb`.
-- عامل OneSignal موجود في `/qrapp/push/onesignal/OneSignalSDKWorker.js` وبنطاق مستقل `/qrapp/push/onesignal/` حتى لا يستبدل Service Worker الخاص بالتطبيق.
+- عامل OneSignal موجود في `/qrapp/push/onesignal/OneSignalSDKWorker.js` وبنطاق مستقل `/qrapp/push/onesignal/` حتى لا يستبدل Service Worker الخاص بالتطبيق. مسار العامل مضبوط نسبياً من أصل النطاق بما يتوافق مع إعداد GitHub Pages.
 - عنوان الموقع (Site URL) في لوحة OneSignal يجب أن يكون أصل النطاق فقط: `https://saadjoji.github.io`.
 - يلزم تفعيل منصة Web بنمط Custom Code في لوحة OneSignal، ثم اختبار الاشتراك من جهاز حقيقي بعد نشر التحديث.
 - زر Push يطلب اشتراك هذا الجهاز بموافقة المستخدم. لا توجد مفاتيح REST سرية في ملفات GitHub.
