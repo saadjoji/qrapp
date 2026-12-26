@@ -187,7 +187,7 @@ function setAdhanVoice(id, save=true){
   if(save) localStorage.setItem(PRAYER_AUDIO_KEY,choice.id);
   return choice;
 }
-setAdhanVoice(localStorage.getItem(PRAYER_AUDIO_KEY) || 'ahmad',false);
+setAdhanVoice(localStorage.getItem(PRAYER_AUDIO_KEY) || 'mansour',false);
 
 function savedLocation(){ return read(PRAYER_KEYS.location, null); }
 function setPrayerStatus(message){ if($('prayerStatus')) $('prayerStatus').textContent = message; }
