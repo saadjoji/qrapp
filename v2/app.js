@@ -656,6 +656,9 @@ function requestDeviceLocation(){
     localStorage.setItem(PRAYER_KEYS.location,JSON.stringify(enriched));
     updatePrayerLocationText(enriched);
     if(enriched.countryCode === 'DZ') await loadPrayerTimes(enriched);
+    if(oneSignalInitialized && oneSignalClient && oneSignalClient.User.PushSubscription.optedIn) {
+      await syncBackgroundPrayerPush();
+    }
     if($('upcomingPrayerView').classList.contains('active')) loadUpcomingPrayerDays();
   }).catch(error => {
     const messages = {
@@ -736,6 +739,56 @@ function onOneSignalReady(){
     oneSignalClient.Notifications.addEventListener('permissionChange',syncPushSubscriptionUI);
   }
   syncPushSubscriptionUI();
+  syncBackgroundPrayerPush();
+}
+const PRAYER_PUSH_ENDPOINT = 'https://b22ed0c9-noor-quran-prayer-push.saadjojidz.workers.dev';
+let prayerPushRegisterBusy = false;
+let prayerPushLastRegisteredId = null;
+async function syncBackgroundPrayerPush(){
+  if(!oneSignalInitialized || !oneSignalClient || prayerPushRegisterBusy) return false;
+  const subscription = oneSignalClient.User && oneSignalClient.User.PushSubscription;
+  if(!subscription || !subscription.optedIn || !subscription.id) return false;
+  const location = savedLocation();
+  if(!location || !Number.isFinite(Number(location.lat)) || !Number.isFinite(Number(location.lon))) {
+    const status=$('pushStatus');
+    if(status) status.textContent='فعّل الموقع أولاً حتى نحدد مواقيت الصلاة لمنطقتك.';
+    return false;
+  }
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  if(!timezone || !timezone.includes('/')) {
+    const status=$('pushStatus');
+    if(status) status.textContent='تعذر تحديد المنطقة الزمنية لهذا الجهاز.';
+    return false;
+  }
+  prayerPushRegisterBusy = true;
+  const status=$('pushStatus');
+  if(status) status.textContent='جارٍ ربط جهازك بخدمة إشعارات الصلاة…';
+  try {
+    const response = await fetch(PRAYER_PUSH_ENDPOINT + '/register', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        subscriptionId:subscription.id,
+        latitude:Number(location.lat),
+        longitude:Number(location.lon),
+        timezone:timezone,
+        countryCode:String(location.countryCode || ''),
+        enabled:true,
+        prayers:['Fajr','Dhuhr','Asr','Maghrib','Isha']
+      })
+    });
+    const result = await response.json().catch(()=>({}));
+    if(!response.ok || !result.ok) throw new Error(result.error || 'تعذر تسجيل الجهاز في خدمة الإشعارات.');
+    prayerPushLastRegisteredId = subscription.id;
+    if(status) status.textContent='تم ربط هذا الجهاز. سيصلك إشعار عند دخول أوقات الصلوات حتى عند إغلاق التطبيق.';
+    return true;
+  } catch(error) {
+    console.error('[Noor Quran] Background prayer push registration failed:',error);
+    if(status) status.textContent='تعذر ربط الإشعارات بالخادم. تحقق من الاتصال ثم أعد تفعيلها.';
+    return false;
+  } finally {
+    prayerPushRegisterBusy = false;
+  }
 }
 function onOneSignalError(){
   oneSignalInitFailed=true;
@@ -767,9 +820,18 @@ $('pushSubscribeBtn').addEventListener('click', async()=>{
     if(!oneSignalClient.Notifications.isPushSupported()){
       toast('هذا المتصفح لا يدعم إشعارات Push.'); return;
     }
+    const location = savedLocation();
+    if(!location || !Number.isFinite(Number(location.lat)) || !Number.isFinite(Number(location.lon))) {
+      toast('حدّد موقعك أولاً من زر «تحديد موقعي»، ثم فعّل إشعارات الصلاة.');
+      setPrayerStatus('يلزم حفظ موقعك حتى نعرف مواقيت الصلاة التي نرسل إشعارها.');
+      return;
+    }
     await oneSignalClient.User.PushSubscription.optIn();
-    setTimeout(syncPushSubscriptionUI,800);
-    toast('تم إرسال طلب الاشتراك في إشعارات Push.');
+    setTimeout(async()=>{
+      syncPushSubscriptionUI();
+      await syncBackgroundPrayerPush();
+    },1200);
+    toast('تم طلب الاشتراك. نربط جهازك بخدمة مواقيت الصلاة الآن.');
   } catch(error) {
     console.error('[Noor Quran] Push opt-in failed:',error);
     toast('تعذر الاشتراك. تحقق من إعدادات الموقع والمتصفح.');
