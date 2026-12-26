@@ -490,15 +490,30 @@ function updatePrayerDate(){
 }
 updatePrayerDate();
 async function reverseLocation(lat, lon){
-  try {
-    const url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon)+'&zoom=10&addressdetails=1';
-    const response = await fetch(url, {headers:{'Accept':'application/json'}});
-    if(!response.ok) throw new Error('reverse geocoding unavailable');
-    const data = await response.json();
-    const a = data.address || {};
-    const city = a.city || a.town || a.village || a.municipality || a.county || a.state || '';
-    return {city:city, country:a.country || '', countryCode:(a.country_code || '').toUpperCase()};
-  } catch { return {city:'',country:'',countryCode:''}; }
+  const coordinates='latitude='+encodeURIComponent(lat)+'&longitude='+encodeURIComponent(lon);
+  // Primary provider supports browser requests and Arabic locality names.
+  try{
+    const response=await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?'+coordinates+'&localityLanguage=ar',{headers:{'Accept':'application/json'}});
+    if(response.ok){
+      const data=await response.json();
+      const city=data.city||data.locality||data.principalSubdivision||'';
+      const country=data.countryName||'';
+      const countryCode=(data.countryCode||'').toUpperCase();
+      if(city||country)return {city,country,countryCode};
+    }
+  }catch(error){console.warn('[Noor Quran] Primary reverse geocoder unavailable:',error);}
+  // OpenStreetMap fallback.
+  try{
+    const url='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon)+'&zoom=10&addressdetails=1';
+    const response=await fetch(url,{headers:{'Accept':'application/json'}});
+    if(response.ok){
+      const data=await response.json(),a=data.address||{};
+      const city=a.city||a.town||a.village||a.municipality||a.county||a.state||'';
+      const country=a.country||'',countryCode=(a.country_code||'').toUpperCase();
+      if(city||country)return {city,country,countryCode};
+    }
+  }catch(error){console.warn('[Noor Quran] OSM reverse geocoder unavailable:',error);}
+  return {city:'',country:'',countryCode:''};
 }
 function updatePrayerLocationText(location){
   const label = [location.city,location.country].filter(Boolean).join('، ') || 'موقعك الحالي';
