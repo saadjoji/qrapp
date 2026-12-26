@@ -99,7 +99,7 @@
                 <h1>نور القرآن</h1>
             </div>
             <ul class="nav-links">
-                <li><button class="nav-btn active" data-target="view-player"><svg viewBox="0 0 24 24" fill="none"
+                <li><button class="nav-btn" data-target="view-player"><svg viewBox="0 0 24 24" fill="none"
                             stroke="currentColor" stroke-width="2">
                             <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
                             <path
@@ -116,7 +116,7 @@
                             <circle cx="12" cy="12" r="10"></circle>
                             <polyline points="12 6 12 12 16 14"></polyline>
                         </svg> <span>الأذكار</span></button></li>
-                <li><button class="nav-btn" data-target="view-prayer"><svg viewBox="0 0 24 24" fill="none"
+                <li><button class="nav-btn active" data-target="view-prayer"><svg viewBox="0 0 24 24" fill="none"
                             stroke="currentColor" stroke-width="2">
                             <circle cx="12" cy="12" r="10"></circle>
                             <polyline points="12 6 12 12 16 14"></polyline>
@@ -156,7 +156,7 @@
         <main class="main-content">
 
             <!-- View: Player (Quran Audio) -->
-            <section id="view-player" class="view-section active">
+            <section id="view-player" class="view-section hidden">
                 <header class="section-header">
                     <h2>الاستماع للقرآن</h2>
                     <div class="search-box">
@@ -246,7 +246,7 @@
             </section>
 
             <!-- View: Prayer Times -->
-            <section id="view-prayer" class="view-section hidden">
+            <section id="view-prayer" class="view-section active">
                 <header class="section-header">
                     <h2>مواقيت الصلاة</h2>
                 </header>
