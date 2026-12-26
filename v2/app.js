@@ -965,9 +965,9 @@ async function runMandatoryPushSetup(){
  try{
   if(!('Notification' in window))throw new Error('هذا المتصفح لا يدعم الإشعارات. افتح نور القرآن من متصفح يدعمها أو ثبّت التطبيق.');
   const locationPromise=preparePrayerLocation();
-  const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+  const permissionPromise=Notification.permission==='granted'?Promise.resolve('granted'):Notification.requestPermission();
+  const [location,permission]=await Promise.all([locationPromise,permissionPromise]);
   if(permission!=='granted')throw new Error('لازم تسمح بإشعارات الهاتف حتى تستقبل تنبيهات الصلاة. فعّلها من إعدادات الموقع ثم أعد المحاولة.');
-  const location=await locationPromise;
   if(!oneSignalInitialized || !oneSignalClient)throw new Error('خدمة الإشعارات ما زالت تتحمّل. تحقق من الإنترنت ثم أعد المحاولة.');
   if(!oneSignalClient.User.PushSubscription.optedIn)await oneSignalClient.User.PushSubscription.optIn();
   const ready=await waitForPushSubscription();
@@ -988,6 +988,7 @@ function initializeMandatoryPrayerSetup(){
  if(localStorage.getItem(PRAYER_SETUP_KEY)==='1'){ui.overlay.hidden=true;return;}
  ui.overlay.hidden=false;
  ui.push.addEventListener('click',runMandatoryPushSetup);
+ const setupVoice=$('setupAdhanVoice');if(setupVoice)setupVoice.value=localStorage.getItem(PRAYER_AUDIO_KEY)||'mansour';
  ui.audio.addEventListener('click',()=>{
   const enabled=localStorage.getItem(PRAYER_KEYS.adhan)!=='1';
   setAdhanSwitch(enabled);
