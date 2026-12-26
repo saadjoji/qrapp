@@ -673,17 +673,17 @@ body.dark .prayer-time-icon{color:#e3bd78;filter:drop-shadow(0 2px 4px rgba(0,0,
 .self-review-teaser-copy span{font-size:10px;color:#8b7954}.self-review-teaser-copy b{font-size:13px;color:#315743;margin:3px 0}.self-review-teaser-copy small{font-size:9px;color:#748477;line-height:1.6}
 .self-review-teaser>button{border:0;border-radius:11px;background:#557b65;color:white;padding:10px 11px;font:inherit;font-size:10px;white-space:nowrap;cursor:pointer}
 #selfReviewView{padding:8px 16px 38px;background:radial-gradient(ellipse at 50% 0%,#e9f1e9 0,transparent 48%);border-radius:24px 24px 0 0}
-.self-review-hero{position:relative;overflow:hidden;text-align:center;padding:17px 18px 23px;margin:0 -16px 16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.self-review-hero{position:relative;overflow:hidden;text-align:center;padding:17px 18px 23px;margin:0 -16px 16px;color:#f8f3e7;background:linear-gradient(145deg,#385c74 0%,#557b96 58%,#6d8fa7 100%);border-radius:0 0 28px 28px;box-shadow:0 13px 28px #385c7426}
 .self-review-hero:before,.self-review-hero:after{content:"";position:absolute;border:1px solid #e6d2a333;border-radius:50%;pointer-events:none}
 .self-review-hero:before{width:210px;height:210px;top:-145px;right:-70px;box-shadow:0 0 0 18px #ffffff08,0 0 0 38px #ffffff06}
 .self-review-hero:after{width:150px;height:150px;bottom:-115px;left:-45px;box-shadow:0 0 0 15px #ffffff08}
 .self-review-topline{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:10px}
-.self-review-back{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:7px 12px;font:inherit;font-size:10px}
-.self-review-hero-symbol{width:54px;height:54px;margin:18px auto 8px;display:grid;place-items:center;border:1px solid var(--line);border-radius:18px;color:var(--green);font:32px Amiri;background:var(--bg)}
-.self-review-hero-kicker{font-size:10px;color:var(--muted);letter-spacing:.5px}
-.self-review-hero h1{font:700 27px Amiri;margin:3px 0 2px;color:var(--ink)}
-.self-review-hero p{font:19px Amiri;color:var(--green);margin:4px 0}
-.self-review-hero>small{font-size:10px;color:var(--muted)}
+.self-review-back{border:1px solid #ffffff55;background:#ffffff12;color:#fff;border-radius:12px;padding:7px 12px;font:inherit;font-size:10px}
+.self-review-hero-symbol{width:54px;height:54px;margin:18px auto 8px;display:grid;place-items:center;border:1px solid #d9e8f077;border-radius:18px;color:#e4edf4;font:32px Amiri;background:#ffffff0b}
+.self-review-hero-kicker{font-size:10px;color:#dce9f0;letter-spacing:.5px}
+.self-review-hero h1{font:700 27px Amiri;margin:3px 0 2px;color:#fff}
+.self-review-hero p{font:19px Amiri;color:#e3edf3;margin:4px 0}
+.self-review-hero>small{font-size:10px;color:#dce9f0}
 .self-review-date-card{display:flex;align-items:center;justify-content:space-between;padding:15px 17px;margin-bottom:11px;border:1px solid #e5e8dd;border-radius:18px;background:var(--card);box-shadow:0 7px 20px #173c2b0b}
 .self-review-date-card span,.self-review-date-card b,.self-review-date-card small{display:block}
 .self-review-date-card span{font-size:10px;color:var(--muted)}.self-review-date-card b{font-size:14px;color:var(--green);margin-top:4px}
@@ -722,7 +722,7 @@ body.dark .prayer-time-icon{color:#e3bd78;filter:drop-shadow(0 2px 4px rgba(0,0,
 .self-review-history-item b{font-size:11px;color:var(--green)}.self-review-history-item p{font-size:10px;color:var(--ink);margin:5px 0}
 .self-review-history-item small,.self-review-history-empty{font-size:10px;color:var(--muted)}
 body.dark #selfReviewView{background:transparent}
-body.dark .self-review-date-card,body.dark .self-review-form-card,body.dark .self-review-history,body.dark .self-review-hero{background:var(--card);border-color:var(--line)}
+body.dark .self-review-date-card,body.dark .self-review-form-card,body.dark .self-review-history{background:var(--card);border-color:var(--line)}
 body.dark .self-review-progress-card{background:linear-gradient(120deg,#302d25,#20372c);border-color:#46503b}
 body.dark .self-review-progress-head,.dark .self-review-section-heading h2{color:#d7e8d8}
 body.dark .self-review-check{background:#1b2a22;border-color:#35483b}
