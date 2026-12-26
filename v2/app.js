@@ -702,10 +702,18 @@ function setAdhanSwitch(enabled){
 function getDeviceLocation(){
   return new Promise((resolve,reject)=>{
     if(!navigator.geolocation){reject({code:0});return;}
+    // Try a quick network-assisted fix first; fall back to GPS if Android cannot provide it.
     navigator.geolocation.getCurrentPosition(
-      position=>resolve(position),
-      error=>reject(error),
-      {enableHighAccuracy:true,timeout:20000,maximumAge:60000}
+      resolve,
+      firstError=>{
+        if(firstError && firstError.code===1){reject(firstError);return;}
+        navigator.geolocation.getCurrentPosition(
+          resolve,
+          reject,
+          {enableHighAccuracy:true,timeout:30000,maximumAge:300000}
+        );
+      },
+      {enableHighAccuracy:false,timeout:15000,maximumAge:300000}
     );
   });
 }
@@ -726,35 +734,42 @@ async function refreshLocationPermissionLabel(){
 }
 function requestDeviceLocation(){
   if(!navigator.geolocation){
-    setPrayerStatus('هذا المتصفح لا يدعم تحديد الموقع.');
+    setPrayerStatus('هذا المتصفح لا يدعم تحديد الموقع. افتح التطبيق عبر HTTPS.');
     return;
   }
-  setPrayerStatus('نطلب إذن الموقع من جهازك…');
+  setPrayerStatus('نحاول تحديد موقعك عبر GPS والإنترنت…');
   getDeviceLocation().then(async position => {
-    const lat = position.coords.latitude;
-    const lon = position.coords.longitude;
-    const location = {lat:lat,lon:lon,city:'',country:'',countryCode:'',accuracy:position.coords.accuracy,updatedAt:Date.now()};
+    const lat=position.coords.latitude,lon=position.coords.longitude;
+    const location={lat,lon,city:'',country:'',countryCode:'',accuracy:position.coords.accuracy,updatedAt:Date.now()};
     setLocationPermissionLabel(true);
-    localStorage.setItem(PRAYER_KEYS.location,JSON.stringify(location));
+    try{localStorage.setItem(PRAYER_KEYS.location,JSON.stringify(location));}catch(storageError){}
     updatePrayerLocationText(location);
-    // Resolve the city/country first, then fetch prayer times once using the enriched GPS location.
-    const place = await reverseLocation(lat,lon);
-    const enriched = {...location,city:place.city,country:place.country,countryCode:place.countryCode};
-    localStorage.setItem(PRAYER_KEYS.location,JSON.stringify(enriched));
+    // Reverse lookup is optional: GPS coordinates are enough to calculate prayer times.
+    const place=await reverseLocation(lat,lon);
+    const enriched={...location,city:place.city||'',country:place.country||'',countryCode:place.countryCode||''};
+    try{localStorage.setItem(PRAYER_KEYS.location,JSON.stringify(enriched));}catch(storageError){}
     updatePrayerLocationText(enriched);
-    await loadPrayerTimes(enriched);
+    try{
+      await loadPrayerTimes(enriched);
+    }catch(loadError){
+      console.error('[Noor Quran] Prayer times load failed after GPS success:',loadError);
+      setPrayerStatus('تم تحديد موقعك، لكن تعذر تحميل مواقيت الصلاة. تحقق من الإنترنت وحاول التحديث.');
+      return;
+    }
     if(oneSignalInitialized && oneSignalClient && oneSignalClient.User.PushSubscription.optedIn) {
-      await syncBackgroundPrayerPush();
+      try{await syncBackgroundPrayerPush();}catch(pushError){console.warn('[Noor Quran] Background prayer sync failed:',pushError);}
     }
     if($('upcomingPrayerView').classList.contains('active')) loadUpcomingPrayerDays();
   }).catch(error => {
-    const messages = {
-      1:'لم تسمح بإذن الموقع. فعّل إذن الموقع من إعدادات المتصفح.',
-      2:'تعذر تحديد موقعك. تحقق من GPS أو اتصال الإنترنت.',
-      3:'انتهت مهلة تحديد الموقع. حاول مرة أخرى.'
+    console.warn('[Noor Quran] Device geolocation failed:',error);
+    const messages={
+      1:'إذن الموقع مرفوض. اسمح للموقع من إعدادات المتصفح.',
+      2:'الهاتف لم يستطع تحديد الموقع. شغّل GPS وخدمات الموقع ثم حاول مجدداً.',
+      3:'تحديد الموقع أخذ وقتاً طويلاً. شغّل GPS وحاول قرب نافذة أو في مكان مفتوح.',
+      0:'المتصفح لا يدعم تحديد الموقع أو أن الاتصال ليس آمناً (HTTPS).'
     };
-    if(error.code===1) setLocationPermissionLabel(false);
-    setPrayerStatus(messages[error.code] || 'تعذر تحديد الموقع.');
+    if(error.code===1)setLocationPermissionLabel(false);
+    setPrayerStatus(messages[error.code]||'تعذر تحديد إحداثيات الموقع. أعد تشغيل GPS وحاول مرة أخرى.');
   });
 }
 $('locateBtn').addEventListener('click',requestDeviceLocation);
