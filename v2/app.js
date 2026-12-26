@@ -165,6 +165,24 @@ const prayerIcons = {
   Fajr:'🌙', Sunrise:'🌅', Dhuhr:'☀️',
   Asr:'🌤️', Maghrib:'🌇', Isha:'🌌'
 };
+function createPrayerIcon(key){
+  const drawings={
+    Fajr:'<path d="M19.5 15.5A8 8 0 0 1 8.5 4.5 8.5 8.5 0 1 0 19.5 15.5Z"/><path d="M17 3v3M15.5 4.5h3M21 8v2M20 9h2"/>',
+    Sunrise:'<path d="M3 18h18M5 21h14M5 18a7 7 0 0 1 14 0"/><path d="M12 2v4M4.9 7l2.8 2M19.1 7l-2.8 2M3 13h3M18 13h3"/>',
+    Dhuhr:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12m9.9 9.9 2.12 2.12M2 12h3m14 0h3M4.93 19.07l2.12-2.12m9.9-9.9 2.12-2.12"/>',
+    Asr:'<path d="M7 16a5 5 0 0 1 9.6-1.8A4 4 0 1 1 18 22H7a3 3 0 0 1 0-6Z"/><path d="M12 2v3M4.9 5l2.1 2M19.1 5 17 7"/>',
+    Maghrib:'<path d="M3 18h18M5 21h14M5 18a7 7 0 0 1 14 0"/><path d="M12 2v4M4.9 7l2.8 2M19.1 7l-2.8 2"/><path d="M3 13h3M18 13h3"/>',
+    Isha:'<path d="M19.5 15.5A8 8 0 0 1 8.5 4.5 8.5 8.5 0 1 0 19.5 15.5Z"/><path d="M17 3v3M15.5 4.5h3M21 8v2M20 9h2M5 5v2M4 6h2"/>'
+  };
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 24 24');
+  svg.setAttribute('width','24');svg.setAttribute('height','24');
+  svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');
+  svg.setAttribute('stroke-width','1.7');svg.setAttribute('stroke-linecap','round');
+  svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');
+  svg.setAttribute('focusable','false');svg.innerHTML=drawings[key]||drawings.Dhuhr;
+  return svg;
+}
 let prayerData = null;
 let prayerTimer = null;
 let prayerBusy = false;
@@ -325,7 +343,7 @@ function renderUpcomingSelectedDay(item,date){
     const icon=document.createElement('span');
     icon.className='prayer-time-icon';
     icon.setAttribute('aria-hidden','true');
-    icon.textContent=prayerIcons[key]||'☀️';
+    icon.append(createPrayerIcon(key));
     const label=document.createElement('small');
     label.textContent=name;
     const value=document.createElement('b');
@@ -529,7 +547,7 @@ function renderPrayerTimes(){
     const icon = document.createElement('span');
     icon.className = 'prayer-time-icon';
     icon.setAttribute('aria-hidden','true');
-    icon.textContent = prayerIcons[item[1]] || '☀️';
+    icon.append(createPrayerIcon(item[1]));
     const name = document.createElement('span');
     name.className = 'prayer-time-name';
     name.textContent = item[0];
