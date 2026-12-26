@@ -118,6 +118,7 @@ const prayerNames = [
 let prayerData = null;
 let prayerTimer = null;
 let prayerBusy = false;
+let prayerLoadedDate = null;
 const prayerAudio = $('adhanAudio');
 
 function savedLocation(){ return read(PRAYER_KEYS.location, null); }
@@ -168,6 +169,7 @@ async function loadPrayerTimes(location){
     const data = payload.data;
     const timezone = (data.meta && data.meta.timezone) || Intl.DateTimeFormat().resolvedOptions().timeZone;
     prayerData = {timings:data.timings,timezone:timezone,method:data.meta && data.meta.method};
+    prayerLoadedDate = new Date().toDateString();
     renderPrayerTimes();
     const methodName = prayerData.method && prayerData.method.name ? prayerData.method.name : 'الطريقة الأقرب لموقعك';
     $('prayerMethod').textContent = methodName + ' · التوقيت المحلي';
@@ -200,20 +202,42 @@ function renderPrayerTimes(){
   if(upcoming) $('nextPrayer').textContent = 'الصلاة القادمة: ' + upcoming.name + ' · ' + prayerTimeText(prayerData.timings[upcoming.key],prayerData.timezone);
   else $('nextPrayer').textContent = 'تم عرض مواقيت اليوم · حدّث الصفحة غداً';
 }
+function localPrayerDay(date){
+  const parts = new Intl.DateTimeFormat('en-CA',{
+    timeZone:prayerData && prayerData.timezone ? prayerData.timezone : undefined,
+    year:'numeric',month:'2-digit',day:'2-digit'
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(part=>[part.type,part.value]));
+  return values.year+'-'+values.month+'-'+values.day;
+}
 function checkPrayerMoment(){
   if(!prayerData) return;
   const now = Date.now();
   for(const item of prayerNames){
     if(item[1] === 'Sunrise') continue;
     const at = new Date(prayerData.timings[item[1]]).getTime();
-    if(!Number.isFinite(at) || now < at || now-at > 45000) continue;
-    const key = new Date(at).toISOString() + ':' + item[1];
-    if(localStorage.getItem(PRAYER_KEYS.lastAlert) === key) continue;
+    // Allow a short catch-up window when the browser suspends the page.
+    if(!Number.isFinite(at) || now < at || now-at > 5*60*1000) continue;
+    const day = localPrayerDay(new Date(at));
+    const key = day + ':' + item[1];
+    const alertKey = 'noor-v2-alert:' + key;
+    if(localStorage.getItem(alertKey) === '1') continue;
+    localStorage.setItem(alertKey,'1');
+    // Keep the legacy key in sync for compatibility with earlier installs.
     localStorage.setItem(PRAYER_KEYS.lastAlert,key);
     const enabled = localStorage.getItem(PRAYER_KEYS.adhan) === '1';
-    if(enabled) playAdhanAtPrayer(item[0]);
+    if(enabled && !document.hidden) playAdhanAtPrayer(item[0]);
     if('Notification' in window && Notification.permission === 'granted'){
-      try { new Notification('حان وقت صلاة ' + item[0], {body:'حيّ على الصلاة، حيّ على الفلاح',icon:'./icon.svg',tag:key}); } catch {}
+      const title = 'حان وقت صلاة ' + item[0];
+      const options = {body:'حيّ على الصلاة، حيّ على الفلاح',icon:'./icon.svg',tag:key};
+      if(navigator.serviceWorker && navigator.serviceWorker.ready){
+        navigator.serviceWorker.ready.then(registration=>{
+          if(registration && registration.showNotification) return registration.showNotification(title,options);
+          if(!document.hidden) new Notification(title,options);
+        }).catch(()=>{ if(!document.hidden) try{new Notification(title,options)}catch{} });
+      } else if(!document.hidden) {
+        try { new Notification(title,options); } catch {}
+      }
     }
   }
   renderPrayerTimes();
@@ -228,6 +252,20 @@ async function playAdhanAtPrayer(name){
     toast('حان وقت الصلاة ' + name + '؛ اضغط «تشغيل» لتجربة الأذان والسماح بالصوت.');
   }
 }
+function refreshPrayerState(){
+  if(!savedLocation()) return;
+  if(prayerLoadedDate !== new Date().toDateString()){
+    loadPrayerTimes(savedLocation());
+    return;
+  }
+  // Re-check immediately after returning from a suspended/background tab.
+  checkPrayerMoment();
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refreshPrayerState(); });
+window.addEventListener('focus',refreshPrayerState);
+window.addEventListener('pageshow',refreshPrayerState);
+window.addEventListener('online',refreshPrayerState);
+
 function setAdhanSwitch(enabled){
   localStorage.setItem(PRAYER_KEYS.adhan,enabled?'1':'0');
   $('adhanSwitch').setAttribute('aria-checked',String(enabled));
