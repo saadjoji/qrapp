@@ -161,6 +161,10 @@ const prayerNames = [
   ['الفجر','Fajr'],['الشروق','Sunrise'],['الظهر','Dhuhr'],
   ['العصر','Asr'],['المغرب','Maghrib'],['العشاء','Isha']
 ];
+const prayerIcons = {
+  Fajr:'🌙', Sunrise:'🌅', Dhuhr:'☀️',
+  Asr:'🌤️', Maghrib:'🌇', Isha:'🌌'
+};
 let prayerData = null;
 let prayerTimer = null;
 let prayerBusy = false;
@@ -318,11 +322,15 @@ function renderUpcomingSelectedDay(item,date){
   }
   upcomingPrayerNames.forEach(([name,key])=>{
     const cell=document.createElement('div');
+    const icon=document.createElement('span');
+    icon.className='prayer-time-icon';
+    icon.setAttribute('aria-hidden','true');
+    icon.textContent=prayerIcons[key]||'☀️';
     const label=document.createElement('small');
     label.textContent=name;
     const value=document.createElement('b');
     value.textContent=String(item.timings[key]||'--:--').split(' ')[0].slice(0,5);
-    cell.append(label,value);
+    cell.append(icon,label,value);
     times.append(cell);
   });
 }
@@ -518,11 +526,16 @@ function renderPrayerTimes(){
   prayerNames.forEach(item => {
     const span = document.createElement('span');
     if(upcoming && upcoming.key===item[1]) span.classList.add('is-next');
+    const icon = document.createElement('span');
+    icon.className = 'prayer-time-icon';
+    icon.setAttribute('aria-hidden','true');
+    icon.textContent = prayerIcons[item[1]] || '☀️';
     const name = document.createElement('span');
+    name.className = 'prayer-time-name';
     name.textContent = item[0];
     const time = document.createElement('b');
     time.textContent = prayerTimeText(prayerData.timings[item[1]],prayerData.timezone);
-    span.append(name,time);
+    span.append(icon,name,time);
     container.append(span);
   });
   if(upcoming){
