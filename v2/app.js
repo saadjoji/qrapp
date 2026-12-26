@@ -337,28 +337,44 @@ function setAdhanSwitch(enabled){
   localStorage.setItem(PRAYER_KEYS.adhan,enabled?'1':'0');
   $('adhanSwitch').setAttribute('aria-checked',String(enabled));
 }
+// Fast shared location lookup: prefer a recent cached/network-assisted fix before forcing GPS.
+function getDeviceLocation(){
+  return new Promise((resolve,reject)=>{
+    if(!navigator.geolocation){reject({code:0});return;}
+    navigator.geolocation.getCurrentPosition(
+      position=>resolve(position),
+      error=>reject(error),
+      {enableHighAccuracy:false,timeout:10000,maximumAge:180000}
+    );
+  });
+}
 function requestDeviceLocation(){
   if(!navigator.geolocation){
     setPrayerStatus('هذا المتصفح لا يدعم تحديد الموقع.');
     return;
   }
   setPrayerStatus('نطلب إذن الموقع من جهازك…');
-  navigator.geolocation.getCurrentPosition(async position => {
+  getDeviceLocation().then(async position => {
     const lat = position.coords.latitude;
     const lon = position.coords.longitude;
-    const place = await reverseLocation(lat,lon);
-    const location = {lat:lat,lon:lon,city:place.city,country:place.country,countryCode:place.countryCode,accuracy:position.coords.accuracy,updatedAt:Date.now()};
+    const location = {lat:lat,lon:lon,city:'',country:'',countryCode:'',accuracy:position.coords.accuracy,updatedAt:Date.now()};
     localStorage.setItem(PRAYER_KEYS.location,JSON.stringify(location));
     updatePrayerLocationText(location);
-    await loadPrayerTimes(location);
-  }, error => {
+    loadPrayerTimes(location);
+    // Resolve the place name in parallel; don't make the user wait for it.
+    const place = await reverseLocation(lat,lon);
+    const enriched = {...location,city:place.city,country:place.country,countryCode:place.countryCode};
+    localStorage.setItem(PRAYER_KEYS.location,JSON.stringify(enriched));
+    updatePrayerLocationText(enriched);
+    if(enriched.countryCode === 'DZ' && prayerData) loadPrayerTimes(enriched);
+  }).catch(error => {
     const messages = {
       1:'لم تسمح بإذن الموقع. فعّل إذن الموقع من إعدادات المتصفح.',
       2:'تعذر تحديد موقعك. تحقق من GPS أو اتصال الإنترنت.',
       3:'انتهت مهلة تحديد الموقع. حاول مرة أخرى.'
     };
     setPrayerStatus(messages[error.code] || 'تعذر تحديد الموقع.');
-  }, {enableHighAccuracy:true,timeout:20000,maximumAge:60000});
+  });
 }
 $('locateBtn').addEventListener('click',requestDeviceLocation);
 $('settingsLocate').addEventListener('click',requestDeviceLocation);
@@ -563,15 +579,15 @@ function requestMosqueLocation() {
     return;
   }
   setMosqueStatus('نطلب موقعك الحالي بدقة GPS…');
-  navigator.geolocation.getCurrentPosition(position => {
+  getDeviceLocation().then(position => {
     const location = {lat:position.coords.latitude,lon:position.coords.longitude};
     findNearestMosque(location);
-  }, error => {
+  }).catch(error => {
     const message = error.code === 1 ? 'اسمح للتطبيق باستخدام الموقع من إعدادات المتصفح.'
       : error.code === 3 ? 'انتهت مهلة تحديد الموقع. حاول مرة أخرى.'
       : 'تعذر تحديد موقعك. تأكد من تشغيل GPS والإنترنت.';
     setMosqueStatus(message);
-  }, {enableHighAccuracy:true,timeout:20000,maximumAge:30000});
+  });
 }
 $('mosqueFindBtn').addEventListener('click', requestMosqueLocation);
 try {
@@ -676,14 +692,14 @@ function requestQiblaLocation() {
     return;
   }
   $('qiblaStatus').textContent = 'نحدّد موقعك لحساب اتجاه القبلة…';
-  navigator.geolocation.getCurrentPosition(position => {
+  getDeviceLocation().then(position => {
     const location = {lat:position.coords.latitude,lon:position.coords.longitude};
     renderQibla(location);
-  }, error => {
+  }).catch(error => {
     $('qiblaStatus').textContent = error.code === 1
       ? 'اسمح للتطبيق باستخدام الموقع من إعدادات المتصفح.'
       : 'تعذر تحديد موقعك. فعّل GPS وحاول مرة أخرى.';
-  }, {enableHighAccuracy:true,timeout:20000,maximumAge:60000});
+  });
 }
 $('qiblaLocateBtn').addEventListener('click',requestQiblaLocation);
 $('qiblaCompassBtn').addEventListener('click',enableQiblaCompass);
