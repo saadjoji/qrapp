@@ -347,6 +347,8 @@ function refreshPrayerState(){
   checkPrayerMoment();
 }
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refreshPrayerState(); });
+// Detect local midnight even when the app stays open, then fetch and save the new day's timings.
+setInterval(refreshPrayerState,60000);
 window.addEventListener('focus',refreshPrayerState);
 window.addEventListener('pageshow',refreshPrayerState);
 window.addEventListener('online',refreshPrayerState);
