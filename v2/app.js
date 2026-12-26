@@ -166,6 +166,28 @@ let prayerTimer = null;
 let prayerBusy = false;
 let prayerLoadedDate = null;
 const prayerAudio = $('adhanAudio');
+const PRAYER_AUDIO_CHOICES = [
+  {id:'ahmad',name:'أحمد النفيس',url:'https://cdn.aladhan.com/audio/adhans/a1.mp3'},
+  {id:'hafiz',name:'حافظ مصطفى أوزجان',url:'https://cdn.aladhan.com/audio/adhans/a2.mp3'},
+  {id:'mishary',name:'مشاري راشد العفاسي',url:'https://cdn.aladhan.com/audio/adhans/a9.mp3'},
+  {id:'mansour',name:'منصور الزهراني',url:'https://cdn.aladhan.com/audio/adhans/a11-mansour-al-zahrani.mp3'}
+];
+const PRAYER_AUDIO_KEY = 'noor-v2-adhan-voice';
+function setAdhanVoice(id, save=true){
+  const choice=PRAYER_AUDIO_CHOICES.find(item=>item.id===id) || PRAYER_AUDIO_CHOICES[0];
+  if(!prayerAudio) return choice;
+  if(prayerAudio.getAttribute('src')!==choice.url){
+    prayerAudio.src=choice.url;
+    prayerAudio.load();
+  }
+  const select=$('adhanVoiceSelect');
+  if(select) select.value=choice.id;
+  const description=$('adhanVoiceDescription');
+  if(description) description.textContent=choice.name;
+  if(save) localStorage.setItem(PRAYER_AUDIO_KEY,choice.id);
+  return choice;
+}
+setAdhanVoice(localStorage.getItem(PRAYER_AUDIO_KEY) || 'ahmad',false);
 
 function savedLocation(){ return read(PRAYER_KEYS.location, null); }
 function setPrayerStatus(message){ if($('prayerStatus')) $('prayerStatus').textContent = message; }
@@ -564,6 +586,7 @@ $('upcomingNextMonth').addEventListener('click',()=>{
   loadUpcomingPrayerDays();
 });
 $('adhanSwitch').addEventListener('click',()=>setAdhanSwitch($('adhanSwitch').getAttribute('aria-checked')!=='true'));
+$('adhanVoiceSelect').addEventListener('change',event=>{ setAdhanVoice(event.target.value); const choice=PRAYER_AUDIO_CHOICES.find(item=>item.id===event.target.value); toast('تم اختيار صوت ' + (choice ? choice.name : 'الأذان')); });
 $('testAdhan').addEventListener('click',async()=>{
   try { prayerAudio.currentTime=0; await prayerAudio.play(); toast('بدأ تشغيل الأذان'); }
   catch { toast('تعذر تشغيل الصوت. تحقق من اتصال الإنترنت.'); }
