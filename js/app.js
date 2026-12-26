@@ -1436,13 +1436,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         async function updateCityName(latitude, longitude) {
             try {
-                const url = `https://geocoding-api.open-meteo.com/v1/reverse?latitude=${latitude}&longitude=${longitude}&language=ar&format=json`;
+                const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&accept-language=ar`;
                 const response = await fetch(url, { cache: 'no-store' });
                 if (!response.ok) throw new Error('Reverse geocoding failed');
                 const result = await response.json();
-                const place = result && result.results && result.results[0];
+                const place = result && result.address;
                 if (place) {
-                    const city = place.city || place.name || place.locality || place.admin2 || place.admin1;
+                    const city = place.city || place.town || place.village || place.municipality || place.county || place.state;
                     const country = place.country || 'الجزائر';
                     if (city) prayerCityInput.value = city;
                     prayerCountryInput.value = country;
@@ -1477,6 +1477,28 @@ document.addEventListener('DOMContentLoaded', () => {
                 locationStatus.textContent = 'الموقع مضبوط يدوياً: ' + sCity + '، ' + sCountry;
             }
             fetchPrayerAPI(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(sCity)}&country=${encodeURIComponent(sCountry)}&method=5`);
+        }
+
+        // Keep the prayer location in sync if the user travels to another city.
+        if (navigator.geolocation && !localStorage.getItem('prayer_city_manual') && !window.prayerLocationWatchId) {
+            window.prayerLocationWatchId = navigator.geolocation.watchPosition(async (pos) => {
+                const lat = pos.coords.latitude;
+                const lon = pos.coords.longitude;
+                const previousLat = Number(localStorage.getItem('prayer_lat'));
+                const previousLon = Number(localStorage.getItem('prayer_lon'));
+                if (Number.isFinite(previousLat) && Number.isFinite(previousLon)) {
+                    const toRad = value => value * Math.PI / 180;
+                    const dLat = toRad(lat - previousLat);
+                    const dLon = toRad(lon - previousLon);
+                    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(previousLat)) * Math.cos(toRad(lat)) * Math.sin(dLon / 2) ** 2;
+                    const distanceKm = 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+                    if (distanceKm < 15) return;
+                }
+                localStorage.setItem('prayer_lat', String(lat));
+                localStorage.setItem('prayer_lon', String(lon));
+                await updateCityName(lat, lon);
+                fetchPrayerAPI(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=5`);
+            }, () => {}, { enableHighAccuracy: false, maximumAge: 600000, timeout: 20000 });
         }
 
         document.getElementById('btnSaveLocation').addEventListener('click', () => {
