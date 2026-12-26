@@ -648,3 +648,6 @@ body.dark .prayer-setup-panel{background:var(--card)}
 .permission-action-row{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:9px;padding:13px 0}
 .permission-action-row>span{width:100%}
 .permission-action-row>button{display:block;width:100%;min-height:44px;height:44px;flex:none}
+
+/* Match permission buttons to the main location button color */
+.permission-action-row>button{background:#557b96!important;color:#fff!important;border:1px solid #557b96!important}
