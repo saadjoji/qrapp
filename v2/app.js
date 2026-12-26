@@ -148,6 +148,19 @@ function prayerTimeText(value, timezone){
   try { return new Intl.DateTimeFormat('ar-DZ',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:timezone}).format(d); }
   catch { return new Intl.DateTimeFormat('ar-DZ',{hour:'2-digit',minute:'2-digit',hour12:false}).format(d); }
 }
+function updatePrayerDate(){
+  const target=$('prayerDate');
+  if(!target)return;
+  const today=new Date();
+  try{
+    const gregorian=new Intl.DateTimeFormat('ar-DZ',{weekday:'long',day:'numeric',month:'long'}).format(today);
+    const hijri=new Intl.DateTimeFormat('ar-DZ-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(today);
+    target.textContent=gregorian+' · '+hijri;
+  }catch{
+    target.textContent=new Intl.DateTimeFormat('ar-DZ',{weekday:'long',day:'numeric',month:'long'}).format(today);
+  }
+}
+updatePrayerDate();
 async function reverseLocation(lat, lon){
   try {
     const url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon)+'&zoom=10&addressdetails=1';
@@ -202,8 +215,13 @@ function renderPrayerTimes(){
   if(!prayerData) return;
   const container = $('prayerTimes');
   container.replaceChildren();
+  const now = Date.now();
+  const upcoming = prayerNames.filter(item => item[1] !== 'Sunrise').map(item => ({
+    name:item[0], key:item[1], at:new Date(prayerData.timings[item[1]]).getTime()
+  })).filter(item => Number.isFinite(item.at) && item.at > now).sort((a,b)=>a.at-b.at)[0];
   prayerNames.forEach(item => {
     const span = document.createElement('span');
+    if(upcoming && upcoming.key===item[1]) span.classList.add('is-next');
     const name = document.createElement('span');
     name.textContent = item[0];
     const time = document.createElement('b');
@@ -211,12 +229,17 @@ function renderPrayerTimes(){
     span.append(name,time);
     container.append(span);
   });
-  const now = Date.now();
-  const upcoming = prayerNames.filter(item => item[1] !== 'Sunrise').map(item => ({
-    name:item[0], key:item[1], at:new Date(prayerData.timings[item[1]]).getTime()
-  })).filter(item => Number.isFinite(item.at) && item.at > now).sort((a,b)=>a.at-b.at)[0];
-  if(upcoming) $('nextPrayer').textContent = 'الصلاة القادمة: ' + upcoming.name + ' · ' + prayerTimeText(prayerData.timings[upcoming.key],prayerData.timezone);
-  else $('nextPrayer').textContent = 'تم عرض مواقيت اليوم · حدّث الصفحة غداً';
+  if(upcoming){
+    $('nextPrayer').textContent = upcoming.name + ' · ' + prayerTimeText(prayerData.timings[upcoming.key],prayerData.timezone);
+    const remaining=Math.max(0,upcoming.at-now);
+    const hours=Math.floor(remaining/3600000);
+    const minutes=Math.floor((remaining%3600000)/60000);
+    const seconds=Math.floor((remaining%60000)/1000);
+    $('prayerCountdown').textContent=[hours,minutes,seconds].map(value=>String(value).padStart(2,'0')).join(':');
+  }else{
+    $('nextPrayer').textContent = 'اكتملت صلوات اليوم';
+    $('prayerCountdown').textContent = 'غداً بإذن الله';
+  }
 }
 function localPrayerDay(date){
   const parts = new Intl.DateTimeFormat('en-CA',{
