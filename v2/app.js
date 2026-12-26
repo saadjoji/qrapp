@@ -926,8 +926,8 @@ async function loadPrayerPushHistory(){
 $('loadPrayerPushHistoryBtn')?.addEventListener('click',loadPrayerPushHistory);
  
 // Mandatory first-run setup: notifications, prayer audio and battery guidance.
-const PRAYER_SETUP_KEY='noor-v2-prayer-setup-complete';
-const PRAYER_BATTERY_ACK_KEY='noor-v2-battery-guidance-ack';
+const PRAYER_SETUP_KEY='noor-v2-prayer-setup-complete-v3';
+const PRAYER_BATTERY_ACK_KEY='noor-v2-battery-guidance-ack-v3';
 let prayerSetupBusy=false;
 function prayerSetupElements(){return {
  overlay:$('prayerSetupGate'),status:$('prayerSetupStatus'),
