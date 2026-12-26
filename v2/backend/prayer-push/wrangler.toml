@@ -10,7 +10,7 @@ APP_URL = "https://saadjoji.github.io/qrapp/"
 [[d1_databases]]
 binding = "DB"
 database_name = "noor-quran-prayer-db"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "1ee51f6b-d309-4b93-9b1c-892fffe26c42"
 
 [triggers]
 crons = ["* * * * *"]
