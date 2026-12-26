@@ -508,6 +508,7 @@ function requestDeviceLocation(){
     localStorage.setItem(PRAYER_KEYS.location,JSON.stringify(enriched));
     updatePrayerLocationText(enriched);
     if(enriched.countryCode === 'DZ') await loadPrayerTimes(enriched);
+    if($('upcomingPrayerView').classList.contains('active')) loadUpcomingPrayerDays();
   }).catch(error => {
     const messages = {
       1:'لم تسمح بإذن الموقع. فعّل إذن الموقع من إعدادات المتصفح.',
