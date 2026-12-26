@@ -52,6 +52,15 @@
   <div class="mosque-result" id="mosqueResult" hidden><div class="mosque-name" id="mosqueName"></div><div class="mosque-distance" id="mosqueDistance"></div><a class="mosque-directions" id="mosqueDirections" target="_blank" rel="noopener">الاتجاهات إلى المسجد ↗</a></div>
   <button class="mosque-find-btn" id="mosqueFindBtn" type="button">⌖ ابحث عن أقرب مسجد</button>
 </section>
+<section class="qibla-card" id="qiblaCard" aria-live="polite">
+  <div class="qibla-heading"><span class="qibla-icon" aria-hidden="true">🧭</span><div><span class="qibla-eyebrow">وجهتك للصلاة</span><h2>اتجاه القبلة</h2></div></div>
+  <p class="qibla-status" id="qiblaStatus">حدّد موقعك لمعرفة اتجاه القبلة من مكانك.</p>
+  <div class="qibla-content" id="qiblaContent" hidden>
+    <div class="qibla-compass" id="qiblaCompass"><span class="compass-north">شمال</span><span class="compass-east">شرق</span><span class="compass-south">جنوب</span><span class="compass-west">غرب</span><span class="compass-needle" id="qiblaNeedle">➤</span><span class="compass-center">🕋</span></div>
+    <div class="qibla-info"><strong id="qiblaDegrees">—°</strong><span>من الشمال باتجاه عقارب الساعة</span><small id="qiblaCompassState">السهم يوضح اتجاه القبلة بالنسبة للشمال.</small><a id="qiblaMapLink" target="_blank" rel="noopener">عرض اتجاه القبلة على الخريطة ↗</a></div>
+  </div>
+  <div class="qibla-actions"><button class="qibla-btn" id="qiblaLocateBtn" type="button">⌖ تحديد موقعي</button><button class="qibla-btn secondary" id="qiblaCompassBtn" type="button" hidden>تفعيل البوصلة الحيّة</button></div>
+</section>
 <section class="welcome welcome-compact"><div><span class="eyebrow">السَّلَامُ عَلَيْكُمْ</span><h1>أنِر قلبك <em>بكلام الله</em></h1><p>اجعل لك من القرآن نوراً كل يوم.</p></div><div class="ornament" aria-hidden="true">۞</div></section>
 <section class="daily-card"><div class="daily-head"><span>آية للتدبّر</span><span class="tag">ذكر الله</span></div><div class="daily-ayah">﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾</div><div class="daily-foot"><span>سورة الرعد · ٢٨</span><button class="text-btn" id="copyAyah">نسخ الآية ↗</button></div></section>
 <section class="continue-section"><div class="section-title"><div><span class="eyebrow">واصل رحلتك</span><h2>متابعة القراءة</h2></div><span class="soft-icon">◷</span></div><button class="continue-card" id="continueBtn"><span class="book-icon">۞</span><span class="continue-info"><b id="lastSurah">سورة الفاتحة</b><small id="lastMeta">لم تبدأ القراءة بعد</small><span class="progress"><i id="progressBar"></i></span></span><span class="arrow">←</span></button></section>

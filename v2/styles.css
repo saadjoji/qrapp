@@ -297,3 +297,40 @@ body.dark .mosque-heading h2,body.dark .mosque-name{color:#edf0f7}
 body.dark .mosque-status{color:#a6afc0}
 body.dark .mosque-result{background:#202636;border-color:#3b3858}
 body.dark .mosque-directions{background:#3a355c;color:#e0dafa}
+
+
+/* Qibla compass — Soft Cards */
+.qibla-card{margin:0 16px 22px;padding:17px;background:linear-gradient(135deg,#fff2f7,#fff 72%);border:1px solid #f4e4ed;border-radius:23px;box-shadow:0 10px 28px rgba(123,73,105,.065)}
+.qibla-heading{display:flex;align-items:center;gap:11px}
+.qibla-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:15px;background:#ffe8f0;font-size:22px}
+.qibla-eyebrow{font-size:10px;color:#b27d9a}
+.qibla-heading h2{font-size:16px;color:#39445e;margin:3px 0}
+.qibla-status{font-size:11px;line-height:1.8;color:#8791a4;margin:12px 1px}
+.qibla-content{display:flex;align-items:center;gap:17px;padding:13px;background:#fff;border:1px solid #f2e9ef;border-radius:18px}
+.qibla-content[hidden]{display:none}
+.qibla-compass{position:relative;flex:none;width:132px;height:132px;border:7px solid #f1edf6;border-radius:50%;background:radial-gradient(circle,#fff 0 48%,#f8f5fb 49% 100%);box-shadow:inset 0 0 0 1px #e8e1ef,0 4px 14px #51416b10}
+.qibla-compass:before{content:"";position:absolute;inset:9px;border:1px dashed #dcd5e6;border-radius:50%}
+.compass-north,.compass-east,.compass-south,.compass-west{position:absolute;font-size:8px;color:#9290a2}
+.compass-north{top:4px;left:50%;transform:translateX(-50%);color:#c17b91;font-weight:700}
+.compass-south{bottom:4px;left:50%;transform:translateX(-50%)}
+.compass-east{right:4px;top:50%;transform:translateY(-50%)}
+.compass-west{left:4px;top:50%;transform:translateY(-50%)}
+.compass-needle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;color:#8069bf;font-size:43px;line-height:1;filter:drop-shadow(0 2px 3px #7864b444);z-index:2}
+.compass-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:#fff;font-size:13px;z-index:3;box-shadow:0 1px 5px #0002}
+.qibla-info{min-width:0;display:flex;flex-direction:column;gap:6px}
+.qibla-info strong{font-size:28px;color:#8069bf;line-height:1.2}
+.qibla-info>span,.qibla-info small{font-size:9px;line-height:1.7;color:#8791a4}
+.qibla-info a{font-size:10px;color:#9b6b88;text-decoration:none;margin-top:3px}
+.qibla-actions{display:flex;gap:8px;margin-top:12px}
+.qibla-btn{flex:1;border:0;border-radius:12px;padding:11px 8px;background:#8069bf;color:#fff;font:600 10px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
+.qibla-btn.secondary{background:#f5eaf1;color:#a46e8b}
+.qibla-btn[hidden]{display:none}
+body.dark .qibla-card{background:linear-gradient(135deg,#332838,#202636);border-color:#49374a}
+body.dark .qibla-heading h2{color:#edf0f7}
+body.dark .qibla-status,body.dark .qibla-info>span,body.dark .qibla-info small{color:#a6afc0}
+body.dark .qibla-content{background:#202636;border-color:#49374a}
+body.dark .qibla-compass{background:radial-gradient(circle,#202636 0 48%,#2b3042 49% 100%);border-color:#3b354b;box-shadow:inset 0 0 0 1px #514661}
+body.dark .qibla-compass:before{border-color:#50465d}
+body.dark .compass-center{background:#eee8f8}
+body.dark .qibla-btn.secondary{background:#49374a;color:#f0c9dc}
+@media(max-width:370px){.qibla-content{gap:10px;padding:9px}.qibla-compass{width:112px;height:112px}.qibla-info strong{font-size:24px}}

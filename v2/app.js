@@ -528,3 +528,89 @@ try {
   }
 } catch {}
 if (savedLocation()) findNearestMosque(savedLocation());
+
+
+// Qibla direction from the device's current GPS coordinates.
+const KAABA_COORDS = {lat:21.422487, lon:39.826206};
+let qiblaBearing = null;
+let qiblaHeading = null;
+let qiblaSensorActive = false;
+function calculateQiblaBearing(lat, lon) {
+  const rad = value => value * Math.PI / 180;
+  const phi1 = rad(lat), phi2 = rad(KAABA_COORDS.lat);
+  const deltaLambda = rad(KAABA_COORDS.lon - lon);
+  const y = Math.sin(deltaLambda);
+  const x = Math.cos(phi1)*Math.tan(phi2)-Math.sin(phi1)*Math.cos(deltaLambda);
+  return (Math.atan2(y,x)*180/Math.PI+360)%360;
+}
+function renderQibla(location) {
+  if (!location || !Number.isFinite(Number(location.lat)) || !Number.isFinite(Number(location.lon))) {
+    $('qiblaStatus').textContent = 'حدّد موقعك لمعرفة اتجاه القبلة من مكانك.';
+    return;
+  }
+  qiblaBearing = calculateQiblaBearing(Number(location.lat),Number(location.lon));
+  $('qiblaContent').hidden = false;
+  $('qiblaDegrees').textContent = Math.round(qiblaBearing) + '°';
+  $('qiblaMapLink').href = 'https://www.google.com/maps/dir/?api=1&destination=' +
+    encodeURIComponent(KAABA_COORDS.lat + ',' + KAABA_COORDS.lon);
+  $('qiblaStatus').textContent = 'اتجاه القبلة من موقعك الحالي نحو الكعبة المشرفة.';
+  $('qiblaCompassBtn').hidden = !('DeviceOrientationEvent' in window);
+  updateQiblaCompass();
+}
+function updateQiblaCompass() {
+  if (qiblaBearing === null) return;
+  const relative = (qiblaBearing - (qiblaHeading === null ? 0 : qiblaHeading) + 360) % 360;
+  $('qiblaNeedle').style.transform = 'translate(-50%,-50%) rotate(' + relative + 'deg)';
+  $('qiblaCompassState').textContent = qiblaHeading === null
+    ? 'السهم يوضح اتجاه القبلة بالنسبة للشمال. فعّل البوصلة لتتبّع الاتجاه مع دوران الهاتف.'
+    : 'البوصلة الحيّة مفعّلة — وجّه السهم نحو الأعلى لتكون باتجاه القبلة.';
+}
+function onQiblaOrientation(event) {
+  let heading = null;
+  if (Number.isFinite(event.webkitCompassHeading)) heading = event.webkitCompassHeading;
+  else if (event.absolute === true && Number.isFinite(event.alpha)) heading = (360-event.alpha)%360;
+  if (heading === null) return;
+  qiblaHeading = (heading+360)%360;
+  updateQiblaCompass();
+}
+async function enableQiblaCompass() {
+  if (!('DeviceOrientationEvent' in window)) {
+    $('qiblaCompassState').textContent = 'البوصلة غير مدعومة في هذا الجهاز؛ استعمل زاوية القبلة المعروضة.';
+    return;
+  }
+  try {
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+      const permission = await DeviceOrientationEvent.requestPermission();
+      if (permission !== 'granted') {
+        $('qiblaCompassState').textContent = 'لم يتم منح إذن البوصلة. يمكنك استعمال زاوية القبلة.';
+        return;
+      }
+    }
+    window.addEventListener('deviceorientation',onQiblaOrientation,true);
+    window.addEventListener('deviceorientationabsolute',onQiblaOrientation,true);
+    qiblaSensorActive = true;
+    $('qiblaCompassBtn').textContent = 'البوصلة مفعّلة';
+    $('qiblaCompassState').textContent = 'حرّك الهاتف برفق حتى تستقر قراءة البوصلة.';
+  } catch (error) {
+    $('qiblaCompassState').textContent = 'تعذر تفعيل البوصلة. تحقق من إذن مستشعرات الحركة.';
+  }
+}
+function requestQiblaLocation() {
+  if (!navigator.geolocation) {
+    $('qiblaStatus').textContent = 'هذا المتصفح لا يدعم تحديد الموقع.';
+    return;
+  }
+  $('qiblaStatus').textContent = 'نحدّد موقعك لحساب اتجاه القبلة…';
+  navigator.geolocation.getCurrentPosition(position => {
+    const location = {lat:position.coords.latitude,lon:position.coords.longitude};
+    renderQibla(location);
+  }, error => {
+    $('qiblaStatus').textContent = error.code === 1
+      ? 'اسمح للتطبيق باستخدام الموقع من إعدادات المتصفح.'
+      : 'تعذر تحديد موقعك. فعّل GPS وحاول مرة أخرى.';
+  }, {enableHighAccuracy:true,timeout:20000,maximumAge:60000});
+}
+$('qiblaLocateBtn').addEventListener('click',requestQiblaLocation);
+$('qiblaCompassBtn').addEventListener('click',enableQiblaCompass);
+const qiblaInitialLocation = savedLocation();
+if (qiblaInitialLocation) renderQibla(qiblaInitialLocation);
