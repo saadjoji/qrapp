@@ -1,121 +1,196 @@
-/* Qibla compass for Noor Quran — isolated from the Mushaf code. */
+/* Reliable Qibla bearing + device compass. Isolated from Mushaf code. */
 (() => {
     'use strict';
-    const KAABA = { lat: 21.422487, lon: 39.826206 };
+
+    const KAABA = Object.freeze({ lat: 21.422487, lon: 39.826206 });
     const $ = (id) => document.getElementById(id);
     let bearing = null;
     let heading = null;
     let watchId = null;
-    let started = false;
+    let orientationHandler = null;
+    let usingAbsoluteSensor = false;
+    let bestAccuracy = null;
 
-    function normalize(deg) { return ((deg % 360) + 360) % 360; }
+    const normalize = (degrees) => ((degrees % 360) + 360) % 360;
+    const radians = (degrees) => degrees * Math.PI / 180;
 
-    function calculateBearing(lat, lon) {
-        const toRad = (v) => v * Math.PI / 180;
-        const p1 = toRad(lat), p2 = toRad(KAABA.lat);
-        const dl = toRad(KAABA.lon - lon);
-        const y = Math.sin(dl) * Math.cos(p2);
-        const x = Math.cos(p1) * Math.sin(p2) -
-            Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+    // Initial great-circle bearing from the user's coordinates to Al-Masjid Al-Haram.
+    function calculateQiblaBearing(latitude, longitude) {
+        const phi1 = radians(latitude);
+        const phi2 = radians(KAABA.lat);
+        const deltaLambda = radians(KAABA.lon - longitude);
+        const y = Math.sin(deltaLambda) * Math.cos(phi2);
+        const x = Math.cos(phi1) * Math.sin(phi2) -
+            Math.sin(phi1) * Math.cos(phi2) * Math.cos(deltaLambda);
         return normalize(Math.atan2(y, x) * 180 / Math.PI);
     }
 
-    function updateCompass() {
+    function setStatus(message, state) {
+        const node = $('qiblaStatus');
+        if (!node) return;
+        node.textContent = message;
+        node.dataset.state = state || 'info';
+    }
+
+    function renderCompass() {
         if (bearing === null) return;
         $('qiblaBearing').textContent = Math.round(bearing) + '°';
-        if (heading !== null) {
-            $('qiblaNeedle').style.transform = 'translate(-50%,-50%) rotate(' + (bearing - heading) + 'deg)';
-            $('qiblaStatus').textContent = 'البوصلة تعمل — وجّه السهم نحو القبلة.';
-        } else {
-            $('qiblaNeedle').style.transform = 'translate(-50%,-50%) rotate(' + bearing + 'deg)';
-            $('qiblaStatus').textContent = 'تم حساب اتجاه القبلة. حرّك الهاتف لمعايرة البوصلة أو فعّل مستشعر الاتجاه.';
-        }
-    }
-
-    function onOrientation(event) {
-        let value = null;
-        if (typeof event.webkitCompassHeading === 'number') {
-            value = event.webkitCompassHeading;
-        } else if (typeof event.alpha === 'number') {
-            const angle = screen.orientation && typeof screen.orientation.angle === 'number'
-                ? screen.orientation.angle : (window.orientation || 0);
-            value = 360 - event.alpha + angle;
-        }
-        if (value !== null && Number.isFinite(value)) {
-            heading = normalize(value);
-            updateCompass();
-        }
-    }
-
-    function startOrientation() {
-        if (!('DeviceOrientationEvent' in window)) {
-            $('qiblaStatus').textContent = 'البوصلة غير مدعومة في هذا الجهاز. يظهر لك اتجاه القبلة بالدرجات.';
+        const needle = $('qiblaNeedle');
+        if (heading === null) {
+            needle.style.transform = 'translate(-50%,-50%) rotate(' + bearing + 'deg)';
             return;
         }
-        window.addEventListener('deviceorientationabsolute', onOrientation, true);
-        window.addEventListener('deviceorientation', onOrientation, true);
+        // Bearing is clockwise from true north; heading is clockwise from the
+        // sensor's north reference. Their difference is the phone-relative angle.
+        needle.style.transform = 'translate(-50%,-50%) rotate(' + normalize(bearing - heading) + 'deg)';
     }
 
-    async function requestCompassPermission() {
-        if (typeof DeviceOrientationEvent !== 'undefined' &&
-            typeof DeviceOrientationEvent.requestPermission === 'function') {
+    function onAbsoluteOrientation(event) {
+        if (typeof event.webkitCompassHeading === 'number' &&
+            Number.isFinite(event.webkitCompassHeading)) {
+            heading = normalize(event.webkitCompassHeading);
+            bestAccuracy = typeof event.webkitCompassAccuracy === 'number'
+                ? event.webkitCompassAccuracy : null;
+        } else if (typeof event.alpha === 'number' && Number.isFinite(event.alpha)) {
+            const screenAngle = screen.orientation &&
+                typeof screen.orientation.angle === 'number'
+                ? screen.orientation.angle : (typeof window.orientation === 'number' ? window.orientation : 0);
+            heading = normalize(360 - event.alpha + screenAngle);
+        } else {
+            return;
+        }
+        renderCompass();
+        if (bestAccuracy !== null && bestAccuracy >= 0 && bestAccuracy > 25) {
+            setStatus('البوصلة تعمل، لكن دقتها ضعيفة حالياً. أبعد الهاتف عن المعادن وعاير المستشعر بحركة رقم 8.', 'warning');
+        } else {
+            setStatus('البوصلة تعمل. وجّه رأس الهاتف حتى يتجه السهم نحو القبلة.', 'success');
+        }
+    }
+
+    function onRelativeOrientation(event) {
+        // Relative alpha is not a trustworthy compass north reference. Never
+        // present it as a confirmed Qibla direction.
+        if (event && event.absolute === true) {
+            onAbsoluteOrientation(event);
+            return;
+        }
+        if (heading === null) {
+            setStatus('تم حساب اتجاه القبلة بالدرجات، لكن مستشعر هاتفك لا يوفّر الشمال الحقيقي. لا تعتمد على السهم وحده.', 'warning');
+        }
+    }
+
+    async function enableCompassFromUserGesture() {
+        if (!('DeviceOrientationEvent' in window)) {
+            setStatus('هذا الجهاز لا يدعم مستشعر البوصلة. يمكنك الاستفادة من زاوية القبلة، لكن لا يمكن توجيه السهم تلقائياً.', 'warning');
+            return false;
+        }
+
+        // iOS requires requestPermission to be called directly from the tap,
+        // before awaiting geolocation (otherwise the user activation is lost).
+        if (typeof DeviceOrientationEvent.requestPermission === 'function') {
             try {
                 const permission = await DeviceOrientationEvent.requestPermission();
                 if (permission !== 'granted') {
-                    $('qiblaStatus').textContent = 'لم يتم السماح باستعمال البوصلة. يمكنك السماح بها من إعدادات المتصفح.';
+                    setStatus('لم تسمح بتشغيل البوصلة. اسمح بحركة واتجاه الجهاز من إعدادات المتصفح ثم أعد المحاولة.', 'warning');
                     return false;
                 }
             } catch (error) {
-                $('qiblaStatus').textContent = 'تعذر تفعيل البوصلة: ' + error.message;
+                setStatus('تعذر أخذ إذن البوصلة: ' + error.message, 'error');
                 return false;
             }
         }
-        startOrientation();
+
+        if (orientationHandler) {
+            window.removeEventListener('deviceorientationabsolute', orientationHandler, true);
+            window.removeEventListener('deviceorientation', orientationHandler, true);
+        }
+
+        orientationHandler = onAbsoluteOrientation;
+        usingAbsoluteSensor = 'ondeviceorientationabsolute' in window;
+        if (usingAbsoluteSensor) {
+            window.addEventListener('deviceorientationabsolute', orientationHandler, true);
+            // Some browsers expose the same absolute data only on this event.
+            window.addEventListener('deviceorientation', onRelativeOrientation, true);
+        } else {
+            window.addEventListener('deviceorientation', onRelativeOrientation, true);
+        }
         return true;
     }
 
-    function locate() {
-        if (!navigator.geolocation) {
-            $('qiblaStatus').textContent = 'تحديد الموقع غير مدعوم في هذا المتصفح.';
+    function handlePosition(position, isInitial) {
+        const coords = position.coords;
+        const lat = coords.latitude;
+        const lon = coords.longitude;
+        if (!Number.isFinite(lat) || !Number.isFinite(lon) ||
+            Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+            setStatus('الموقع المستلم غير صالح. أعد محاولة تحديد موقعك.', 'error');
             return;
         }
-        $('qiblaStatus').textContent = 'جارٍ تحديد موقعك...';
-        navigator.geolocation.getCurrentPosition(async (position) => {
-            const { latitude, longitude } = position.coords;
-            bearing = calculateBearing(latitude, longitude);
-            $('qiblaLocation').textContent = 'موقعك: ' + latitude.toFixed(4) + ', ' + longitude.toFixed(4);
-            updateCompass();
-            const permissionGranted = await requestCompassPermission();
-            if (permissionGranted && heading === null) {
-                $('qiblaStatus').textContent = 'تم تحديد القبلة. في انتظار قراءة البوصلة؛ تأكد من دعم مستشعر الاتجاه.';
-            }
-            if (watchId === null) {
-                watchId = navigator.geolocation.watchPosition((next) => {
-                    const moved = calculateBearing(next.coords.latitude, next.coords.longitude);
-                    bearing = moved;
-                    $('qiblaLocation').textContent = 'تم تحديث موقعك تلقائياً';
-                    updateCompass();
-                }, () => {}, { enableHighAccuracy: true, maximumAge: 60000, timeout: 15000 });
-            }
-        }, (error) => {
-            const messages = {
-                1: 'يرجى السماح للتطبيق بالوصول إلى الموقع.',
-                2: 'تعذر تحديد موقعك حالياً. تحقق من GPS.',
-                3: 'انتهت مهلة تحديد الموقع. حاول مرة أخرى.'
-            };
-            $('qiblaStatus').textContent = messages[error.code] || 'حدث خطأ أثناء تحديد الموقع.';
-        }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
+
+        bearing = calculateQiblaBearing(lat, lon);
+        const accuracy = Number.isFinite(coords.accuracy) ? Math.round(coords.accuracy) : null;
+        $('qiblaLocation').textContent = accuracy !== null
+            ? 'تم تحديد موقعك — دقة GPS التقريبية ' + accuracy + ' متر'
+            : 'تم تحديد موقعك';
+        renderCompass();
+
+        if (accuracy !== null && accuracy > 100) {
+            setStatus('إشارة GPS ضعيفة (دقتها نحو ' + accuracy + ' متر). انتظر تحسّن الموقع قبل الاعتماد على الاتجاه.', 'warning');
+        } else if (heading === null) {
+            setStatus('تم حساب زاوية القبلة. ننتظر قراءة بوصلة الشمال الحقيقي من الهاتف.', 'info');
+        } else if (isInitial) {
+            setStatus('تم تحديد القبلة ومزامنة البوصلة. وجّه رأس الهاتف نحو السهم.', 'success');
+        }
+    }
+
+    function startLocationWatch() {
+        if (!navigator.geolocation) {
+            setStatus('المتصفح لا يدعم تحديد الموقع.', 'error');
+            return;
+        }
+        setStatus('جارٍ تحديد موقعك بدقة...', 'info');
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                handlePosition(position, true);
+                if (watchId === null) {
+                    watchId = navigator.geolocation.watchPosition(
+                        (nextPosition) => handlePosition(nextPosition, false),
+                        (error) => {
+                            if (error.code === 1) setStatus('أُلغي إذن الموقع. فعّله من إعدادات المتصفح.', 'warning');
+                        },
+                        { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 }
+                    );
+                }
+            },
+            (error) => {
+                const messages = {
+                    1: 'يرجى السماح للتطبيق بالوصول إلى الموقع.',
+                    2: 'تعذر تحديد موقعك. فعّل GPS وحاول في مكان مفتوح.',
+                    3: 'انتهت مهلة GPS. انتظر قليلاً ثم أعد المحاولة.'
+                };
+                setStatus(messages[error.code] || 'حدث خطأ أثناء تحديد الموقع.', 'error');
+            },
+            { enableHighAccuracy: true, timeout: 25000, maximumAge: 0 }
+        );
     }
 
     document.addEventListener('DOMContentLoaded', () => {
         const button = $('btnStartQibla');
         if (!button) return;
-        button.addEventListener('click', () => {
+        button.addEventListener('click', async () => {
             if (!window.isSecureContext) {
-                $('qiblaStatus').textContent = 'يلزم فتح التطبيق عبر اتصال آمن HTTPS لتحديد الموقع وتشغيل البوصلة.';
+                setStatus('يلزم فتح التطبيق عبر HTTPS لتشغيل الموقع والبوصلة.', 'error');
                 return;
             }
-            locate();
+            button.disabled = true;
+            button.textContent = 'جارٍ تشغيل البوصلة...';
+            try {
+                await enableCompassFromUserGesture();
+                startLocationWatch();
+            } finally {
+                button.disabled = false;
+                button.textContent = 'تحديث موقعي ومعايرة البوصلة';
+            }
         });
     });
 })();
