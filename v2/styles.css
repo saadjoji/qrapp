@@ -365,3 +365,20 @@ body.dark .compass-center{background:#d6cffa;border-color:#202636}
 .qibla-compass{touch-action:pan-y}
 @media(max-width:370px){.qibla-content{gap:12px;padding:13px 8px}.qibla-compass{width:210px;height:210px}.compass-kaaba-marker{width:38px;height:38px;font-size:22px}.qibla-info strong{font-size:29px}}
 body.dark .qibla-content{background:#202636;border-color:#49374a}
+
+
+/* More sections view */
+.more-group{margin:18px 16px 26px;padding:15px 0;border-top:1px solid var(--line)}
+.more-group-heading{display:flex;align-items:center;gap:11px;margin:0 0 14px;padding:0 2px}
+.more-group-heading>div{display:flex;flex-direction:column;gap:3px}
+.more-group-heading b{font-size:15px;color:var(--ink)}
+.more-group-heading small{font-size:11px;color:var(--muted)}
+.more-group-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;font-size:21px}
+.more-group-icon.quran{background:#eeeaff;color:#7868bd}
+.more-group-icon.qibla{background:#ffe8f0;color:#b27d9a}
+.more-group .welcome,.more-group .daily-card,.more-group .continue-section,.more-group .surah-section,.more-group .quote,.more-group .qibla-card{margin-left:0;margin-right:0}
+.more-group .continue-section,.more-group .surah-section{padding-left:0;padding-right:0}
+body.dark .more-group{border-color:#30384a}
+body.dark .more-group-heading b{color:#edf0f7}
+body.dark .more-group-icon.quran{background:#34304e;color:#d6cffa}
+body.dark .more-group-icon.qibla{background:#49374a;color:#f0c9dc}
