@@ -262,8 +262,7 @@ function renderPrayerTimes(){
     const remaining=Math.max(0,upcoming.at-now);
     const hours=Math.floor(remaining/3600000);
     const minutes=Math.floor((remaining%3600000)/60000);
-    const seconds=Math.floor((remaining%60000)/1000);
-    $('prayerCountdown').textContent=[hours,minutes,seconds].map(value=>String(value).padStart(2,'0')).join(':');
+    $('prayerCountdown').textContent=hours>0 ? `${String(hours).padStart(2,'0')} س ${String(minutes).padStart(2,'0')} د` : `${minutes} د`;
   }else{
     $('nextPrayer').textContent = 'اكتملت صلوات اليوم';
     $('prayerCountdown').textContent = 'غداً بإذن الله';
