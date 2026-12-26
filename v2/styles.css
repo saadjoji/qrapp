@@ -651,3 +651,14 @@ body.dark .prayer-setup-panel{background:var(--card)}
 
 /* Match permission buttons to the main location button color */
 .permission-action-row>button{background:#557b96!important;color:#fff!important;border:1px solid #557b96!important}
+
+
+/* Illustrated prayer-time icons */
+.prayer-home .prayer-times>span{gap:5px}
+.prayer-time-icon{display:grid;place-items:center;min-height:27px;font-size:23px;line-height:1.1;filter:drop-shadow(0 2px 3px rgba(55,65,95,.12))}
+.prayer-time-name{font-size:10px;font-weight:600}
+.prayer-home .prayer-times b{margin-top:1px}
+.upcoming-day-times>div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.upcoming-day-times .prayer-time-icon{font-size:19px;min-height:22px}
+.upcoming-day-times small{margin-bottom:0}
+body.dark .prayer-time-icon{filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
