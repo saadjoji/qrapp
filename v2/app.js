@@ -735,7 +735,10 @@ function onOneSignalReady(){
   oneSignalInitialized=!!oneSignalClient;
   oneSignalInitFailed=false;
   if(oneSignalClient){
-    oneSignalClient.User.PushSubscription.addEventListener('change',syncPushSubscriptionUI);
+    oneSignalClient.User.PushSubscription.addEventListener('change',()=>{
+      syncPushSubscriptionUI();
+      syncBackgroundPrayerPush();
+    });
     oneSignalClient.Notifications.addEventListener('permissionChange',syncPushSubscriptionUI);
   }
   syncPushSubscriptionUI();
