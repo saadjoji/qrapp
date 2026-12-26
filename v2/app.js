@@ -706,14 +706,6 @@ $('upcomingNextMonth').addEventListener('click',()=>{
   loadUpcomingPrayerDays();
 });
 $('adhanSwitch').addEventListener('click',()=>setAdhanSwitch($('adhanSwitch').getAttribute('aria-checked')!=='true'));
-$('setupAdhanVoice')?.addEventListener('change',async event=>{
-  const ui=prayerSetupElements();
-  if(ui.download)ui.download.dataset.done='0';
-  setAdhanVoice(event.target.value,true,false);
-  setPrayerSetupStatus('تم اختيار صوت جديد. تحقق من حفظه على الجهاز أو اضغط تحميل صوت الأذان.');
-  if(await isSelectedAdhanCached() && ui.download)ui.download.dataset.done='1';
-  refreshPrayerSetupGate();
- });
 $('adhanVoiceSelect').addEventListener('change',event=>{ setAdhanVoice(event.target.value); const choice=PRAYER_AUDIO_CHOICES.find(item=>item.id===event.target.value); toast('تم اختيار صوت ' + (choice ? choice.name : 'الأذان')); });
 $('downloadAdhanOffline').addEventListener('click',()=>downloadSelectedAdhan(null,false));
 window.addEventListener('online',()=>downloadSelectedAdhan(null,true));
