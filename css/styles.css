@@ -5259,6 +5259,15 @@ select, textarea {
 }
 .qibla-mark { position:absolute; z-index:2; color:#547263; font-weight:900; font-size:14px; }
 .qibla-mark-n { top:7px; left:50%; transform:translateX(-50%); color:#16845b; font-size:20px; line-height:1; }
+.qibla-target-marker {
+    position:absolute; z-index:5; top:36px; left:50%; transform:translateX(-50%);
+    width:25px; height:25px; display:flex; align-items:center; justify-content:center;
+    border:2px solid #fff; border-radius:50%; background:#16845b; color:#fff;
+    font-size:16px; line-height:1; font-weight:900;
+    box-shadow:0 2px 8px rgba(22,132,91,.35);
+}
+.qibla-needle-head { z-index:1; }
+
 .qibla-mark-e { right:10px; top:50%; transform:translateY(-50%); }
 .qibla-mark-s { bottom:8px; left:50%; transform:translateX(-50%); }
 .qibla-mark-w { left:10px; top:50%; transform:translateY(-50%); }
