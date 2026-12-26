@@ -1507,6 +1507,10 @@ document.addEventListener('DOMContentLoaded', () => {
             localStorage.setItem('prayer_city', c);
             localStorage.setItem('prayer_country', cnt);
             localStorage.setItem('prayer_city_manual', 'true'); // manual location until user chooses automatic location
+            if (window.prayerLocationWatchId && navigator.geolocation) {
+                navigator.geolocation.clearWatch(window.prayerLocationWatchId);
+                window.prayerLocationWatchId = null;
+            }
             if (locationStatus) locationStatus.textContent = 'الموقع مضبوط يدوياً: ' + c + '، ' + cnt;
             fetchPrayerAPI(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(c)}&country=${encodeURIComponent(cnt)}&method=5`);
         });
