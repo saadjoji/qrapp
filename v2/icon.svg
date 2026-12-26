@@ -1,1 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="30" fill="#123d32"/><circle cx="64" cy="64" r="46" fill="none" stroke="#c9a96e" stroke-width="2" opacity=".65"/><path d="M64 23 70 52 99 64 70 70 64 99 58 70 29 64 58 52Z" fill="#e8d7ad"/><text x="64" y="82" text-anchor="middle" font-family="serif" font-size="48" fill="#fff">ن</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#08784d"/><stop offset="1" stop-color="#003b2b"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff0ad"/><stop offset=".48" stop-color="#e8b94f"/><stop offset="1" stop-color="#a96b19"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#fff6c7" stop-opacity=".95"/><stop offset="1" stop-color="#e5b74d" stop-opacity="0"/></radialGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
+ <clipPath id="round"><rect width="512" height="512" rx="112"/></clipPath>
+</defs>
+<g clip-path="url(#round)">
+ <rect width="512" height="512" fill="url(#bg)"/>
+ <path d="M0 0H512V512H0Z" fill="none" stroke="#d9ae50" stroke-width="12"/>
+ <path d="M48 512V180Q48 115 115 115Q126 48 256 25Q386 48 397 115Q464 115 464 180V512Z" fill="#005139" stroke="url(#gold)" stroke-width="9"/>
+ <circle cx="140" cy="105" r="52" fill="url(#glow)" opacity=".4"/>
+ <path d="M145 68a48 48 0 1 0 49 68a42 42 0 1 1-49-68Z" fill="url(#gold)"/>
+ <g fill="#ffe7a0"><circle cx="91" cy="170" r="4"/><circle cx="216" cy="86" r="3"/><circle cx="292" cy="112" r="4"/><circle cx="414" cy="184" r="3"/></g>
+ <circle cx="256" cy="330" r="142" fill="url(#glow)" opacity=".55"/>
+ <!-- mosque silhouette -->
+ <g fill="#073c2c" stroke="url(#gold)" stroke-width="5" stroke-linejoin="round">
+  <path d="M105 330V240L124 214L143 240V330ZM369 330V240L388 214L407 240V330Z"/>
+  <path d="M92 330H420V405H92Z"/>
+  <path d="M160 330V270Q160 210 256 178Q352 210 352 270V330Z"/>
+  <path d="M224 212Q256 160 288 212V230H224Z"/>
+  <path d="M248 176V151H264V176"/>
+  <path d="M250 150Q256 130 262 150Z"/>
+  <path d="M184 330V290Q184 270 204 270Q224 270 224 290V330M288 330V290Q288 270 308 270Q328 270 328 290V330"/>
+  <path d="M236 405V350Q256 320 276 350V405Z"/>
+ </g>
+ <!-- open Quran and rehal -->
+ <path d="M112 390L256 427L400 390L381 438L256 470L131 438Z" fill="#5b3517" stroke="url(#gold)" stroke-width="6"/>
+ <path d="M126 370Q186 350 256 390Q326 350 386 370L368 426Q310 409 256 445Q202 409 144 426Z" fill="#f8edcf" stroke="url(#gold)" stroke-width="7"/>
+ <path d="M256 390V444" stroke="#c89b45" stroke-width="5"/>
+ <g fill="none" stroke="#b28a3d" stroke-width="3" opacity=".9">
+  <path d="M151 382Q194 372 235 399M149 395Q193 386 235 412M361 382Q318 372 277 399M363 395Q319 386 277 412"/>
+  <path d="M163 374L175 367L187 374L175 381Z M337 374L349 367L361 374L349 381Z"/>
+ </g>
+ <!-- clock -->
+ <circle cx="397" cy="135" r="66" fill="#00432e" stroke="url(#gold)" stroke-width="10"/>
+ <circle cx="397" cy="135" r="53" fill="none" stroke="#f4d987" stroke-width="3"/>
+ <g stroke="#f4d987" stroke-width="5" stroke-linecap="round">
+  <path d="M397 91V101M397 169V179M353 135H363M431 135H441M366 104L373 111M421 159L428 166M428 104L421 111"/>
+  <path d="M397 135V106M397 135L423 119" stroke-width="7"/>
+ </g><circle cx="397" cy="135" r="7" fill="#fff0b2"/>
+ <!-- title plate -->
+ <path d="M44 451Q44 430 66 430H446Q468 430 468 451V486H44Z" fill="#003b2b" stroke="url(#gold)" stroke-width="7"/>
+ <text x="256" y="478" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="43" font-weight="bold" fill="#ffdf82">نور القرآن</text>
+</g></svg>
