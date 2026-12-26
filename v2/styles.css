@@ -558,3 +558,31 @@ body {
 .prayer-home .prayer-next>strong{display:inline-flex;align-items:center;justify-content:center;min-width:112px;padding:9px 12px;border:1px solid currentColor;border-radius:12px;background:rgba(255,255,255,.58);font-size:18px;letter-spacing:0;line-height:1.3;white-space:nowrap;box-sizing:border-box}
 body.dark .prayer-home .prayer-next>strong{background:rgba(12,18,28,.28);border-color:#77719e;color:#e5dfff}
 @media(max-width:380px){.prayer-home .prayer-next>strong{min-width:100px;padding:8px 9px;font-size:16px}}
+
+
+/* Upcoming prayer timetable */
+.upcoming-prayer-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:14px;box-shadow:var(--shadow)}
+.upcoming-prayer-city{display:flex;align-items:center;gap:10px}
+.upcoming-prayer-city>span{width:38px;height:38px;border-radius:13px;background:var(--mint);display:grid;place-items:center;font-size:18px}
+.upcoming-prayer-city small,.upcoming-prayer-city b{display:block}
+.upcoming-prayer-city small{font-size:10px;color:var(--muted);margin-bottom:3px}
+.upcoming-prayer-city b{font-size:14px;color:var(--green)}
+.upcoming-prayer-status{font-size:11px;color:var(--muted);margin:12px 0 0;line-height:1.8}
+.upcoming-prayer-list{display:grid;gap:11px}
+.upcoming-day-card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:13px;box-shadow:var(--shadow)}
+.upcoming-day-card.today{border-color:#c9a96e}
+.upcoming-day-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.upcoming-day-date b,.upcoming-day-date small{display:block}
+.upcoming-day-date b{font-size:13px;color:var(--ink)}
+.upcoming-day-date small{font-size:10px;color:var(--muted);margin-top:3px}
+.upcoming-day-badge{font-size:10px;color:var(--green);background:var(--mint);padding:5px 9px;border-radius:20px}
+.upcoming-day-times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.upcoming-day-times>div{background:var(--paper);border-radius:11px;padding:9px 5px;text-align:center;min-width:0}
+.upcoming-day-times small,.upcoming-day-times b{display:block}
+.upcoming-day-times small{font-size:10px;color:var(--muted);margin-bottom:4px}
+.upcoming-day-times b{font-size:13px;color:var(--green);font-variant-numeric:tabular-nums}
+.upcoming-prayer-empty{padding:22px 14px;text-align:center;background:var(--card);border:1px dashed var(--line);border-radius:16px;color:var(--muted);font-size:12px;line-height:1.9}
+.upcoming-prayer-locate{width:100%;margin-top:14px;min-height:44px}
+.bottom-nav .nav-item{flex:1;min-width:0}
+.bottom-nav .nav-item.selected span{padding-left:10px;padding-right:10px}
+@media(max-width:380px){.bottom-nav{padding-left:5px;padding-right:5px}.nav-item small{font-size:8px}.nav-item span{font-size:18px}}
