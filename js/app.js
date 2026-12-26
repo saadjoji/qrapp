@@ -1226,28 +1226,9 @@ document.addEventListener('DOMContentLoaded', () => {
         function fetchPrayerAPI(url) {
             document.getElementById('prayerGrid').innerHTML = '<div class="loading-state">جاري تحميل المواقيت...</div>';
             fetch(url)
-                .then(res => {
-                    if (!res.ok) throw new Error('Prayer-times HTTP error: ' + res.status);
-                    return res;
-                })
-                .catch(() => {
-                    // Use the last successful prayer-times response when offline or API is unavailable.
-                    const saved = localStorage.getItem('prayer_times_cache');
-                    if (!saved) throw new Error('Network unavailable and no saved prayer times');
-                    return { json: () => Promise.resolve(JSON.parse(saved)) };
-                })
-                .then(res => {
-                    if (res && typeof res.json === 'function') return res.json();
-                    throw new Error('Invalid prayer-times response');
-                })
+                .then(res => res.json())
                 .then(data => {
-                    if (
-                        !data || data.code !== 200 || !data.data ||
-                        !data.data.timings || !data.data.date || !data.data.meta ||
-                        !data.data.meta.timezone
-                    ) throw new Error('Invalid API response');
-                    // Keep a copy only after validating a successful API response.
-                    localStorage.setItem('prayer_times_cache', JSON.stringify(data));
+                    if (data.code !== 200) throw new Error('API Error');
                     const t = data.data.timings;
                     const d = data.data.date;
                     document.getElementById('hijriDate').textContent = d.hijri.date;
@@ -1454,14 +1435,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (navigator.geolocation && !localStorage.getItem('prayer_city_manual')) {
             navigator.geolocation.getCurrentPosition(
                 (pos) => {
-                    fetchPrayerAPI(`https://api.aladhan.com/v1/timings?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&method=19`);
+                    fetchPrayerAPI(`https://api.aladhan.com/v1/timings?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&method=5`);
                 },
                 (err) => {
-                    fetchPrayerAPI(`https://api.aladhan.com/v1/timingsByCity?city=${sCity}&country=${sCountry}&method=19`);
+                    fetchPrayerAPI(`https://api.aladhan.com/v1/timingsByCity?city=${sCity}&country=${sCountry}&method=5`);
                 }
             );
         } else {
-            fetchPrayerAPI(`https://api.aladhan.com/v1/timingsByCity?city=${sCity}&country=${sCountry}&method=19`);
+            fetchPrayerAPI(`https://api.aladhan.com/v1/timingsByCity?city=${sCity}&country=${sCountry}&method=5`);
         }
 
         document.getElementById('btnSaveLocation').addEventListener('click', () => {
@@ -1470,7 +1451,7 @@ document.addEventListener('DOMContentLoaded', () => {
             localStorage.setItem('prayer_city', c);
             localStorage.setItem('prayer_country', cnt);
             localStorage.setItem('prayer_city_manual', 'true'); // bypass GPS
-            fetchPrayerAPI(`https://api.aladhan.com/v1/timingsByCity?city=${c}&country=${cnt}&method=19`);
+            fetchPrayerAPI(`https://api.aladhan.com/v1/timingsByCity?city=${c}&country=${cnt}&method=5`);
         });
     }
 
