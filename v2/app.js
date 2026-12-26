@@ -45,7 +45,7 @@ function renderReader(){
  const s=quranCorpus.surahs[currentSurah],box=$('readerVerses');if(readingObserver){readingObserver.disconnect();readingObserver=null}box.replaceChildren();
  s.ayahs.forEach(ayah=>{const article=document.createElement('article');article.className='ayah-card';article.id='ayah-'+(currentSurah+1)+'-'+ayah.number;article.dataset.ayah=String(ayah.number);const p=document.createElement('p');p.className='ayah-text';p.textContent=ayah.text;const foot=document.createElement('div');foot.className='ayah-foot';const marker=document.createElement('button');marker.className='ayah-marker';marker.type='button';marker.textContent='۞ '+num(ayah.number);marker.title='حفظ موضع القراءة عند هذه الآية';marker.addEventListener('click',()=>{currentAyah=ayah.number;savePosition()});const copy=document.createElement('button');copy.className='ayah-copy';copy.type='button';copy.textContent='نسخ';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(ayah.text);toast('تم نسخ الآية')}catch{toast('النسخ غير متاح في هذا المتصفح')}});foot.append(marker,copy);article.append(p,foot);box.append(article)});
  $('readerNotice').hidden=true;box.hidden=false;
- if('IntersectionObserver' in window){readingObserver=new IntersectionObserver(entries=>{const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio);if(!visible.length)return;const next=Number(visible[0].target.dataset.ayah);if(Number.isInteger(next)&&next>0&&next!==currentAyah){currentAyah=next;localStorage.setItem(KEYS.last,JSON.stringify({index:currentSurah,ayah:currentAyah}));updateLast()}},{root:null,rootMargin:'-28% 0px -58% 0px',threshold:[0,.25,.5,.75,1]});box.querySelectorAll('.ayah-card').forEach(article=>readingObserver.observe(article))}
+ if('IntersectionObserver' in window){readingObserver=new IntersectionObserver(entries=>{const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio);if(!visible.length)return;const next=Number(visible[0].target.dataset.ayah);if(Number.isInteger(next)&&next>0&&next!==currentAyah){currentAyah=next;localStorage.setItem(KEYS.last,JSON.stringify({index:currentSurah,ayah:currentAyah}));updateLast()}},{root:$('readerView'),rootMargin:'-28% 0px -58% 0px',threshold:[0,.25,.5,.75,1]});box.querySelectorAll('.ayah-card').forEach(article=>readingObserver.observe(article))}
 }
 function setupReaderNavigation(){
  const select=$('surahJump');
@@ -616,8 +616,14 @@ function updateQiblaCompass() {
   if (qiblaBearing === null) return;
   const relative = (qiblaBearing - (qiblaHeading === null ? 0 : qiblaHeading) + 360) % 360;
   const marker = $('qiblaKaaba');
-  if (marker) marker.style.transform =
-    'translate(-50%,-50%) rotate(' + relative + 'deg) translateY(-88px) rotate(' + (-relative) + 'deg)';
+  if (marker) {
+    const compass = $('qiblaCompass');
+    const radius = compass
+      ? Math.max(0, compass.clientWidth / 2 - marker.offsetWidth / 2 - 5)
+      : 0;
+    marker.style.transform =
+      'translate(-50%,-50%) rotate(' + relative + 'deg) translateY(-' + radius + 'px) rotate(' + (-relative) + 'deg)';
+  }
   const aligned = qiblaHeading !== null && Math.min(relative,360-relative) <= 8;
   $('qiblaCompassState').textContent = qiblaHeading === null
     ? 'اضغط تفعيل البوصلة وحرّك الهاتف؛ ستتحرك علامة الكعبة معك.'
@@ -633,9 +639,9 @@ function onQiblaOrientation(event) {
   if (Number.isFinite(event.webkitCompassHeading)) {
     heading = event.webkitCompassHeading;
   } else if (Number.isFinite(event.alpha) &&
-      (event.absolute === true || event.type === 'deviceorientationabsolute' || event.type === 'deviceorientation')) {
-    // Some Android browsers report a usable alpha while absolute is false.
-    // Prefer the absolute event when available; otherwise use alpha as a fallback.
+      (event.absolute === true || event.type === 'deviceorientationabsolute')) {
+    // Use only a heading referenced to the Earth's coordinate frame.
+    // Relative alpha readings can point anywhere and must not be treated as north.
     heading = (360 - event.alpha) % 360;
   }
   if (heading === null) return;
