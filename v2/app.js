@@ -460,7 +460,7 @@ function applyPrayerTimes(data,fromCache=false){
   if(prayerTimer) clearInterval(prayerTimer);
   prayerTimer=setInterval(checkPrayerMoment,15000);
 }
-async async function loadPrayerTimes(location){
+async function loadPrayerTimes(location){
   if(prayerBusy) return;
   const cached=cachedPrayerTimes(location);
   // اعرض النسخة المحفوظة فوراً، ثم حدّثها من الشبكة دون تعطيل الواجهة.
