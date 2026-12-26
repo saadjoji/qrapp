@@ -423,3 +423,108 @@ $('pushSubscribeBtn').addEventListener('click', async()=>{
     toast('تعذر الاشتراك. تحقق من إعدادات الموقع والمتصفح.');
   }
 });
+
+// Nearest mosque finder: current device GPS + OpenStreetMap (Overpass).
+const MOSQUE_CACHE_KEY = 'noor-v2-nearest-mosque';
+let mosqueSearchBusy = false;
+function mosqueDistanceMeters(lat1, lon1, lat2, lon2) {
+  const rad = value => value * Math.PI / 180;
+  const dLat = rad(lat2 - lat1), dLon = rad(lon2 - lon1);
+  const a = Math.sin(dLat/2)**2 + Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dLon/2)**2;
+  return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+function formatMosqueDistance(meters) {
+  return meters < 1000 ? Math.round(meters) + ' متر' : (meters/1000).toFixed(1).replace('.', '٫') + ' كم';
+}
+function setMosqueStatus(message) {
+  const status = $('mosqueStatus');
+  if (status) status.textContent = message;
+}
+function showNearestMosque(mosque) {
+  $('mosqueName').textContent = mosque.name;
+  $('mosqueDistance').textContent = 'يبعد عنك حوالي ' + formatMosqueDistance(mosque.distance);
+  $('mosqueDirections').href = 'https://www.google.com/maps/dir/?api=1&destination=' +
+    encodeURIComponent(mosque.lat + ',' + mosque.lon) + '&travelmode=walking';
+  $('mosqueResult').hidden = false;
+}
+async function findNearestMosque(location) {
+  if (mosqueSearchBusy) return;
+  mosqueSearchBusy = true;
+  const button = $('mosqueFindBtn');
+  button.disabled = true;
+  button.textContent = 'جارٍ البحث عن المساجد…';
+  $('mosqueResult').hidden = true;
+  setMosqueStatus('نبحث حول موقعك عن أقرب مسجد…');
+  try {
+    const lat = Number(location.lat), lon = Number(location.lon);
+    const radius = 10000;
+    const query = '[out:json][timeout:25];(' +
+      'node(around:' + radius + ',' + lat + ',' + lon + ')["amenity"="place_of_worship"]["religion"="muslim"];' +
+      'way(around:' + radius + ',' + lat + ',' + lon + ')["amenity"="place_of_worship"]["religion"="muslim"];' +
+      'relation(around:' + radius + ',' + lat + ',' + lon + ')["amenity"="place_of_worship"]["religion"="muslim"];' +
+      'node(around:' + radius + ',' + lat + ',' + lon + ')["amenity"="mosque"];' +
+      'way(around:' + radius + ',' + lat + ',' + lon + ')["amenity"="mosque"];' +
+      'relation(around:' + radius + ',' + lat + ',' + lon + ')["amenity"="mosque"];' +
+      'node(around:' + radius + ',' + lat + ',' + lon + ')["building"="mosque"];' +
+      'way(around:' + radius + ',' + lat + ',' + lon + ')["building"="mosque"];' +
+      ');out center tags;';
+    const response = await fetch('https://overpass-api.de/api/interpreter', {
+      method: 'POST',
+      headers: {'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},
+      body: 'data=' + encodeURIComponent(query),
+      signal: AbortSignal.timeout(30000)
+    });
+    if (!response.ok) throw new Error('تعذر الاتصال بخدمة البحث عن المساجد حالياً.');
+    const data = await response.json();
+    const candidates = (data.elements || []).map(item => {
+      const tags = item.tags || {};
+      const point = item.type === 'node' ? {lat:item.lat,lon:item.lon} : item.center;
+      if (!point || !Number.isFinite(point.lat) || !Number.isFinite(point.lon)) return null;
+      const name = tags['name:ar'] || tags.name || tags['name:fr'] || tags['name:en'];
+      if (!name) return null;
+      return {name:name,lat:point.lat,lon:point.lon,distance:mosqueDistanceMeters(lat,lon,point.lat,point.lon)};
+    }).filter(Boolean).sort((a,b)=>a.distance-b.distance);
+    if (!candidates.length) {
+      setMosqueStatus('لم نعثر على مسجد مسجّل بالاسم ضمن 10 كم. جرّب تحديث موقعك أو البحث لاحقاً.');
+      return;
+    }
+    const nearest = candidates[0];
+    showNearestMosque(nearest);
+    setMosqueStatus('هذا أقرب مسجد مسجّل وجدناه حول موقعك.');
+    try { localStorage.setItem(MOSQUE_CACHE_KEY, JSON.stringify({...nearest, checkedAt:Date.now()})); } catch {}
+  } catch (error) {
+    setMosqueStatus(error && error.name === 'TimeoutError'
+      ? 'استغرق البحث وقتاً طويلاً. تحقق من الإنترنت ثم أعد المحاولة.'
+      : (error.message || 'حدث خطأ أثناء البحث عن المسجد.'));
+  } finally {
+    mosqueSearchBusy = false;
+    button.disabled = false;
+    button.textContent = '↻ تحديث المسجد الأقرب';
+  }
+}
+function requestMosqueLocation() {
+  if (!navigator.geolocation) {
+    setMosqueStatus('متصفحك لا يدعم تحديد الموقع.');
+    return;
+  }
+  setMosqueStatus('نطلب موقعك الحالي بدقة GPS…');
+  navigator.geolocation.getCurrentPosition(position => {
+    const location = {lat:position.coords.latitude,lon:position.coords.longitude};
+    findNearestMosque(location);
+  }, error => {
+    const message = error.code === 1 ? 'اسمح للتطبيق باستخدام الموقع من إعدادات المتصفح.'
+      : error.code === 3 ? 'انتهت مهلة تحديد الموقع. حاول مرة أخرى.'
+      : 'تعذر تحديد موقعك. تأكد من تشغيل GPS والإنترنت.';
+    setMosqueStatus(message);
+  }, {enableHighAccuracy:true,timeout:20000,maximumAge:30000});
+}
+$('mosqueFindBtn').addEventListener('click', requestMosqueLocation);
+try {
+  const previousMosque = JSON.parse(localStorage.getItem(MOSQUE_CACHE_KEY) || 'null');
+  const previousLocation = savedLocation();
+  if (previousMosque && previousLocation && Date.now()-previousMosque.checkedAt < 10*60*1000) {
+    showNearestMosque(previousMosque);
+    setMosqueStatus('آخر مسجد قريب تم العثور عليه. حدّث البحث للتحقق من موقعك الحالي.');
+  }
+} catch {}
+if (savedLocation()) findNearestMosque(savedLocation());

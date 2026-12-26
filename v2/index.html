@@ -46,6 +46,12 @@
 <div class="prayer-times" id="prayerTimes"><span>الفجر <b>—:—</b></span><span>الشروق <b>—:—</b></span><span>الظهر <b>—:—</b></span><span>العصر <b>—:—</b></span><span>المغرب <b>—:—</b></span><span>العشاء <b>—:—</b></span></div>
 <p class="prayer-note" id="prayerStatus">نستعمل موقع جهازك بدقة، ولا نكتفي باسم الولاية.</p>
 </section>
+<section class="mosque-card" id="mosqueCard" aria-live="polite">
+  <div class="mosque-heading"><span class="mosque-icon" aria-hidden="true">🕌</span><div><span class="mosque-eyebrow">قريب منك</span><h2>المسجد الأقرب إليك</h2></div></div>
+  <p class="mosque-status" id="mosqueStatus">اعثر على أقرب مسجد حسب موقعك الحالي.</p>
+  <div class="mosque-result" id="mosqueResult" hidden><div class="mosque-name" id="mosqueName"></div><div class="mosque-distance" id="mosqueDistance"></div><a class="mosque-directions" id="mosqueDirections" target="_blank" rel="noopener">الاتجاهات إلى المسجد ↗</a></div>
+  <button class="mosque-find-btn" id="mosqueFindBtn" type="button">⌖ ابحث عن أقرب مسجد</button>
+</section>
 <section class="welcome welcome-compact"><div><span class="eyebrow">السَّلَامُ عَلَيْكُمْ</span><h1>أنِر قلبك <em>بكلام الله</em></h1><p>اجعل لك من القرآن نوراً كل يوم.</p></div><div class="ornament" aria-hidden="true">۞</div></section>
 <section class="daily-card"><div class="daily-head"><span>آية للتدبّر</span><span class="tag">ذكر الله</span></div><div class="daily-ayah">﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾</div><div class="daily-foot"><span>سورة الرعد · ٢٨</span><button class="text-btn" id="copyAyah">نسخ الآية ↗</button></div></section>
 <section class="continue-section"><div class="section-title"><div><span class="eyebrow">واصل رحلتك</span><h2>متابعة القراءة</h2></div><span class="soft-icon">◷</span></div><button class="continue-card" id="continueBtn"><span class="book-icon">۞</span><span class="continue-info"><b id="lastSurah">سورة الفاتحة</b><small id="lastMeta">لم تبدأ القراءة بعد</small><span class="progress"><i id="progressBar"></i></span></span><span class="arrow">←</span></button></section>

@@ -276,3 +276,24 @@ body.dark .brand-mark{background:#34304e;color:#d6cffa;border-color:#494268}
   }
   .continue-card:active,.surah-item:active{transform:scale(.99)}
 }
+
+
+/* Nearest mosque card — Soft Cards */
+.mosque-card{margin:0 16px 22px;padding:17px 17px 16px;background:linear-gradient(135deg,#f1efff 0%,#fff 72%);border:1px solid #e8e3fb;border-radius:23px;box-shadow:0 10px 28px rgba(75,66,125,.07)}
+.mosque-heading{display:flex;align-items:center;gap:11px}
+.mosque-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:15px;background:#e6e1ff;font-size:22px}
+.mosque-eyebrow{font-size:10px;color:#8877bf}
+.mosque-heading h2{font-size:16px;color:#39445e;margin:3px 0}
+.mosque-status{font-size:11px;line-height:1.8;color:#8791a4;margin:13px 1px}
+.mosque-result{padding:12px 13px;background:#fff;border:1px solid #eeeafa;border-radius:15px;margin:10px 0}
+.mosque-result[hidden]{display:none}
+.mosque-name{font-size:15px;font-weight:700;color:#39445e}
+.mosque-distance{font-size:11px;color:#8a80b7;margin-top:5px}
+.mosque-directions{display:inline-block;margin-top:10px;padding:8px 12px;border-radius:11px;background:#eeeaff;color:#6e5eae;text-decoration:none;font-size:11px;font-weight:600}
+.mosque-find-btn{width:100%;border:0;border-radius:13px;padding:12px;background:#7769bb;color:#fff;font:600 11px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
+.mosque-find-btn:disabled{opacity:.6;cursor:wait}
+body.dark .mosque-card{background:linear-gradient(135deg,#292741,#202636);border-color:#3b3858}
+body.dark .mosque-heading h2,body.dark .mosque-name{color:#edf0f7}
+body.dark .mosque-status{color:#a6afc0}
+body.dark .mosque-result{background:#202636;border-color:#3b3858}
+body.dark .mosque-directions{background:#3a355c;color:#e0dafa}
