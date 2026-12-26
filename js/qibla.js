@@ -10,6 +10,7 @@
     let orientationHandler = null;
     let usingAbsoluteSensor = false;
     let bestAccuracy = null;
+    let gpsAccuracy = null;
 
     const normalize = (degrees) => ((degrees % 360) + 360) % 360;
     const radians = (degrees) => degrees * Math.PI / 180;
@@ -42,7 +43,28 @@
         }
         // Bearing is clockwise from true north; heading is clockwise from the
         // sensor's north reference. Their difference is the phone-relative angle.
-        needle.style.transform = 'translate(-50%,-50%) rotate(' + normalize(bearing - heading) + 'deg)';
+        const relativeBearing = normalize(bearing - heading);
+        needle.style.transform = 'translate(-50%,-50%) rotate(' + relativeBearing + 'deg)';
+        updateAlignmentStatus(relativeBearing);
+    }
+
+    function updateAlignmentStatus(relativeBearing) {
+        if (gpsAccuracy !== null && gpsAccuracy > 100) {
+            setStatus('إشارة GPS ضعيفة. انتظر تحسّن الموقع قبل التأكد من اتجاه القبلة.', 'warning');
+            return;
+        }
+        if (bestAccuracy !== null && bestAccuracy >= 0 && bestAccuracy > 25) {
+            setStatus('قراءة البوصلة غير دقيقة حالياً. أبعد الهاتف عن المعادن وعاير المستشعر بحركة رقم 8.', 'warning');
+            return;
+        }
+        const error = Math.min(relativeBearing, 360 - relativeBearing);
+        if (error <= 5) {
+            setStatus('ممتاز! الهاتف يواجه القبلة تقريباً. حافظ على هذا الاتجاه.', 'success');
+        } else if (error <= 12) {
+            setStatus('قريب جداً من القبلة. حرّك الهاتف قليلاً حتى يتطابق السهم مع علامة القبلة.', 'info');
+        } else {
+            setStatus('حرّك الهاتف حتى يتجه رأس السهم إلى علامة القبلة داخل البوصلة.', 'info');
+        }
     }
 
     function onAbsoluteOrientation(event) {
@@ -60,11 +82,6 @@
             return;
         }
         renderCompass();
-        if (bestAccuracy !== null && bestAccuracy >= 0 && bestAccuracy > 25) {
-            setStatus('البوصلة تعمل، لكن دقتها ضعيفة حالياً. أبعد الهاتف عن المعادن وعاير المستشعر بحركة رقم 8.', 'warning');
-        } else {
-            setStatus('البوصلة تعمل. وجّه رأس الهاتف حتى يتجه السهم نحو القبلة.', 'success');
-        }
     }
 
     function onRelativeOrientation(event) {
@@ -129,6 +146,7 @@
 
         bearing = calculateQiblaBearing(lat, lon);
         const accuracy = Number.isFinite(coords.accuracy) ? Math.round(coords.accuracy) : null;
+        gpsAccuracy = accuracy;
         $('qiblaLocation').textContent = accuracy !== null
             ? 'تم تحديد موقعك — دقة GPS التقريبية ' + accuracy + ' متر'
             : 'تم تحديد موقعك';
