@@ -637,6 +637,21 @@ function getDeviceLocation(){
     );
   });
 }
+function setLocationPermissionLabel(granted){
+  const label=granted?'تم منح الإذن ✓':'⌖ تحديد موقعي';
+  ['locateBtn','settingsLocate','upcomingPrayerLocate'].forEach(id=>{
+    const button=$(id);
+    if(button) button.textContent=label;
+  });
+}
+async function refreshLocationPermissionLabel(){
+  if(!navigator.permissions || !navigator.permissions.query) return;
+  try{
+    const permission=await navigator.permissions.query({name:'geolocation'});
+    setLocationPermissionLabel(permission.state==='granted');
+    permission.addEventListener?.('change',()=>setLocationPermissionLabel(permission.state==='granted'));
+  }catch(error){}
+}
 function requestDeviceLocation(){
   if(!navigator.geolocation){
     setPrayerStatus('هذا المتصفح لا يدعم تحديد الموقع.');
@@ -647,6 +662,7 @@ function requestDeviceLocation(){
     const lat = position.coords.latitude;
     const lon = position.coords.longitude;
     const location = {lat:lat,lon:lon,city:'',country:'',countryCode:'',accuracy:position.coords.accuracy,updatedAt:Date.now()};
+    setLocationPermissionLabel(true);
     localStorage.setItem(PRAYER_KEYS.location,JSON.stringify(location));
     updatePrayerLocationText(location);
     loadPrayerTimes(location);
@@ -668,6 +684,7 @@ function requestDeviceLocation(){
       2:'تعذر تحديد موقعك. تحقق من GPS أو اتصال الإنترنت.',
       3:'انتهت مهلة تحديد الموقع. حاول مرة أخرى.'
     };
+    if(error.code===1) setLocationPermissionLabel(false);
     setPrayerStatus(messages[error.code] || 'تعذر تحديد الموقع.');
   });
 }
@@ -707,11 +724,12 @@ $('testAdhan').addEventListener('click',async()=>{
 $('notifyBtn').addEventListener('click',async()=>{
   if(!('Notification' in window)){toast('الإشعارات غير مدعومة في هذا المتصفح');return;}
   const permission = await Notification.requestPermission();
-  $('notifyBtn').textContent = permission === 'granted' ? 'مفعّلة' : 'إعادة المحاولة';
+  $('notifyBtn').textContent = permission === 'granted' ? 'تم منح الإذن ✓' : 'إعادة المحاولة';
   toast(permission === 'granted' ? 'تم تفعيل إشعارات الصلاة' : 'لم يتم منح إذن الإشعارات');
 });
 setAdhanSwitch(localStorage.getItem(PRAYER_KEYS.adhan)==='1');
-$('notifyBtn').textContent = ('Notification' in window && Notification.permission==='granted') ? 'مفعّلة' : 'تفعيل';
+$('notifyBtn').textContent = ('Notification' in window && Notification.permission==='granted') ? 'تم منح الإذن ✓' : 'تفعيل';
+refreshLocationPermissionLabel();
 const initialLocation = savedLocation();
 if(initialLocation){
   updatePrayerLocationText(initialLocation);
