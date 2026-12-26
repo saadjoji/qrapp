@@ -539,6 +539,6 @@ body{min-height:0}
   -webkit-overflow-scrolling:touch;
   touch-action:pan-y;
   scrollbar-width:thin;
-  padding-bottom:calc(28px + env(safe-area-inset-bottom));
+  padding-bottom:calc(100px + env(safe-area-inset-bottom));
 }
 .app-content>.view.active.inner-view{min-height:0}
