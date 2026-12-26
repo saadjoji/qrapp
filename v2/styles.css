@@ -334,3 +334,13 @@ body.dark .qibla-compass:before{border-color:#50465d}
 body.dark .compass-center{background:#eee8f8}
 body.dark .qibla-btn.secondary{background:#49374a;color:#f0c9dc}
 @media(max-width:370px){.qibla-content{gap:10px;padding:9px}.qibla-compass{width:112px;height:112px}.qibla-info strong{font-size:24px}}
+
+
+/* Qibla compass — Kaaba marker follows the phone heading */
+.qibla-compass{overflow:visible}
+.compass-kaaba-marker{position:absolute;left:50%;top:50%;z-index:4;width:29px;height:29px;display:grid;place-items:center;border-radius:10px;background:#fff0f5;border:1px solid #f0d5e2;box-shadow:0 3px 9px #9d668022;font-size:17px;will-change:transform}
+.compass-pointer{position:absolute;left:50%;top:50%;z-index:3;transform:translate(-50%,-100%);color:#8069bf;font-size:27px;line-height:1;text-shadow:0 2px 5px #8069bf33}
+.compass-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:9px;height:9px;border-radius:50%;background:#8069bf;border:2px solid #fff;z-index:5;box-shadow:0 1px 5px #0003}
+body.dark .compass-kaaba-marker{background:#49374a;border-color:#6b5064}
+body.dark .compass-pointer{color:#d6cffa}
+body.dark .compass-center{background:#d6cffa;border-color:#202636}
