@@ -61,8 +61,8 @@ $('settingsTop').addEventListener('click',()=>showView('settingsView'));$('brand
 $('continueBtn').addEventListener('click',()=>{const last=read(KEYS.last,{index:0});openSurah(surahs[last.index]?last.index:0)});
 $('savePosition').addEventListener('click',savePosition);$('bookmarkSurah').addEventListener('click',toggleSaved);
 $('copyAyah').addEventListener('click',async()=>{const t='أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ — سورة الرعد: ٢٨';try{await navigator.clipboard.writeText(t);toast('تم نسخ النص')}catch{toast('النسخ غير متاح في هذا المتصفح')}});
-document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>showView('homeView')));document.querySelectorAll('[data-go-home]').forEach(b=>b.addEventListener('click',()=>{showView('homeView');$('surahSection')?.scrollIntoView({behavior:'smooth'})}));
-document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.view;showView(id);if(b.hasAttribute('data-scroll-surahs'))$('surahList').scrollIntoView({behavior:'smooth',block:'start'})}));
+document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>showView('homeView')));document.querySelectorAll('[data-go-home]').forEach(b=>b.addEventListener('click',()=>{showView('moreView');$('surahSection')?.scrollIntoView({behavior:'smooth'})}));
+document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.view;showView(id);if(b.hasAttribute('data-scroll-surahs'))setTimeout(()=>$('surahList').scrollIntoView({behavior:'smooth',block:'start'}),80)}));
 $('resetProgress').addEventListener('click',()=>{if(!confirm('هل تريد مسح موضع القراءة وجميع المحفوظات من هذا الجهاز؟'))return;localStorage.removeItem(KEYS.last);localStorage.removeItem(KEYS.saved);updateLast();renderSaved();toast('تم مسح بيانات القراءة والمحفوظات')});
 if(localStorage.getItem(KEYS.dark)==='1')document.body.classList.add('dark');$('themeBtn').textContent=document.body.classList.contains('dark')?'☀':'☾';updateLast();renderSurahs();syncThemeSwitch();
 
