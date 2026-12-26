@@ -195,5 +195,25 @@
 </div>
 <nav class="bottom-nav" aria-label="التنقل الرئيسي"><button class="nav-item selected" data-view="homeView"><span>⌂</span><small>الرئيسية</small></button><button class="nav-item" data-view="qiblaView"><span>🧭</span><small>القبلة</small></button><button class="nav-item" data-view="upcomingPrayerView"><span>◷</span><small>المواقيت</small></button><button class="nav-item" data-view="moreView" data-scroll-surahs><span>▦</span><small>الأقسام</small></button><button class="nav-item" data-view="savedView"><span>☆</span><small>المحفوظات</small></button><button class="nav-item" data-view="settingsView"><span>⚙</span><small>الإعدادات</small></button></nav>
 <audio id="adhanAudio" preload="none" src="https://cdn.aladhan.com/audio/adhans/a1.mp3"></audio><div class="toast" id="toast" role="status" aria-live="polite"></div></div>
-<script src="./app.js" defer></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
+<script src="./app.js" defer></script><script>
+document.addEventListener('DOMContentLoaded',()=>{
+  if(window.__noorAppReady)return;
+  console.error('[Noor Quran] Main initialization stopped; enabling safe navigation/location fallback.');
+  document.addEventListener('click',event=>{
+    const target=event.target instanceof Element?event.target:null;
+    if(!target)return;
+    const nav=target.closest('.bottom-nav button.nav-item[data-view]');
+    if(nav&&typeof window.showView==='function'){
+      event.preventDefault();event.stopImmediatePropagation();
+      window.showView(nav.dataset.view);
+      if(nav.dataset.view==='qiblaView'&&typeof window.requestQiblaLocation==='function')window.requestQiblaLocation();
+      return;
+    }
+    const locate=target.closest('#locateBtn,#settingsLocate,#upcomingPrayerLocate');
+    if(locate&&typeof window.requestDeviceLocation==='function'){
+      event.preventDefault();event.stopImmediatePropagation();window.requestDeviceLocation();
+    }
+  },true);
+});
+</script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
 </body></html>
