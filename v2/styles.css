@@ -644,6 +644,12 @@ body.dark .prayer-setup-panel{background:var(--card)}
 @media(max-height:700px){.prayer-setup-panel{padding:16px 14px}.prayer-setup-mark{width:38px;height:38px;margin-bottom:6px}.prayer-setup-panel h1{font-size:20px}.prayer-setup-step{padding:8px 0}}
 
 
+/* Bottom navigation tap reliability: keep the bar above page layers. */
+.bottom-nav{z-index:1101;pointer-events:auto;isolation:isolate;touch-action:manipulation}
+.bottom-nav .nav-item{position:relative;z-index:1;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.prayer-setup-gate{z-index:1200}
+.prayer-setup-gate[hidden]{display:none!important;pointer-events:none!important}
+
 /* Equal, vertically stacked permission action buttons */
 .permission-action-row{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:9px;padding:13px 0}
 .permission-action-row>span{width:100%}
