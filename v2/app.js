@@ -118,7 +118,15 @@ if (installButton) {
   });
 }
 syncInstallButton();
-window.matchMedia('(display-mode: standalone)').addEventListener?.('change', syncInstallButton);
+(function(){
+  try {
+    const displayMode = window.matchMedia('(display-mode: standalone)');
+    if (displayMode) {
+      if (typeof displayMode.addEventListener === 'function') displayMode.addEventListener('change', syncInstallButton);
+      else if (typeof displayMode.addListener === 'function') displayMode.addListener(syncInstallButton);
+    }
+  } catch (error) { console.warn('[Noor Quran] Display mode listener unavailable:', error); }
+})();
 
 
 // Location-aware prayer times and in-app Adhan.
@@ -447,6 +455,34 @@ function showNearestMosque(mosque) {
     encodeURIComponent(mosque.lat + ',' + mosque.lon) + '&travelmode=walking';
   $('mosqueResult').hidden = false;
 }
+async function fetchWithTimeout(url, options, timeoutMs) {
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  let timer;
+  let timedOut = false;
+  const requestOptions = Object.assign({}, options || {});
+  if (controller) requestOptions.signal = controller.signal;
+  const timeout = new Promise((resolve, reject) => {
+    timer = setTimeout(() => {
+      timedOut = true;
+      if (controller) controller.abort();
+      const error = new Error('Request timed out');
+      error.name = 'TimeoutError';
+      reject(error);
+    }, timeoutMs);
+  });
+  try {
+    return await Promise.race([fetch(url, requestOptions), timeout]);
+  } catch (error) {
+    if (timedOut) {
+      const timeoutError = new Error('Request timed out');
+      timeoutError.name = 'TimeoutError';
+      throw timeoutError;
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 async function findNearestMosque(location) {
   if (mosqueSearchBusy) return;
   mosqueSearchBusy = true;
@@ -468,12 +504,11 @@ async function findNearestMosque(location) {
       'node(around:' + radius + ',' + lat + ',' + lon + ')["building"="mosque"];' +
       'way(around:' + radius + ',' + lat + ',' + lon + ')["building"="mosque"];' +
       ');out center tags;';
-    const response = await fetch('https://overpass-api.de/api/interpreter', {
+    const response = await fetchWithTimeout('https://overpass-api.de/api/interpreter', {
       method: 'POST',
       headers: {'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},
-      body: 'data=' + encodeURIComponent(query),
-      signal: AbortSignal.timeout(30000)
-    });
+      body: 'data=' + encodeURIComponent(query)
+    }, 30000);
     if (!response.ok) throw new Error('تعذر الاتصال بخدمة البحث عن المساجد حالياً.');
     const data = await response.json();
     const candidates = (data.elements || []).map(item => {
