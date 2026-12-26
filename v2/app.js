@@ -560,10 +560,18 @@ function renderQibla(location) {
 function updateQiblaCompass() {
   if (qiblaBearing === null) return;
   const relative = (qiblaBearing - (qiblaHeading === null ? 0 : qiblaHeading) + 360) % 360;
-  $('qiblaNeedle').style.transform = 'translate(-50%,-50%) rotate(' + relative + 'deg)';
+  const marker = $('qiblaKaaba');
+  if (marker) marker.style.transform =
+    'translate(-50%,-50%) rotate(' + relative + 'deg) translateY(-48px) rotate(' + (-relative) + 'deg)';
+  const aligned = qiblaHeading !== null && Math.min(relative,360-relative) <= 8;
   $('qiblaCompassState').textContent = qiblaHeading === null
-    ? 'السهم يوضح اتجاه القبلة بالنسبة للشمال. فعّل البوصلة لتتبّع الاتجاه مع دوران الهاتف.'
-    : 'البوصلة الحيّة مفعّلة — وجّه السهم نحو الأعلى لتكون باتجاه القبلة.';
+    ? 'فعّل بوصلة الهاتف؛ ستتحرك علامة الكعبة حسب اتجاه جهازك.'
+    : aligned
+      ? 'أنت الآن باتجاه القبلة — ثبّت الهاتف.'
+      : 'دوّر الهاتف حتى تصبح علامة الكعبة في الأعلى فوق السهم.';
+  $('qiblaStatus').textContent = aligned
+    ? 'ممتاز! الهاتف موجّه نحو القبلة.'
+    : 'اتبع علامة الكعبة حتى تصل إلى أعلى البوصلة.';
 }
 function onQiblaOrientation(event) {
   let heading = null;
