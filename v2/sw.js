@@ -44,7 +44,7 @@ async function networkFirst(request) {
   try {
     const response = await fetch(request);
     if (response && response.ok) {
-      await cache.put('./index.html', response.clone());
+      await cache.put(request, response.clone());
     }
     return response;
   } catch (error) {
