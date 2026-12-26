@@ -61,6 +61,18 @@
 
 </main>
 
+<section id="upcomingPrayerView" class="view inner-view" hidden>
+  <div class="page-heading"><span class="eyebrow">تنظيم عبادتك</span></div>
+  <h1 class="view-title">مواقيت الأيام المقبلة</h1>
+  <p class="view-subtitle">جدول الصلاة للأيام السبعة القادمة حسب مدينتك وموقعك.</p>
+  <section class="upcoming-prayer-card">
+    <div class="upcoming-prayer-city"><span>📍</span><div><small>المدينة المعتمدة</small><b id="upcomingPrayerCity">لم يتم تحديد المدينة</b></div></div>
+    <p id="upcomingPrayerStatus" class="upcoming-prayer-status">يتم عرض المواقيت بعد تحديد موقعك.</p>
+  </section>
+  <div id="upcomingPrayerList" class="upcoming-prayer-list" aria-live="polite"></div>
+  <button id="upcomingPrayerLocate" class="secondary-btn upcoming-prayer-locate" type="button">⌖ تحديد أو تحديث موقعي</button>
+</section>
+
 <section id="moreView" class="view inner-view" hidden>
 <div class="page-heading"><button class="back-btn" data-back>→ رجوع</button><span class="eyebrow">اكتشف خدمات نور القرآن</span></div>
 <h1 class="view-title">الأقسام</h1><p class="view-subtitle">كل ما تحتاجه في مكان واحد، مرتباً ليسهل الوصول إليه.</p>
@@ -116,7 +128,7 @@
 </div>
 </section>
 </div>
-<nav class="bottom-nav" aria-label="التنقل الرئيسي"><button class="nav-item selected" data-view="homeView"><span>⌂</span><small>الرئيسية</small></button><button class="nav-item" data-view="qiblaView"><span>🧭</span><small>القبلة</small></button><button class="nav-item" data-view="moreView" data-scroll-surahs><span>▦</span><small>الأقسام</small></button><button class="nav-item" data-view="savedView"><span>☆</span><small>المحفوظات</small></button><button class="nav-item" data-view="settingsView"><span>⚙</span><small>الإعدادات</small></button></nav>
+<nav class="bottom-nav" aria-label="التنقل الرئيسي"><button class="nav-item selected" data-view="homeView"><span>⌂</span><small>الرئيسية</small></button><button class="nav-item" data-view="qiblaView"><span>🧭</span><small>القبلة</small></button><button class="nav-item" data-view="upcomingPrayerView"><span>◷</span><small>المواقيت</small></button><button class="nav-item" data-view="moreView" data-scroll-surahs><span>▦</span><small>الأقسام</small></button><button class="nav-item" data-view="savedView"><span>☆</span><small>المحفوظات</small></button><button class="nav-item" data-view="settingsView"><span>⚙</span><small>الإعدادات</small></button></nav>
 <audio id="adhanAudio" preload="none" src="https://cdn.aladhan.com/audio/adhans/a1.mp3"></audio><div class="toast" id="toast" role="status" aria-live="polite"></div></div>
 <script src="./app.js" defer></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
 </body></html>
