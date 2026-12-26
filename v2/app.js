@@ -7,11 +7,7 @@ let filter='all',currentSurah=0,currentAyah=1,quranCorpus=null,corpusPromise=nul
 function read(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v??fallback}catch{return fallback}}
 function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(window.__noorToast);window.__noorToast=setTimeout(()=>el.classList.remove('show'),2300)}
 function resetViewScroll(view){
-  const content=$('appContent');
-  const reset=()=>{
-    if(content)content.scrollTop=0;
-    if(view)view.scrollTop=0;
-  };
+  const reset=()=>{if(view)view.scrollTop=0};
   reset();
   requestAnimationFrame(reset);
 }
