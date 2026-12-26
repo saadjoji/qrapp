@@ -1226,8 +1226,12 @@ document.addEventListener('DOMContentLoaded', () => {
         function fetchPrayerAPI(url) {
             document.getElementById('prayerGrid').innerHTML = '<div class="loading-state">جاري تحميل المواقيت...</div>';
             fetch(url)
+                .then(res => {
+                    if (!res.ok) throw new Error('Prayer-times HTTP error: ' + res.status);
+                    return res;
+                })
                 .catch(() => {
-                    // Use the last successful prayer-times response when offline.
+                    // Use the last successful prayer-times response when offline or API is unavailable.
                     const saved = localStorage.getItem('prayer_times_cache');
                     if (!saved) throw new Error('Network unavailable and no saved prayer times');
                     return { json: () => Promise.resolve(JSON.parse(saved)) };
