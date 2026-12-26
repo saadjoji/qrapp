@@ -203,13 +203,13 @@ async function applyAdhanAudioSource(choice){
 const adhanDownloadsInProgress=new Set();
 async function downloadSelectedAdhan(choiceOverride=null,silent=false){
   const choice=choiceOverride || PRAYER_AUDIO_CHOICES.find(item=>item.id===$('adhanVoiceSelect').value) || PRAYER_AUDIO_CHOICES.find(item=>item.id===(localStorage.getItem(PRAYER_AUDIO_KEY)||'mansour'));
-  if(adhanDownloadsInProgress.has(choice.id)) return;
-  if(!navigator.onLine){setAdhanOfflineStatus('سيتم تحميل أذان '+choice.name+' تلقائياً عند توفر الإنترنت');return;}
+  if(adhanDownloadsInProgress.has(choice.id)) return false;
+  if(!navigator.onLine){setAdhanOfflineStatus('يلزم الاتصال بالإنترنت لتحميل الأذان لأول مرة.');return false;}
   try{
     const cache=await caches.open(ADHAN_OFFLINE_CACHE);
     if(await cache.match(choice.url)){
       setAdhanOfflineStatus('أذان '+choice.name+' محفوظ ويعمل دون إنترنت');
-      return;
+      return true;
     }
     adhanDownloadsInProgress.add(choice.id);
     const button=$('downloadAdhanOffline');
@@ -223,10 +223,12 @@ async function downloadSelectedAdhan(choiceOverride=null,silent=false){
     if(choice.id===(localStorage.getItem(PRAYER_AUDIO_KEY)||'mansour')) await applyAdhanAudioSource(choice);
     setAdhanOfflineStatus('تم حفظ أذان '+choice.name+' تلقائياً على هذا الهاتف. سيعمل دون إنترنت.');
     if(!silent) toast('تم تحميل الأذان للعمل دون إنترنت');
+    return true;
   }catch(error){
     console.error('[Noor Quran] Adhan download failed:',error);
     setAdhanOfflineStatus('تعذر تحميل الأذان تلقائياً؛ سنعاود المحاولة عند توفر الاتصال.');
     if(!silent) toast('تعذر تحميل الأذان');
+    return false;
   }finally{
     adhanDownloadsInProgress.delete(choice.id);
     const button=$('downloadAdhanOffline');
@@ -687,6 +689,7 @@ $('upcomingNextMonth').addEventListener('click',()=>{
   loadUpcomingPrayerDays();
 });
 $('adhanSwitch').addEventListener('click',()=>setAdhanSwitch($('adhanSwitch').getAttribute('aria-checked')!=='true'));
+$('setupAdhanVoice')?.addEventListener('change',event=>{setAdhanVoice(event.target.value);refreshPrayerSetupGate();});
 $('adhanVoiceSelect').addEventListener('change',event=>{ setAdhanVoice(event.target.value); const choice=PRAYER_AUDIO_CHOICES.find(item=>item.id===event.target.value); toast('تم اختيار صوت ' + (choice ? choice.name : 'الأذان')); });
 $('downloadAdhanOffline').addEventListener('click',()=>downloadSelectedAdhan(null,false));
 window.addEventListener('online',()=>downloadSelectedAdhan(null,true));
@@ -800,6 +803,8 @@ function onOneSignalError(){
 window.addEventListener('noor-onesignal-ready',onOneSignalReady);
 window.addEventListener('noor-onesignal-error',onOneSignalError);
 if(oneSignalInitialized) onOneSignalReady();
+window.addEventListener('noor-onesignal-ready',refreshPrayerSetupGate);
+window.addEventListener('noor-onesignal-error',refreshPrayerSetupGate);
 else if(oneSignalInitFailed) onOneSignalError();
 window.setTimeout(()=>{
   if(!oneSignalInitialized && !oneSignalInitFailed){
@@ -892,8 +897,130 @@ async function loadPrayerPushHistory(){
   }
 }
 $('loadPrayerPushHistoryBtn')?.addEventListener('click',loadPrayerPushHistory);
+ 
+// Mandatory first-run setup: notifications, prayer audio and battery guidance.
+const PRAYER_SETUP_KEY='noor-v2-prayer-setup-complete';
+const PRAYER_BATTERY_ACK_KEY='noor-v2-battery-guidance-ack';
+let prayerSetupBusy=false;
+function prayerSetupElements(){return {
+ overlay:$('prayerSetupGate'),status:$('prayerSetupStatus'),
+ push:$('setupEnablePush'),audio:$('setupEnableAdhan'),
+ download:$('setupDownloadAdhan'),battery:$('setupBatteryAck'),
+ finish:$('setupFinish')
+};}
+function selectedAdhanChoice(){
+ return PRAYER_AUDIO_CHOICES.find(item=>item.id===(localStorage.getItem(PRAYER_AUDIO_KEY)||'mansour')) || PRAYER_AUDIO_CHOICES[3];
+}
+async function isSelectedAdhanCached(){
+ try{const cache=await caches.open(ADHAN_OFFLINE_CACHE);return !!(await cache.match(selectedAdhanChoice().url));}
+ catch{return false;}
+}
+function setPrayerSetupStatus(message){
+ const el=$('prayerSetupStatus');if(el)el.textContent=message;
+}
+function refreshPrayerSetupGate(){
+ const ui=prayerSetupElements();if(!ui.overlay)return;
+ const complete=localStorage.getItem(PRAYER_SETUP_KEY)==='1';
+ ui.overlay.hidden=complete;
+ if(complete)return;
+ const permission=('Notification' in window && Notification.permission==='granted');
+ const subscribed=!!(oneSignalInitialized && oneSignalClient && oneSignalClient.User && oneSignalClient.User.PushSubscription && oneSignalClient.User.PushSubscription.optedIn);
+ const locationReady=!!savedLocation();
+ ui.push.textContent=permission && subscribed && locationReady?'تم تفعيل الإشعارات وربط الجهاز':'تفعيل الإشعارات والموقع';
+ ui.push.disabled=prayerSetupBusy || (permission && subscribed && locationReady);
+ ui.audio.setAttribute('aria-pressed',String(localStorage.getItem(PRAYER_KEYS.adhan)==='1'));
+ ui.audio.textContent=localStorage.getItem(PRAYER_KEYS.adhan)==='1'?'الأذان مفعّل':'تفعيل الأذان';
+ ui.download.textContent=ui.download.dataset.done==='1'?'تم تحميل الأذان':'تحميل صوت الأذان';
+ ui.download.disabled=prayerSetupBusy;
+ ui.battery.textContent=localStorage.getItem(PRAYER_BATTERY_ACK_KEY)==='1'?'تمت قراءة التنبيه':'فهمت، سأسمح بالعمل في الخلفية';
+ ui.battery.disabled=prayerSetupBusy;
+ ui.finish.disabled=prayerSetupBusy || !(permission && subscribed && locationReady && localStorage.getItem(PRAYER_KEYS.adhan)==='1' && ui.download.dataset.done==='1' && localStorage.getItem(PRAYER_BATTERY_ACK_KEY)==='1');
+}
+async function preparePrayerLocation(){
+ let location=savedLocation();
+ if(location && Number.isFinite(Number(location.lat)) && Number.isFinite(Number(location.lon)))return location;
+ setPrayerSetupStatus('نطلب إذن الموقع لحساب مواقيت الصلاة بدقة…');
+ const position=await getDeviceLocation();
+ const lat=position.coords.latitude,lon=position.coords.longitude;
+ let place={city:'',country:'',countryCode:''};
+ try{place=await reverseLocation(lat,lon);}catch(error){console.warn('[Noor Quran] Reverse geocoding unavailable:',error);}
+ location={lat,lon,city:place.city||'',country:place.country||'',countryCode:place.countryCode||'',accuracy:position.coords.accuracy,updatedAt:Date.now()};
+ localStorage.setItem(PRAYER_KEYS.location,JSON.stringify(location));
+ updatePrayerLocationText(location);
+ loadPrayerTimes(location);
+ return location;
+}
+async function waitForPushSubscription(timeoutMs=18000){
+ const started=Date.now();
+ while(Date.now()-started<timeoutMs){
+  const sub=oneSignalClient && oneSignalClient.User && oneSignalClient.User.PushSubscription;
+  if(sub && sub.optedIn && sub.id)return true;
+  await new Promise(resolve=>setTimeout(resolve,350));
+ }
+ return false;
+}
+async function runMandatoryPushSetup(){
+ if(prayerSetupBusy)return;
+ prayerSetupBusy=true;refreshPrayerSetupGate();
+ try{
+  if(!('Notification' in window))throw new Error('هذا المتصفح لا يدعم الإشعارات. افتح نور القرآن من متصفح يدعمها أو ثبّت التطبيق.');
+  const locationPromise=preparePrayerLocation();
+  const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+  if(permission!=='granted')throw new Error('لازم تسمح بإشعارات الهاتف حتى تستقبل تنبيهات الصلاة. فعّلها من إعدادات الموقع ثم أعد المحاولة.');
+  const location=await locationPromise;
+  if(!oneSignalInitialized || !oneSignalClient)throw new Error('خدمة الإشعارات ما زالت تتحمّل. تحقق من الإنترنت ثم أعد المحاولة.');
+  if(!oneSignalClient.User.PushSubscription.optedIn)await oneSignalClient.User.PushSubscription.optIn();
+  const ready=await waitForPushSubscription();
+  if(!ready)throw new Error('لم يكتمل ربط هذا الجهاز. تأكد من السماح بالإشعارات ثم أعد المحاولة.');
+  updatePrayerLocationText(location);
+  const registered=await syncBackgroundPrayerPush();
+  if(!registered)throw new Error('لم يكتمل ربط الجهاز بخدمة مواقيت الصلاة. تحقق من الموقع والإنترنت ثم أعد المحاولة.');
+  setPrayerSetupStatus('تم تفعيل الإشعارات وربط هذا الجهاز بنجاح.');
+ }catch(error){
+  console.error('[Noor Quran] Mandatory setup failed:',error);
+  setPrayerSetupStatus(error.message||'تعذر إكمال التفعيل. أعد المحاولة.');
+ }finally{
+  prayerSetupBusy=false;refreshPrayerSetupGate();
+ }
+}
+function initializeMandatoryPrayerSetup(){
+ const ui=prayerSetupElements();if(!ui.overlay)return;
+ if(localStorage.getItem(PRAYER_SETUP_KEY)==='1'){ui.overlay.hidden=true;return;}
+ ui.overlay.hidden=false;
+ ui.push.addEventListener('click',runMandatoryPushSetup);
+ ui.audio.addEventListener('click',()=>{
+  const enabled=localStorage.getItem(PRAYER_KEYS.adhan)!=='1';
+  setAdhanSwitch(enabled);
+  setPrayerSetupStatus(enabled?'تم تفعيل الأذان داخل التطبيق.':'تم إيقاف الأذان؛ يلزم تفعيله للمتابعة.');
+  refreshPrayerSetupGate();
+ });
+ ui.download.addEventListener('click',async()=>{
+  if(prayerSetupBusy)return;
+  prayerSetupBusy=true;refreshPrayerSetupGate();
+  try{
+   const ok=await downloadSelectedAdhan(selectedAdhanChoice(),false);
+   if(ok){ui.download.dataset.done='1';setPrayerSetupStatus('تم تحميل صوت الأذان وحفظه على هذا الجهاز للعمل دون إنترنت.');}
+   else setPrayerSetupStatus('تعذر تحميل الصوت. تحقق من الإنترنت والمساحة المتاحة ثم أعد المحاولة.');
+  }finally{prayerSetupBusy=false;refreshPrayerSetupGate();}
+ });
+ ui.battery.addEventListener('click',()=>{
+  localStorage.setItem(PRAYER_BATTERY_ACK_KEY,'1');
+  setPrayerSetupStatus('تذكّر السماح لنور القرآن بالعمل في الخلفية وعدم تقييد البطارية من إعدادات الهاتف.');
+  refreshPrayerSetupGate();
+ });
+ ui.finish.addEventListener('click',()=>{
+  const required=Notification.permission==='granted' && oneSignalClient && oneSignalClient.User.PushSubscription.optedIn && savedLocation() && localStorage.getItem(PRAYER_KEYS.adhan)==='1' && ui.download.dataset.done==='1' && localStorage.getItem(PRAYER_BATTERY_ACK_KEY)==='1';
+  if(!required){setPrayerSetupStatus('أكمل جميع خطوات التفعيل قبل الدخول إلى التطبيق.');refreshPrayerSetupGate();return;}
+  localStorage.setItem(PRAYER_SETUP_KEY,'1');
+  ui.overlay.hidden=true;
+  toast('مرحباً بك في نور القرآن');
+ });
+ (async()=>{if(await isSelectedAdhanCached())ui.download.dataset.done='1';refreshPrayerSetupGate();})();
+}
+
 
 // Prayer push history is shown per subscribed device.
+initializeMandatoryPrayerSetup();
 // Nearest mosque finder: current device GPS + OpenStreetMap (Overpass).
 const MOSQUE_CACHE_KEY = 'noor-v2-nearest-mosque';
 let mosqueSearchBusy = false;
