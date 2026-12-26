@@ -153,7 +153,8 @@ syncInstallButton();
 const PRAYER_KEYS = {
   location: 'noor-v2-location',
   adhan: 'noor-v2-adhan-enabled',
-  lastAlert: 'noor-v2-last-adhan-alert'
+  lastAlert: 'noor-v2-last-adhan-alert',
+  times: 'noor-v2-prayer-times-cache'
 };
 const prayerNames = [
   ['الفجر','Fajr'],['الشروق','Sunrise'],['الظهر','Dhuhr'],
@@ -205,10 +206,29 @@ function updatePrayerLocationText(location){
   $('prayerLocation').textContent = label;
   $('settingsLocation').textContent = label + ' · ' + Number(location.lat).toFixed(4) + ', ' + Number(location.lon).toFixed(4);
 }
+function cachedPrayerTimes(location){
+  const cached=read(PRAYER_KEYS.times,null);
+  if(!cached || cached.date!==new Date().toDateString() || !cached.timings || !cached.location) return null;
+  if(Math.abs(Number(cached.location.lat)-Number(location.lat))>0.001 || Math.abs(Number(cached.location.lon)-Number(location.lon))>0.001) return null;
+  return cached;
+}
+function applyPrayerTimes(data,fromCache=false){
+  prayerData={timings:data.timings,timezone:data.timezone,method:data.method};
+  prayerLoadedDate=new Date().toDateString();
+  renderPrayerTimes();
+  const methodName=prayerData.method && prayerData.method.name ? prayerData.method.name : 'الطريقة الأقرب لموقعك';
+  $('prayerMethod').textContent=methodName+' · التوقيت المحلي';
+  if(fromCache) setPrayerStatus('تم عرض المواقيت المحفوظة لهذا اليوم، وسيتم تحديثها تلقائياً.');
+  checkPrayerMoment();
+  if(prayerTimer) clearInterval(prayerTimer);
+  prayerTimer=setInterval(checkPrayerMoment,15000);
+}
 async function loadPrayerTimes(location){
   if(prayerBusy) return;
   prayerBusy = true;
-  setPrayerStatus('جارٍ حساب المواقيت حسب موقعك الدقيق…');
+  const cached=cachedPrayerTimes(location);
+  if(cached) applyPrayerTimes(cached,true);
+  setPrayerStatus(cached ? 'المواقيت المحفوظة ظاهرة، نتحقق من تحديث اليوم…' : 'جارٍ حساب المواقيت حسب موقعك الدقيق…');
   try {
     const date = prayerDateString(new Date());
     const params = new URLSearchParams({
@@ -225,18 +245,17 @@ async function loadPrayerTimes(location){
     if(payload.code !== 200 || !payload.data || !payload.data.timings) throw new Error('استجابة مواقيت الصلاة غير مكتملة.');
     const data = payload.data;
     const timezone = (data.meta && data.meta.timezone) || Intl.DateTimeFormat().resolvedOptions().timeZone;
-    prayerData = {timings:data.timings,timezone:timezone,method:data.meta && data.meta.method};
-    prayerLoadedDate = new Date().toDateString();
-    renderPrayerTimes();
-    const methodName = prayerData.method && prayerData.method.name ? prayerData.method.name : 'الطريقة الأقرب لموقعك';
-    $('prayerMethod').textContent = methodName + ' · التوقيت المحلي';
-    setPrayerStatus('الموقع محدد عبر GPS. قد تختلف الدقائق قليلاً عن رزنامة المسجد المحلي.');
-    checkPrayerMoment();
-    if(prayerTimer) clearInterval(prayerTimer);
-    prayerTimer = setInterval(checkPrayerMoment, 15000);
+    const fresh={timings:data.timings,timezone:timezone,method:data.meta && data.meta.method};
+    localStorage.setItem(PRAYER_KEYS.times,JSON.stringify({...fresh,date:new Date().toDateString(),location:{lat:Number(location.lat),lon:Number(location.lon)},savedAt:Date.now()}));
+    applyPrayerTimes(fresh,false);
+    setPrayerStatus('تم تحديث مواقيت اليوم وحفظها على جهازك. قد تختلف الدقائق قليلاً عن رزنامة المسجد المحلي.');
   } catch(error) {
-    setPrayerStatus(error.message || 'حدث خطأ أثناء حساب المواقيت.');
-    $('nextPrayer').textContent = 'تعذر تحميل المواقيت';
+    if(cached){
+      setPrayerStatus('نعرض المواقيت المحفوظة لهذا اليوم؛ تعذر الاتصال لتحديثها الآن.');
+    }else{
+      setPrayerStatus(error.message || 'حدث خطأ أثناء حساب المواقيت.');
+      $('nextPrayer').textContent = 'تعذر تحميل المواقيت';
+    }
   } finally { prayerBusy = false; }
 }
 function renderPrayerTimes(){
