@@ -524,7 +524,11 @@ function applyPrayerTimes(data,fromCache=false){
   prayerTimer=setInterval(checkPrayerMoment,15000);
 }
 async function loadPrayerTimes(location){
-  if(prayerBusy) return;
+  // If the app is already loading startup timings, wait and then fetch for the latest GPS location.
+  if(prayerBusy){
+    await new Promise(resolve=>{const wait=()=>prayerBusy?setTimeout(wait,150):resolve();wait();});
+    return loadPrayerTimes(location);
+  }
   const cached=cachedPrayerTimes(location);
   // اعرض النسخة المحفوظة فوراً، ثم حدّثها من الشبكة دون تعطيل الواجهة.
   if(cached){
@@ -701,7 +705,7 @@ function getDeviceLocation(){
     navigator.geolocation.getCurrentPosition(
       position=>resolve(position),
       error=>reject(error),
-      {enableHighAccuracy:false,timeout:10000,maximumAge:180000}
+      {enableHighAccuracy:true,timeout:20000,maximumAge:60000}
     );
   });
 }
@@ -733,15 +737,12 @@ function requestDeviceLocation(){
     setLocationPermissionLabel(true);
     localStorage.setItem(PRAYER_KEYS.location,JSON.stringify(location));
     updatePrayerLocationText(location);
-    loadPrayerTimes(location);
-    // Resolve the place name while prayer times are loading.
-    const placePromise = reverseLocation(lat,lon);
-    await loadPrayerTimes(location);
-    const place = await placePromise;
+    // Resolve the city/country first, then fetch prayer times once using the enriched GPS location.
+    const place = await reverseLocation(lat,lon);
     const enriched = {...location,city:place.city,country:place.country,countryCode:place.countryCode};
     localStorage.setItem(PRAYER_KEYS.location,JSON.stringify(enriched));
     updatePrayerLocationText(enriched);
-    if(enriched.countryCode === 'DZ') await loadPrayerTimes(enriched);
+    await loadPrayerTimes(enriched);
     if(oneSignalInitialized && oneSignalClient && oneSignalClient.User.PushSubscription.optedIn) {
       await syncBackgroundPrayerPush();
     }
@@ -1301,7 +1302,7 @@ $('qiblaCompassBtn')?.addEventListener('click',()=>{
   enableQiblaCompass();
 });
 // Unified bottom navigation handler: supports taps on icons and nested text too.
-const bottomNav=$('.bottom-nav');
+const bottomNav=document.querySelector('.bottom-nav');
 if(bottomNav){
   bottomNav.addEventListener('click',event=>{
     const target=event.target instanceof Element ? event.target : event.target?.parentElement;
