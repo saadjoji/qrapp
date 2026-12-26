@@ -120,7 +120,7 @@ $('openSelfReview').addEventListener('click',()=>{renderSelfReview();showView('s
 $('saveSelfReview').addEventListener('click',saveSelfReview);
 document.querySelectorAll('[data-review-check]').forEach(input=>input.addEventListener('change',updateSelfReviewProgress));
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>showView('homeView')));document.querySelectorAll('[data-go-home]').forEach(b=>b.addEventListener('click',()=>{showView('moreView');$('surahSection')?.scrollIntoView({behavior:'smooth'})}));
-document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>{showView(b.dataset.view)}));
+
 $('resetProgress').addEventListener('click',()=>{if(!confirm('هل تريد مسح موضع القراءة وجميع المحفوظات من هذا الجهاز؟'))return;localStorage.removeItem(KEYS.last);localStorage.removeItem(KEYS.saved);updateLast();renderSaved();toast('تم مسح بيانات القراءة والمحفوظات')});
 if(localStorage.getItem(KEYS.dark)==='1')document.body.classList.add('dark');$('themeBtn').textContent=document.body.classList.contains('dark')?'☀':'☾';updateLast();renderSurahs();syncThemeSwitch();
 
@@ -1300,12 +1300,21 @@ $('qiblaLocateBtn')?.addEventListener('click',()=>{
 $('qiblaCompassBtn')?.addEventListener('click',()=>{
   enableQiblaCompass();
 });
-document.querySelectorAll('.nav-item').forEach(button=>button.addEventListener('click',()=>{
-  if(button.dataset.view!=='qiblaView') return;
-  // Invoke permission-sensitive sensor activation synchronously in the tap handler
-  // so iOS can display its required motion-permission prompt.
-  enableQiblaCompass();
-  const latestLocation=savedLocation();
-  if(latestLocation) renderQibla(latestLocation);
-  else requestQiblaLocation();
-}));
+// Unified bottom navigation handler: supports taps on icons and nested text too.
+const bottomNav=$('.bottom-nav');
+if(bottomNav){
+  bottomNav.addEventListener('click',event=>{
+    const target=event.target instanceof Element ? event.target : event.target?.parentElement;
+    const button=target?.closest('button.nav-item[data-view]');
+    if(!button||!bottomNav.contains(button))return;
+    event.preventDefault();
+    showView(button.dataset.view);
+    if(button.dataset.view==='qiblaView'){
+      // Keep sensor permission activation directly inside the user's tap.
+      enableQiblaCompass();
+      const latestLocation=savedLocation();
+      if(latestLocation)renderQibla(latestLocation);
+      else requestQiblaLocation();
+    }
+  },true);
+}
