@@ -24,10 +24,10 @@
         if (bearing === null) return;
         $('qiblaBearing').textContent = Math.round(bearing) + '°';
         if (heading !== null) {
-            $('qiblaNeedle').style.transform = 'rotate(' + (bearing - heading) + 'deg)';
+            $('qiblaNeedle').style.transform = 'translate(-50%,-50%) rotate(' + (bearing - heading) + 'deg)';
             $('qiblaStatus').textContent = 'البوصلة تعمل — وجّه السهم نحو القبلة.';
         } else {
-            $('qiblaNeedle').style.transform = 'rotate(' + bearing + 'deg)';
+            $('qiblaNeedle').style.transform = 'translate(-50%,-50%) rotate(' + bearing + 'deg)';
             $('qiblaStatus').textContent = 'تم حساب اتجاه القبلة. حرّك الهاتف لمعايرة البوصلة أو فعّل مستشعر الاتجاه.';
         }
     }
