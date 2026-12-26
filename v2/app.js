@@ -913,7 +913,6 @@ function renderQibla(location) {
   $('qiblaMapLink').href = 'https://www.google.com/maps/dir/?api=1&destination=' +
     encodeURIComponent(KAABA_COORDS.lat + ',' + KAABA_COORDS.lon);
   $('qiblaStatus').textContent = 'اتجاه القبلة من موقعك الحالي نحو الكعبة المشرفة.';
-  $('qiblaCompassBtn').hidden = true;
   updateQiblaCompass();
 }
 function updateQiblaCompass() {
@@ -968,7 +967,8 @@ async function enableQiblaCompass() {
     window.addEventListener('deviceorientation',onQiblaOrientation,true);
     window.addEventListener('deviceorientationabsolute',onQiblaOrientation,true);
     qiblaSensorActive = true;
-    $('qiblaCompassBtn').textContent = 'البوصلة مفعّلة';
+    const compassButton = $('qiblaCompassBtn');
+    if (compassButton) compassButton.textContent = 'البوصلة مفعّلة';
     $('qiblaCompassState').textContent = 'حرّك الهاتف برفق حتى تستقر قراءة البوصلة.';
   } catch (error) {
     $('qiblaCompassState').textContent = 'تعذر تفعيل البوصلة. تحقق من إذن مستشعرات الحركة.';
@@ -992,6 +992,12 @@ function requestQiblaLocation() {
 // Start Qibla location and compass automatically when the user opens the Qibla tab.
 const qiblaInitialLocation = savedLocation();
 if (qiblaInitialLocation) renderQibla(qiblaInitialLocation);
+$('qiblaLocateBtn')?.addEventListener('click',()=>{
+  requestQiblaLocation();
+});
+$('qiblaCompassBtn')?.addEventListener('click',()=>{
+  enableQiblaCompass();
+});
 document.querySelectorAll('.nav-item').forEach(button=>button.addEventListener('click',()=>{
   if(button.dataset.view!=='qiblaView') return;
   // Invoke permission-sensitive sensor activation synchronously in the tap handler
