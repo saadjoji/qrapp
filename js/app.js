@@ -1901,8 +1901,14 @@ document.addEventListener('DOMContentLoaded', () => {
     renderAzkar('morning');
     renderQuotes();
 
-    // Start with saved view
-    const savedView = localStorage.getItem('active_view') || 'view-player';
+    // First launch after the prayer-home update: open Prayer Times once.
+    // Keep the user's selected section on later visits.
+    const prayerHomeMigration = 'noor_quran_prayer_home_v1';
+    if (localStorage.getItem(prayerHomeMigration) !== 'done') {
+        localStorage.setItem('active_view', 'view-prayer');
+        localStorage.setItem(prayerHomeMigration, 'done');
+    }
+    const savedView = localStorage.getItem('active_view') || 'view-prayer';
     switchView(savedView);
 
     // Enhanced Surah Search with debouncing + dropdown suggestions
