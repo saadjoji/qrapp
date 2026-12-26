@@ -322,6 +322,22 @@ if(initialLocation){
 // OneSignal Web Push (separate nested service-worker scope; keeps the app SW intact).
 let oneSignalClient = null;
 let oneSignalInitialized = false;
+let oneSignalInitFailed = false;
+const oneSignalScript = document.querySelector('script[src*="OneSignalSDK.page.js"]');
+if(oneSignalScript){
+  oneSignalScript.addEventListener('error',()=>{
+    oneSignalInitFailed = true;
+    $('pushStatus').textContent='تعذر تحميل مكتبة OneSignal. تحقق من الإنترنت أو مانع الإعلانات ثم أعد تحميل الصفحة.';
+    $('pushSubscribeBtn').textContent='إعادة المحاولة';
+  });
+}
+window.setTimeout(()=>{
+  if(!oneSignalInitialized && !oneSignalInitFailed){
+    $('pushStatus').textContent='OneSignal لم يستجب بعد. تحقق من الاتصال وإعدادات Web ثم أعد تحميل الصفحة.';
+    $('pushSubscribeBtn').textContent='إعادة تحميل';
+    oneSignalInitFailed = true;
+  }
+},15000);
 function syncPushSubscriptionUI(){
   const button = $('pushSubscribeBtn');
   const status = $('pushStatus');
@@ -337,7 +353,7 @@ window.OneSignalDeferred.push(async function(OneSignal){
     await OneSignal.init({
       appId: '2a2bae42-de7f-4ec6-bd6c-618120c97eeb',
       autoResubscribe: true,
-      serviceWorkerPath: 'qrapp/push/onesignal/OneSignalSDKWorker.js',
+      serviceWorkerPath: '/qrapp/push/onesignal/OneSignalSDKWorker.js',
       serviceWorkerParam: { scope: '/qrapp/push/onesignal/' }
     });
     oneSignalClient = OneSignal;
@@ -354,7 +370,10 @@ window.OneSignalDeferred.push(async function(OneSignal){
   }
 });
 $('pushSubscribeBtn').addEventListener('click', async()=>{
-  if(!oneSignalInitialized){ toast('خدمة الإشعارات ما زالت تتحمّل، حاول بعد لحظات.'); return; }
+  if(!oneSignalInitialized){
+    if(oneSignalInitFailed){ location.reload(); return; }
+    toast('خدمة الإشعارات ما زالت تتحمّل، حاول بعد لحظات.'); return;
+  }
   try {
     if(!oneSignalClient.Notifications.isPushSupported()){
       toast('هذا المتصفح لا يدعم إشعارات Push.'); return;
