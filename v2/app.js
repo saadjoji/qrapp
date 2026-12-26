@@ -926,6 +926,7 @@ async function loadPrayerPushHistory(){
 $('loadPrayerPushHistoryBtn')?.addEventListener('click',loadPrayerPushHistory);
  
 // Mandatory first-run setup: notifications, prayer audio and battery guidance.
+// Version 2.1 uses fresh onboarding keys while preserving Quran and prayer-time data.
 const PRAYER_SETUP_KEY='noor-v2-prayer-setup-complete-v3';
 const PRAYER_BATTERY_ACK_KEY='noor-v2-battery-guidance-ack-v3';
 let prayerSetupBusy=false;
