@@ -715,7 +715,7 @@ body.dark .prayer-time-icon{color:#e3bd78;filter:drop-shadow(0 2px 4px rgba(0,0,
 .self-review-field textarea:focus,.self-review-field input:focus{border-color:#8cae96;box-shadow:0 0 0 3px #8cae9622}
 .self-review-promise-panel{margin-top:19px;padding:13px 13px 15px;border:1px solid #e8dfc8;border-radius:17px;background:linear-gradient(135deg,#faf6eb,#f0f4eb)}
 .self-review-promise-title{margin:0 0 12px}.self-review-promise-panel .self-review-field{margin:0}
-.self-review-save{width:100%;margin-top:17px;min-height:47px;border-radius:14px;background:linear-gradient(100deg,#1b5746,#47785b);box-shadow:0 7px 15px #1b574622}
+.self-review-save{width:100%;margin-top:17px;min-height:47px;border-radius:14px;background:#557b96;box-shadow:0 7px 15px #557b9622}
 .self-review-private{font-size:9px!important;color:var(--muted)!important;text-align:center;line-height:1.8;margin:11px 0 2px!important}
 .self-review-status{font-size:10px;color:var(--green);text-align:center;min-height:16px;margin:7px 0 0!important}
 .self-review-history>div:first-child{margin-bottom:10px}.self-review-history-item{padding:12px 0;border-top:1px solid var(--line)}
