@@ -225,10 +225,16 @@ function applyPrayerTimes(data,fromCache=false){
 }
 async function loadPrayerTimes(location){
   if(prayerBusy) return;
-  prayerBusy = true;
   const cached=cachedPrayerTimes(location);
-  if(cached) applyPrayerTimes(cached,true);
-  setPrayerStatus(cached ? 'المواقيت المحفوظة ظاهرة، نتحقق من تحديث اليوم…' : 'جارٍ حساب المواقيت حسب موقعك الدقيق…');
+  // A valid cache is the source of truth for this location and local day.
+  // Do not contact the prayer-times API again until the date changes.
+  if(cached){
+    applyPrayerTimes(cached,true);
+    setPrayerStatus('مواقيت اليوم محفوظة على جهازك؛ لن نعيد جلبها إلا عند حلول يوم جديد.');
+    return;
+  }
+  prayerBusy = true;
+  setPrayerStatus('جارٍ حساب مواقيت اليوم وحفظها…');
   try {
     const date = prayerDateString(new Date());
     const params = new URLSearchParams({
