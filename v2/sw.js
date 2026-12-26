@@ -3,7 +3,7 @@
  * unless it is explicitly requested by the app.
  */
 const CACHE_PREFIX = 'noor-quran-v2-';
-const SHELL_CACHE = CACHE_PREFIX + 'shell-39';
+const SHELL_CACHE = CACHE_PREFIX + 'shell-40';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -83,7 +83,13 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Keep the app shell available offline; Quran corpus files are not
-  // fabricated or substituted by the service worker.
+  // Always prefer the latest app code and styles after a deployment.
+  // Keep cached copies as an offline fallback instead of serving stale JS first.
+  if (/\\.(?:js|css|html)$/.test(url.pathname) || url.pathname.endsWith('/')) {
+    event.respondWith(networkFirst(request));
+    return;
+  }
+
+  // Other same-origin assets can use cache-first for fast repeat visits.
   event.respondWith(cacheFirst(request));
 });
