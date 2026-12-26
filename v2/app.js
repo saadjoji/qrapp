@@ -886,7 +886,7 @@ try {
     setMosqueStatus('آخر مسجد قريب تم العثور عليه. حدّث البحث للتحقق من موقعك الحالي.');
   }
 } catch {}
-if (savedLocation()) findNearestMosque(savedLocation());
+// لا نطلب الموقع ولا نبحث عن مسجد تلقائياً عند فتح التطبيق؛ يتم ذلك فقط بعد ضغط المستخدم على زر التحديد.
 
 
 // Qibla direction from the device's current GPS coordinates.
