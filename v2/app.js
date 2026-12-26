@@ -267,7 +267,6 @@ function upcomingCalendarKey(location,year,month){
 async function getPrayerMonth(location,year,month){
   const key=upcomingCalendarKey(location,year,month);
   const cached=read(key,null);
-  if(cached && Array.isArray(cached.days) && cached.days.length) return cached.days;
   const params=new URLSearchParams({
     latitude:String(location.lat),
     longitude:String(location.lon),
@@ -278,7 +277,8 @@ async function getPrayerMonth(location,year,month){
   if(!response.ok) throw new Error('تعذر تحميل تقويم مواقيت الصلاة.');
   const payload=await response.json();
   if(payload.code!==200 || !Array.isArray(payload.data)) throw new Error('بيانات تقويم الصلاة غير مكتملة.');
-  localStorage.setItem(key,JSON.stringify({days:payload.data,savedAt:Date.now()}));
+  const freshRecord={days:payload.data,savedAt:cached && cached.savedAt ? cached.savedAt : Date.now(),refreshedAt:Date.now()};
+  localStorage.setItem(key,JSON.stringify(freshRecord));
   return payload.data;
 }
 let upcomingCalendarCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
@@ -379,17 +379,35 @@ async function loadUpcomingPrayerDays(){
     return;
   }
   $('upcomingPrayerCity').textContent=[location.city,location.country].filter(Boolean).join('، ')||'موقعك الحالي';
-  $('upcomingPrayerStatus').textContent='جارٍ تجهيز أجندة الشهر…';
+  const year=upcomingCalendarCursor.getFullYear(), month=upcomingCalendarCursor.getMonth()+1;
+  const key=upcomingCalendarKey(location,year,month);
+  const cached=read(key,null);
+  const hasCache=cached && Array.isArray(cached.days) && cached.days.length;
+  if(hasCache){
+    renderUpcomingCalendar(cached.days,location);
+    const refreshedAt=Number(cached.refreshedAt || cached.savedAt || 0);
+    if(Date.now()-refreshedAt < 6*60*60*1000) return;
+    $('upcomingPrayerStatus').textContent='نعرض الأجندة المحفوظة؛ يتم التحديث في الخلفية…';
+  }else{
+    $('upcomingPrayerStatus').textContent='جارٍ تحميل أجندة الشهر لأول مرة…';
+  }
   try{
-    const data=await getPrayerMonth(location,upcomingCalendarCursor.getFullYear(),upcomingCalendarCursor.getMonth()+1);
-    renderUpcomingCalendar(data,location);
+    const data=await getPrayerMonth(location,year,month);
+    if(upcomingCalendarCursor.getFullYear()===year && upcomingCalendarCursor.getMonth()+1===month){
+      renderUpcomingCalendar(data,location);
+      $('upcomingPrayerStatus').textContent='تم تحديث الأجندة وحفظها على جهازك.';
+    }
   }catch(error){
-    $('upcomingPrayerStatus').textContent=error.message||'تعذر تحميل مواقيت هذا الشهر.';
-    if(!list.children.length){
-      const note=document.createElement('div');
-      note.className='upcoming-prayer-empty';
-      note.textContent='تعذر تحميل بيانات الشهر. تحقق من الاتصال ثم أعد المحاولة.';
-      list.append(note);
+    if(hasCache){
+      $('upcomingPrayerStatus').textContent='الأجندة المحفوظة ظاهرة؛ تعذر تحديثها الآن.';
+    }else{
+      $('upcomingPrayerStatus').textContent=error.message||'تعذر تحميل مواقيت هذا الشهر.';
+      if(!list.children.length){
+        const note=document.createElement('div');
+        note.className='upcoming-prayer-empty';
+        note.textContent='تعذر تحميل بيانات الشهر. تحقق من الاتصال ثم أعد المحاولة.';
+        list.append(note);
+      }
     }
   }
 }
@@ -443,15 +461,16 @@ function applyPrayerTimes(data,fromCache=false){
 async function loadPrayerTimes(location){
   if(prayerBusy) return;
   const cached=cachedPrayerTimes(location);
-  // A valid cache is the source of truth for this location and local day.
-  // Do not contact the prayer-times API again until the date changes.
+  // اعرض النسخة المحفوظة فوراً، ثم حدّثها من الشبكة دون تعطيل الواجهة.
   if(cached){
     applyPrayerTimes(cached,true);
-    setPrayerStatus('مواقيت اليوم محفوظة على جهازك؛ لن نعيد جلبها إلا عند حلول يوم جديد.');
-    return;
+    const refreshedAt=Number(cached.refreshedAt || cached.savedAt || 0);
+    if(Date.now()-refreshedAt < 30*60*1000) return;
+    setPrayerStatus('نعرض المواقيت المحفوظة؛ نتحقق من وجود تحديث في الخلفية…');
+  }else{
+    setPrayerStatus('جارٍ تحميل مواقيت اليوم لأول مرة…');
   }
   prayerBusy = true;
-  setPrayerStatus('جارٍ حساب مواقيت اليوم وحفظها…');
   try {
     const date = prayerDateString(new Date());
     const params = new URLSearchParams({
@@ -469,16 +488,17 @@ async function loadPrayerTimes(location){
     const data = payload.data;
     const timezone = (data.meta && data.meta.timezone) || Intl.DateTimeFormat().resolvedOptions().timeZone;
     const fresh={timings:data.timings,timezone:timezone,method:data.meta && data.meta.method};
-    const cacheRecord={...fresh,date:new Date().toDateString(),location:{lat:Number(location.lat),lon:Number(location.lon)},savedAt:Date.now()};
+    const cacheRecord={...fresh,date:new Date().toDateString(),location:{lat:Number(location.lat),lon:Number(location.lon)},savedAt:cached ? cached.savedAt : Date.now(),refreshedAt:Date.now()};
     localStorage.setItem(PRAYER_KEYS.times,JSON.stringify(cacheRecord));
     // Verify that the browser really persisted the daily timings before reporting success.
     const savedCheck=read(PRAYER_KEYS.times,null);
     if(!savedCheck || savedCheck.date!==cacheRecord.date || !savedCheck.timings) throw new Error('المتصفح لم يسمح بحفظ المواقيت على الجهاز. تحقق من إعدادات التخزين أو الوضع الخاص.');
     applyPrayerTimes(fresh,false);
-    setPrayerStatus('تم تحديث مواقيت اليوم وحفظها على جهازك. قد تختلف الدقائق قليلاً عن رزنامة المسجد المحلي.');
+    setPrayerStatus(cached ? 'تم تحديث المواقيت في الخلفية وحفظ آخر نسخة على جهازك.' : 'تم تحميل مواقيت اليوم وحفظها على جهازك.');
   } catch(error) {
     if(cached){
-      setPrayerStatus('نعرض المواقيت المحفوظة لهذا اليوم؛ تعذر الاتصال لتحديثها الآن.');
+      applyPrayerTimes(cached,true);
+      setPrayerStatus('نعرض المواقيت المحفوظة؛ تعذر تحديثها الآن وسنعيد المحاولة لاحقاً.');
     }else{
       setPrayerStatus(error.message || 'حدث خطأ أثناء حساب المواقيت.');
       $('nextPrayer').textContent = 'تعذر تحميل المواقيت';
