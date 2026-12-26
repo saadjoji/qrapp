@@ -337,7 +337,7 @@ window.OneSignalDeferred.push(async function(OneSignal){
     await OneSignal.init({
       appId: '2a2bae42-de7f-4ec6-bd6c-618120c97eeb',
       autoResubscribe: true,
-      serviceWorkerPath: '/qrapp/push/onesignal/OneSignalSDKWorker.js',
+      serviceWorkerPath: 'qrapp/push/onesignal/OneSignalSDKWorker.js',
       serviceWorkerParam: { scope: '/qrapp/push/onesignal/' }
     });
     oneSignalClient = OneSignal;
