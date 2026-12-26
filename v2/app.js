@@ -201,48 +201,87 @@ async function getPrayerMonth(location,year,month){
   localStorage.setItem(key,JSON.stringify({days:payload.data,savedAt:Date.now()}));
   return payload.data;
 }
-function upcomingDateParts(date){
-  return {year:date.getFullYear(),month:date.getMonth()+1,day:date.getDate()};
+let upcomingCalendarCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+let upcomingSelectedDate=new Date();
+let upcomingCalendarMonthData=[];
+function upcomingDateKey(date){
+  return date.getFullYear()+"-"+(date.getMonth()+1)+"-"+date.getDate();
 }
 function upcomingDateLabel(date){
-  return new Intl.DateTimeFormat('ar-DZ',{weekday:'long',day:'numeric',month:'long'}).format(date);
+  return new Intl.DateTimeFormat('ar-DZ',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(date);
 }
-function renderUpcomingPrayerDays(days,location){
-  const list=$('upcomingPrayerList');
-  list.replaceChildren();
-  const city=[location.city,location.country].filter(Boolean).join('، ') || 'موقعك الحالي';
-  $('upcomingPrayerCity').textContent=city;
-  days.forEach((item,index)=>{
-    const card=document.createElement('article');
-    card.className='upcoming-day-card'+(index===0?' today':'');
-    const heading=document.createElement('div');
-    heading.className='upcoming-day-heading';
-    const date=document.createElement('div');
-    date.className='upcoming-day-date';
-    const title=document.createElement('b');
-    title.textContent=upcomingDateLabel(item.localDate);
-    const subtitle=document.createElement('small');
-    subtitle.textContent=index===0?'اليوم':'اليوم '+num(index+1);
-    date.append(title,subtitle);
-    const badge=document.createElement('span');
-    badge.className='upcoming-day-badge';
-    badge.textContent=index===0?'اليوم':'';
-    heading.append(date,badge);
-    const times=document.createElement('div');
-    times.className='upcoming-day-times';
-    upcomingPrayerNames.forEach(([name,key])=>{
-      const cell=document.createElement('div');
-      const label=document.createElement('small');
-      label.textContent=name;
-      const value=document.createElement('b');
-      value.textContent=String(item.timings[key]||'--:--').split(' ')[0].slice(0,5);
-      cell.append(label,value);
-      times.append(cell);
-    });
-    card.append(heading,times);
-    list.append(card);
+function upcomingMonthLabel(date){
+  return new Intl.DateTimeFormat('ar-DZ',{month:'long',year:'numeric'}).format(date);
+}
+function findUpcomingDay(data,date){
+  const key=upcomingDateKey(date);
+  for(const item of data){
+    const raw=item.date&&item.date.gregorian&&item.date.gregorian.date;
+    if(!raw) continue;
+    const [d,m,y]=raw.split('-').map(Number);
+    if(y+'-'+m+'-'+d===key) return item;
+  }
+  return null;
+}
+function renderUpcomingSelectedDay(item,date){
+  $('upcomingSelectedDate').textContent=upcomingDateLabel(date);
+  const times=$('upcomingSelectedTimes');
+  times.replaceChildren();
+  if(!item){
+    const note=document.createElement('div');
+    note.className='upcoming-prayer-empty';
+    note.textContent='لا توجد بيانات لهذا اليوم حالياً.';
+    times.append(note);
+    return;
+  }
+  upcomingPrayerNames.forEach(([name,key])=>{
+    const cell=document.createElement('div');
+    const label=document.createElement('small');
+    label.textContent=name;
+    const value=document.createElement('b');
+    value.textContent=String(item.timings[key]||'--:--').split(' ')[0].slice(0,5);
+    cell.append(label,value);
+    times.append(cell);
   });
-  $('upcomingPrayerStatus').textContent='مواقيت '+days.length+' أيام قادمة · حسب إحداثيات المدينة المحفوظة على جهازك.';
+}
+function renderUpcomingCalendar(data,location){
+  const grid=$('upcomingPrayerList');
+  grid.replaceChildren();
+  upcomingCalendarMonthData=data;
+  $('upcomingMonthTitle').textContent=upcomingMonthLabel(upcomingCalendarCursor);
+  const year=upcomingCalendarCursor.getFullYear(),month=upcomingCalendarCursor.getMonth();
+  const firstDay=new Date(year,month,1);
+  const daysInMonth=new Date(year,month+1,0).getDate();
+  const offset=(firstDay.getDay()+1)%7;
+  for(let i=0;i<offset;i++){
+    const blank=document.createElement('span');
+    blank.className='calendar-empty';
+    blank.setAttribute('aria-hidden','true');
+    grid.append(blank);
+  }
+  const today=new Date();
+  for(let day=1;day<=daysInMonth;day++){
+    const date=new Date(year,month,day);
+    const item=findUpcomingDay(data,date);
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='calendar-day'+(upcomingDateKey(date)===upcomingDateKey(today)?' is-today':'')+(upcomingDateKey(date)===upcomingDateKey(upcomingSelectedDate)?' is-selected':'');
+    button.textContent=String(day);
+    button.disabled=!item;
+    button.setAttribute('aria-label',upcomingDateLabel(date));
+    button.addEventListener('click',()=>{
+      upcomingSelectedDate=date;
+      renderUpcomingCalendar(upcomingCalendarMonthData,location);
+      renderUpcomingSelectedDay(item,date);
+    });
+    grid.append(button);
+  }
+  const minMonth=new Date(today.getFullYear(),today.getMonth(),1);
+  const maxMonth=new Date(today.getFullYear(),today.getMonth()+12,1);
+  $('upcomingPrevMonth').disabled=upcomingCalendarCursor<=minMonth;
+  $('upcomingNextMonth').disabled=upcomingCalendarCursor>=maxMonth;
+  renderUpcomingSelectedDay(findUpcomingDay(data,upcomingSelectedDate),upcomingSelectedDate);
+  $('upcomingPrayerStatus').textContent='المواقيت حسب موقع '+([location.city,location.country].filter(Boolean).join('، ')||'جهازك')+' · الشهر محفوظ على جهازك بعد تحميله.';
 }
 async function loadUpcomingPrayerDays(){
   const location=savedLocation();
@@ -253,36 +292,25 @@ async function loadUpcomingPrayerDays(){
     list.replaceChildren();
     const note=document.createElement('div');
     note.className='upcoming-prayer-empty';
-    note.textContent='اضغط على زر تحديد الموقع لعرض مواقيت الأيام المقبلة.';
+    note.textContent='اضغط على زر تحديد الموقع لعرض أجندة مواقيت الصلاة.';
     list.append(note);
+    $('upcomingSelectedDate').textContent='لم يتم تحديد الموقع';
+    $('upcomingSelectedTimes').replaceChildren();
     return;
   }
   $('upcomingPrayerCity').textContent=[location.city,location.country].filter(Boolean).join('، ')||'موقعك الحالي';
-  const existing=list.querySelector('.upcoming-day-card');
-  if(!existing) $('upcomingPrayerStatus').textContent='جارٍ تجهيز جدول الأيام المقبلة…';
+  $('upcomingPrayerStatus').textContent='جارٍ تجهيز أجندة الشهر…';
   try{
-    const today=new Date();
-    const dates=Array.from({length:7},(_,i)=>new Date(today.getFullYear(),today.getMonth(),today.getDate()+i));
-    const monthKeys=[...new Set(dates.map(d=>d.getFullYear()+'-'+(d.getMonth()+1)))];
-    const monthData=await Promise.all(monthKeys.map(async key=>{
-      const [year,month]=key.split('-').map(Number);
-      return getPrayerMonth(location,year,month);
-    }));
-    const all=monthData.flat();
-    const byDate=new Map();
-    all.forEach(day=>{
-      const raw=day.date && day.date.gregorian && day.date.gregorian.date;
-      if(!raw) return;
-      const [d,m,y]=raw.split('-').map(Number);
-      const date=new Date(y,m-1,d);
-      byDate.set(y+'-'+(m-1)+'-'+d,{timings:day.timings,localDate:date});
-    });
-    const result=dates.map(d=>byDate.get(d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate())).filter(Boolean);
-    if(result.length!==7) throw new Error('لم تكتمل بيانات الأيام السبعة.');
-    renderUpcomingPrayerDays(result,location);
+    const data=await getPrayerMonth(location,upcomingCalendarCursor.getFullYear(),upcomingCalendarCursor.getMonth()+1);
+    renderUpcomingCalendar(data,location);
   }catch(error){
-    $('upcomingPrayerStatus').textContent=error.message||'تعذر تحميل المواقيت حالياً.';
-    if(!existing) list.replaceChildren();
+    $('upcomingPrayerStatus').textContent=error.message||'تعذر تحميل مواقيت هذا الشهر.';
+    if(!list.children.length){
+      const note=document.createElement('div');
+      note.className='upcoming-prayer-empty';
+      note.textContent='تعذر تحميل بيانات الشهر. تحقق من الاتصال ثم أعد المحاولة.';
+      list.append(note);
+    }
   }
 }
 function updatePrayerDate(){
@@ -521,6 +549,20 @@ function requestDeviceLocation(){
 $('locateBtn').addEventListener('click',requestDeviceLocation);
 $('settingsLocate').addEventListener('click',requestDeviceLocation);
 $('upcomingPrayerLocate').addEventListener('click',requestDeviceLocation);
+$('upcomingPrevMonth').addEventListener('click',()=>{
+  const today=new Date();
+  if(upcomingCalendarCursor<=new Date(today.getFullYear(),today.getMonth(),1)) return;
+  upcomingCalendarCursor=new Date(upcomingCalendarCursor.getFullYear(),upcomingCalendarCursor.getMonth()-1,1);
+  upcomingSelectedDate=new Date(upcomingCalendarCursor.getFullYear(),upcomingCalendarCursor.getMonth(),1);
+  loadUpcomingPrayerDays();
+});
+$('upcomingNextMonth').addEventListener('click',()=>{
+  const today=new Date();
+  if(upcomingCalendarCursor>=new Date(today.getFullYear(),today.getMonth()+12,1)) return;
+  upcomingCalendarCursor=new Date(upcomingCalendarCursor.getFullYear(),upcomingCalendarCursor.getMonth()+1,1);
+  upcomingSelectedDate=new Date(upcomingCalendarCursor.getFullYear(),upcomingCalendarCursor.getMonth(),1);
+  loadUpcomingPrayerDays();
+});
 $('adhanSwitch').addEventListener('click',()=>setAdhanSwitch($('adhanSwitch').getAttribute('aria-checked')!=='true'));
 $('testAdhan').addEventListener('click',async()=>{
   try { prayerAudio.currentTime=0; await prayerAudio.play(); toast('بدأ تشغيل الأذان'); }
