@@ -1319,3 +1319,6 @@ if(bottomNav){
     }
   },true);
 }
+
+// Mark successful initialization so the HTML fallback does not duplicate handlers.
+window.__noorAppReady=true;
