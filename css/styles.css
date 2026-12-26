@@ -5264,7 +5264,7 @@ select, textarea {
 .qibla-mark-w { left:10px; top:50%; transform:translateY(-50%); }
 .qibla-needle {
     position:absolute; width:34px; height:72%; left:50%; top:50%; z-index:3;
-    transform:translate(-50%,-50%); transform-origin:50% 50%; transition:transform .25s ease;
+    transform:translate(-50%,-50%) rotate(0deg); transform-origin:50% 50%; transition:transform .25s ease;
 }
 .qibla-needle-head {
     position:absolute; top:0; left:50%; transform:translateX(-50%);
