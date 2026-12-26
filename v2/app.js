@@ -200,28 +200,37 @@ async function applyAdhanAudioSource(choice){
   }
   setAdhanOfflineStatus(navigator.onLine ? 'يمكنك تحميل الصوت لاستخدامه دون إنترنت' : 'هذا الصوت غير محفوظ؛ اتصل بالإنترنت وحمّله');
 }
-async function downloadSelectedAdhan(){
-  const choice=PRAYER_AUDIO_CHOICES.find(item=>item.id===$('adhanVoiceSelect').value) || PRAYER_AUDIO_CHOICES.find(item=>item.id===(localStorage.getItem(PRAYER_AUDIO_KEY)||'mansour'));
-  const button=$('downloadAdhanOffline');
-  if(!navigator.onLine){setAdhanOfflineStatus('لا يوجد اتصال؛ اتصل بالإنترنت لتحميل الأذان أول مرة');return;}
-  if(button){button.disabled=true;button.textContent='جارٍ التحميل…';}
-  setAdhanOfflineStatus('جارٍ تحميل أذان '+choice.name+' وحفظه على الهاتف…');
+const adhanDownloadsInProgress=new Set();
+async function downloadSelectedAdhan(choiceOverride=null,silent=false){
+  const choice=choiceOverride || PRAYER_AUDIO_CHOICES.find(item=>item.id===$('adhanVoiceSelect').value) || PRAYER_AUDIO_CHOICES.find(item=>item.id===(localStorage.getItem(PRAYER_AUDIO_KEY)||'mansour'));
+  if(adhanDownloadsInProgress.has(choice.id)) return;
+  if(!navigator.onLine){setAdhanOfflineStatus('سيتم تحميل أذان '+choice.name+' تلقائياً عند توفر الإنترنت');return;}
   try{
+    const cache=await caches.open(ADHAN_OFFLINE_CACHE);
+    if(await cache.match(choice.url)){
+      setAdhanOfflineStatus('أذان '+choice.name+' محفوظ ويعمل دون إنترنت');
+      return;
+    }
+    adhanDownloadsInProgress.add(choice.id);
+    const button=$('downloadAdhanOffline');
+    if(button && !silent){button.disabled=true;button.textContent='جارٍ التحميل…';}
+    setAdhanOfflineStatus('جارٍ تحميل أذان '+choice.name+' تلقائياً وحفظه على الهاتف…');
     const response=await fetch(choice.url,{mode:'cors',cache:'force-cache'});
     if(!response.ok) throw new Error('HTTP '+response.status);
     const blob=await response.blob();
     if(!blob.size) throw new Error('Empty audio');
-    const cache=await caches.open(ADHAN_OFFLINE_CACHE);
     await cache.put(choice.url,new Response(blob,{headers:{'Content-Type':response.headers.get('Content-Type')||'audio/mpeg'}}));
-    await applyAdhanAudioSource(choice);
-    setAdhanOfflineStatus('تم حفظ أذان '+choice.name+' على هذا الهاتف. يمكنك تشغيله دون إنترنت.');
-    toast('تم تحميل الأذان للعمل دون إنترنت');
+    if(choice.id===(localStorage.getItem(PRAYER_AUDIO_KEY)||'mansour')) await applyAdhanAudioSource(choice);
+    setAdhanOfflineStatus('تم حفظ أذان '+choice.name+' تلقائياً على هذا الهاتف. سيعمل دون إنترنت.');
+    if(!silent) toast('تم تحميل الأذان للعمل دون إنترنت');
   }catch(error){
     console.error('[Noor Quran] Adhan download failed:',error);
-    setAdhanOfflineStatus('تعذر التحميل. جرّب اتصالاً آخر ثم أعد المحاولة.');
-    toast('تعذر تحميل الأذان');
+    setAdhanOfflineStatus('تعذر تحميل الأذان تلقائياً؛ سنعاود المحاولة عند توفر الاتصال.');
+    if(!silent) toast('تعذر تحميل الأذان');
   }finally{
-    if(button){button.disabled=false;button.textContent='تحميل';}
+    adhanDownloadsInProgress.delete(choice.id);
+    const button=$('downloadAdhanOffline');
+    if(button && !silent){button.disabled=false;button.textContent='تحميل';}
   }
 }
 function setAdhanVoice(id, save=true){
@@ -233,6 +242,7 @@ function setAdhanVoice(id, save=true){
   if(description) description.textContent=choice.name;
   if(save) localStorage.setItem(PRAYER_AUDIO_KEY,choice.id);
   applyAdhanAudioSource(choice);
+  if(navigator.onLine) downloadSelectedAdhan(choice,true);
   return choice;
 }
 setAdhanVoice(localStorage.getItem(PRAYER_AUDIO_KEY) || 'mansour',false);
@@ -635,7 +645,8 @@ $('upcomingNextMonth').addEventListener('click',()=>{
 });
 $('adhanSwitch').addEventListener('click',()=>setAdhanSwitch($('adhanSwitch').getAttribute('aria-checked')!=='true'));
 $('adhanVoiceSelect').addEventListener('change',event=>{ setAdhanVoice(event.target.value); const choice=PRAYER_AUDIO_CHOICES.find(item=>item.id===event.target.value); toast('تم اختيار صوت ' + (choice ? choice.name : 'الأذان')); });
-$('downloadAdhanOffline').addEventListener('click',downloadSelectedAdhan);
+$('downloadAdhanOffline').addEventListener('click',()=>downloadSelectedAdhan(null,false));
+window.addEventListener('online',()=>downloadSelectedAdhan(null,true));
 $('testAdhan').addEventListener('click',async()=>{
   try { prayerAudio.currentTime=0; await prayerAudio.play(); toast('بدأ تشغيل الأذان'); }
   catch { toast('تعذر تشغيل الصوت. إذا لم يكن محمّلاً فتأكد من الإنترنت، ثم اضغط تحميل للعمل دون إنترنت.'); }
