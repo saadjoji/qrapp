@@ -317,3 +317,53 @@ if(initialLocation){
   $('settingsLocation').textContent='لم يتم تحديد الموقع';
   setPrayerStatus('اضغط «تحديد موقعي» واسمح للمتصفح باستخدام GPS لعرض مواقيت منطقتك.');
 }
+
+
+// OneSignal Web Push (separate nested service-worker scope; keeps the app SW intact).
+let oneSignalClient = null;
+let oneSignalInitialized = false;
+function syncPushSubscriptionUI(){
+  const button = $('pushSubscribeBtn');
+  const status = $('pushStatus');
+  if(!button || !status) return;
+  if(!oneSignalInitialized){ button.textContent='جارٍ التحميل…'; status.textContent='جارٍ تهيئة خدمة الإشعارات'; return; }
+  const subscribed = !!oneSignalClient.User.PushSubscription.optedIn;
+  button.textContent = subscribed ? 'مفعّلة' : 'تفعيل Push';
+  status.textContent = subscribed ? 'هذا الجهاز مشترك في إشعارات Push' : 'لم يتم الاشتراك على هذا الجهاز بعد';
+}
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+window.OneSignalDeferred.push(async function(OneSignal){
+  try {
+    await OneSignal.init({
+      appId: '2a2bae42-de7f-4ec6-bd6c-618120c97eeb',
+      autoResubscribe: true,
+      serviceWorkerPath: '/qrapp/push/onesignal/OneSignalSDKWorker.js',
+      serviceWorkerParam: { scope: '/qrapp/push/onesignal/' }
+    });
+    oneSignalClient = OneSignal;
+    oneSignalInitialized = true;
+    OneSignal.User.PushSubscription.addEventListener('change', syncPushSubscriptionUI);
+    OneSignal.Notifications.addEventListener('permissionChange', syncPushSubscriptionUI);
+    syncPushSubscriptionUI();
+  } catch(error) {
+    console.error('[Noor Quran] OneSignal initialization failed:', error);
+    const status = $('pushStatus');
+    const button = $('pushSubscribeBtn');
+    if(status) status.textContent='تعذر تهيئة OneSignal. راجع إعدادات Web في لوحة OneSignal.';
+    if(button) button.textContent='إعادة المحاولة';
+  }
+});
+$('pushSubscribeBtn').addEventListener('click', async()=>{
+  if(!oneSignalInitialized){ toast('خدمة الإشعارات ما زالت تتحمّل، حاول بعد لحظات.'); return; }
+  try {
+    if(!oneSignalClient.Notifications.isPushSupported()){
+      toast('هذا المتصفح لا يدعم إشعارات Push.'); return;
+    }
+    await oneSignalClient.User.PushSubscription.optIn();
+    setTimeout(syncPushSubscriptionUI,800);
+    toast('تم إرسال طلب الاشتراك في إشعارات Push.');
+  } catch(error) {
+    console.error('[Noor Quran] Push opt-in failed:',error);
+    toast('تعذر الاشتراك. تحقق من إعدادات الموقع والمتصفح.');
+  }
+});
