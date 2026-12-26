@@ -812,9 +812,9 @@ function onOneSignalError(){
 window.addEventListener('noor-onesignal-ready',onOneSignalReady);
 window.addEventListener('noor-onesignal-error',onOneSignalError);
 if(oneSignalInitialized) onOneSignalReady();
+else if(oneSignalInitFailed) onOneSignalError();
 window.addEventListener('noor-onesignal-ready',refreshPrayerSetupGate);
 window.addEventListener('noor-onesignal-error',refreshPrayerSetupGate);
-else if(oneSignalInitFailed) onOneSignalError();
 window.setTimeout(()=>{
   if(!oneSignalInitialized && !oneSignalInitFailed){
     window.noorOneSignalError='لم ينفّذ SDK استدعاء التهيئة. تحقق من تحميل OneSignalSDK.page.js ومن إعداد Custom Code.';
