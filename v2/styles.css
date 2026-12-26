@@ -613,3 +613,9 @@ body.dark .prayer-calendar-toolbar button{background:#34304e;color:#d6cffa}
 body.dark .calendar-day{background:#292f40;color:#edf0f7}
 body.dark .calendar-day.is-selected{background:#7567b9;color:#fff}
 @media(max-width:360px){.prayer-calendar-card{padding:10px}.prayer-calendar-weekdays,.prayer-calendar-grid{gap:4px}.calendar-day{border-radius:8px;font-size:11px}}
+
+
+/* Selectable Adhan voices */
+.adhan-choice-row>span{min-width:0;flex:1}
+.adhan-choice-row select{display:block;width:100%;max-width:230px;margin-top:8px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--paper);color:var(--ink);font:inherit;font-size:11px;outline:none}
+.adhan-choice-row select:focus{border-color:var(--gold);box-shadow:0 0 0 2px #c9a96e22}
