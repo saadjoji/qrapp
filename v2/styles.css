@@ -37,3 +37,34 @@ body.dark .prayer-card{background:#182a23}
 #surahJump{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:10px 7px;font:500 11px 'IBM Plex Sans Arabic',sans-serif}
 body.dark .reader-nav-btn,body.dark #surahJump{background:#182a23;color:#e7eee8;border-color:#34483e}
 @media(max-width:390px){.reader-navigation{gap:4px;margin-inline:12px}.reader-nav-btn{font-size:9px;padding:9px 5px}}
+
+
+/* Prayer-first home redesign */
+.welcome-compact{min-height:118px;margin:0 18px 22px;padding:19px 20px;border-radius:22px}
+.welcome-compact h1{font-size:23px;margin:5px 0}
+.welcome-compact .ornament{font-size:65px}
+.prayer-home{margin:7px 16px 20px;padding:19px 17px 15px;border:0;border-radius:25px;background:linear-gradient(145deg,#173f35 0%,#23614d 58%,#34745b 100%);color:#fff;box-shadow:0 16px 35px #153e3028;position:relative;overflow:hidden}
+.prayer-home:before{content:"";position:absolute;width:230px;height:230px;border:1px solid #ffffff16;border-radius:50%;left:-112px;top:-130px;box-shadow:0 0 0 22px #ffffff08,0 0 0 46px #ffffff05;pointer-events:none}
+.prayer-date-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;position:relative}
+.prayer-kicker{font-size:12px;font-weight:700;color:#f0d9a8}
+.prayer-date{font-size:9px;color:#d5e4d9;text-align:left}
+.prayer-home .prayer-head{position:relative;align-items:center}
+.prayer-home .prayer-head h2{font-size:19px;color:#fff;margin:0 0 5px}
+.prayer-home .prayer-head small{font-size:9px;color:#d3e2d8}
+.prayer-home .location-btn{background:#f5edda;color:#315443;border:1px solid #fff4d5;border-radius:13px;padding:10px 12px}
+.prayer-next{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 13px;padding:15px 14px;border:1px solid #ffffff25;border-radius:17px;background:#ffffff13;color:#fff;position:relative}
+.prayer-next>div{display:flex;flex-direction:column;gap:5px}
+.prayer-next .next-label{font-size:10px;color:#e3d5b6}
+.prayer-next b{font-size:17px;color:#fff}
+.prayer-next>strong{font-size:25px;letter-spacing:1px;color:#f2dba9;font-variant-numeric:tabular-nums;white-space:nowrap}
+.prayer-home .prayer-times{position:relative;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.prayer-home .prayer-times>span{padding:12px 4px;background:#ffffff12;border:1px solid #ffffff1c;border-radius:15px;color:#d9e6dc;font-size:11px;transition:background .2s,border-color .2s}
+.prayer-home .prayer-times b{font-size:16px;color:#fff}
+.prayer-home .prayer-times>span.is-next{background:#f2dfb7;border-color:#f2dfb7;color:#385342;box-shadow:0 5px 14px #071d1425}
+.prayer-home .prayer-times>span.is-next b{color:#244b39}
+.prayer-home .prayer-note{position:relative;color:#d1e0d5;font-size:9px;margin-top:12px}
+body.dark .prayer-home{background:linear-gradient(145deg,#102c24 0%,#194535 60%,#24543e 100%);box-shadow:0 16px 35px #0004}
+body.dark .prayer-home .prayer-times>span{background:#ffffff0d;border-color:#ffffff16;color:#d1dfd5}
+body.dark .prayer-home .prayer-times>span.is-next{background:#e8d4aa;border-color:#e8d4aa;color:#294735}
+body.dark .prayer-home .prayer-times>span.is-next b{color:#294735}
+@media(max-width:380px){.prayer-date-row{align-items:flex-start;flex-direction:column;gap:4px}.prayer-home .prayer-head{align-items:flex-start}.prayer-home .prayer-next>strong{font-size:21px}.prayer-home .prayer-times>span{padding:10px 2px}}
