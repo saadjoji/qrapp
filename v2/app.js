@@ -363,7 +363,13 @@ window.setTimeout(()=>{
 },20000);
 $('pushSubscribeBtn').addEventListener('click', async()=>{
   if(!oneSignalInitialized){
-    if(oneSignalInitFailed){ location.reload(); return; }
+    if(oneSignalInitFailed){
+      const detail = window.noorOneSignalLoadError || window.noorOneSignalError || 'تعذر تهيئة خدمة الإشعارات';
+      const status = $('pushStatus');
+      if(status) status.textContent = detail + ' — حدّث الصفحة يدوياً عند الاستعداد.';
+      toast('لم تتهيأ خدمة Push. بقيت في صفحة الإعدادات؛ حدّث الصفحة يدوياً إذا أردت إعادة المحاولة.');
+      return;
+    }
     toast('خدمة الإشعارات ما زالت تتحمّل، حاول بعد لحظات.'); return;
   }
   try {
