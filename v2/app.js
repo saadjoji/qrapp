@@ -21,7 +21,7 @@ function showView(id){
   });
   document.querySelectorAll('.nav-item').forEach(button=>
     button.classList.toggle('selected',
-      button.dataset.view===id||(id==='readerView'&&button.dataset.view==='homeView'))
+      button.dataset.view===id||((id==='readerView'||id==='selfReviewView')&&button.dataset.view==='homeView'))
   );
   resetViewScroll(document.getElementById(id));
   if(id==='savedView')renderSaved();
@@ -82,6 +82,42 @@ $('settingsTop').addEventListener('click',()=>showView('settingsView'));$('brand
 $('continueBtn').addEventListener('click',()=>{const last=read(KEYS.last,{index:0});openSurah(surahs[last.index]?last.index:0)});
 $('savePosition').addEventListener('click',savePosition);$('bookmarkSurah').addEventListener('click',toggleSaved);
 $('copyAyah').addEventListener('click',async()=>{const t='أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ — سورة الرعد: ٢٨';try{await navigator.clipboard.writeText(t);toast('تم نسخ النص')}catch{toast('النسخ غير متاح في هذا المتصفح')}});
+
+// Daily self-review: all entries remain in this browser's local storage.
+const SELF_REVIEW_KEY='noor-v2-self-review-v1';
+const SELF_REVIEW_LABELS={prayer:'المحافظة على الصلاة',quran:'ورد القرآن',dhikr:'ذكر الله',kindness:'الإحسان إلى الناس',rights:'مراجعة حقوق الآخرين'};
+function selfReviewDateKey(date=new Date()){
+ const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,'0'),d=String(date.getDate()).padStart(2,'0');
+ return y+'-'+m+'-'+d;
+}
+function readSelfReviews(){try{const value=JSON.parse(localStorage.getItem(SELF_REVIEW_KEY)||'{}');return value&&typeof value==='object'?value:{}}catch{return {}}}
+function renderSelfReview(){
+ const today=selfReviewDateKey(),records=readSelfReviews(),entry=records[today]||{};
+ $('selfReviewDate').textContent=new Intl.DateTimeFormat('ar-DZ',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(new Date());
+ document.querySelectorAll('[data-review-check]').forEach(input=>{input.checked=Boolean(entry.checks&&entry.checks[input.dataset.reviewCheck]);});
+ $('selfReviewReflection').value=entry.reflection||'';
+ $('selfReviewPromise').value=entry.promise||'';
+ $('selfReviewStatus').textContent=entry.savedAt?'لديك مراجعة محفوظة لهذا اليوم، ويمكنك تعديلها.':'';
+ const history=$('selfReviewHistory');history.replaceChildren();
+ const days=Object.keys(records).filter(day=>day!==today).sort().reverse().slice(0,14);
+ if(!days.length){const empty=document.createElement('p');empty.className='self-review-history-empty';empty.textContent='ستظهر مراجعاتك السابقة هنا بعد حفظ أول يوم.';history.append(empty);return;}
+ days.forEach(day=>{
+  const item=records[day]||{},card=document.createElement('article');card.className='self-review-history-item';
+  const date=document.createElement('b');const parts=day.split('-').map(Number);date.textContent=new Intl.DateTimeFormat('ar-DZ',{year:'numeric',month:'long',day:'numeric'}).format(new Date(parts[0],parts[1]-1,parts[2]));
+  const promise=document.createElement('p');promise.textContent=item.promise?'وعد الغد: '+item.promise:'لم يُسجّل وعد للغد.';
+  const reflection=document.createElement('small');reflection.textContent=item.reflection?'توجد خاطرة محفوظة لهذا اليوم.':'لا توجد خاطرة مكتوبة.';
+  card.append(date,promise,reflection);history.append(card);
+ });
+}
+function saveSelfReview(){
+ const checks={};document.querySelectorAll('[data-review-check]').forEach(input=>checks[input.dataset.reviewCheck]=input.checked);
+ const records=readSelfReviews(),today=selfReviewDateKey();
+ records[today]={checks,reflection:$('selfReviewReflection').value.trim(),promise:$('selfReviewPromise').value.trim(),savedAt:new Date().toISOString()};
+ try{localStorage.setItem(SELF_REVIEW_KEY,JSON.stringify(records));$('selfReviewStatus').textContent='حُفظت مراجعة اليوم على جهازك.';renderSelfReview();toast('تم حفظ مراجعة اليوم');}
+ catch(error){console.error('[Noor Quran] Self-review save failed:',error);$('selfReviewStatus').textContent='تعذر الحفظ. قد تكون مساحة التخزين ممتلئة.';}
+}
+$('openSelfReview').addEventListener('click',()=>{renderSelfReview();showView('selfReviewView')});
+$('saveSelfReview').addEventListener('click',saveSelfReview);
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>showView('homeView')));document.querySelectorAll('[data-go-home]').forEach(b=>b.addEventListener('click',()=>{showView('moreView');$('surahSection')?.scrollIntoView({behavior:'smooth'})}));
 document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>{showView(b.dataset.view)}));
 $('resetProgress').addEventListener('click',()=>{if(!confirm('هل تريد مسح موضع القراءة وجميع المحفوظات من هذا الجهاز؟'))return;localStorage.removeItem(KEYS.last);localStorage.removeItem(KEYS.saved);updateLast();renderSaved();toast('تم مسح بيانات القراءة والمحفوظات')});
