@@ -744,7 +744,7 @@ function onOneSignalReady(){
   syncPushSubscriptionUI();
   syncBackgroundPrayerPush();
 }
-const PRAYER_PUSH_ENDPOINT = 'https://b22ed0c9-noor-quran-prayer-push.saadjojidz.workers.dev';
+const PRAYER_PUSH_ENDPOINT = 'https://661e7f30-noor-quran-prayer-push.saadjojidz.workers.dev';
 let prayerPushRegisterBusy = false;
 let prayerPushLastRegisteredId = null;
 async function syncBackgroundPrayerPush(){
