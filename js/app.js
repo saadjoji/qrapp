@@ -1956,6 +1956,71 @@ document.addEventListener('DOMContentLoaded', () => {
     usageStats.totalSessions++;
     localStorage.setItem('usage', JSON.stringify(usageStats));
 
+    // PWA installation: native install prompt where supported.
+    let deferredInstallPrompt = null;
+    const installButton = document.getElementById('btnInstallApp');
+    const installStatus = document.getElementById('installAppStatus');
+
+    function isAppInstalled() {
+        return window.matchMedia('(display-mode: standalone)').matches ||
+            window.matchMedia('(display-mode: fullscreen)').matches ||
+            window.navigator.standalone === true;
+    }
+
+    function updateInstallUI(installed) {
+        if (!installButton || !installStatus) return;
+        if (installed) {
+            installButton.disabled = true;
+            installButton.textContent = 'التطبيق مثبت بالفعل';
+            installStatus.textContent = 'نور القرآن مثبت على جهازك ويمكنك فتحه من الشاشة الرئيسية.';
+        } else {
+            installButton.disabled = false;
+            installButton.textContent = 'تثبيت التطبيق';
+        }
+    }
+
+    updateInstallUI(isAppInstalled());
+
+    window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        if (installStatus && !isAppInstalled()) {
+            installStatus.textContent = 'التطبيق جاهز للتثبيت على جهازك.';
+        }
+    });
+
+    window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        updateInstallUI(true);
+    });
+
+    installButton?.addEventListener('click', async () => {
+        if (isAppInstalled()) {
+            updateInstallUI(true);
+            return;
+        }
+
+        if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            if (choice && choice.outcome === 'accepted') {
+                if (installStatus) installStatus.textContent = 'تم قبول التثبيت. أكمل الخطوات التي تظهر على جهازك.';
+            } else if (installStatus) {
+                installStatus.textContent = 'لم يتم التثبيت. يمكنك المحاولة مرة أخرى لاحقاً.';
+            }
+            return;
+        }
+
+        const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (installStatus) {
+            installStatus.textContent = isIOS
+                ? 'على iPhone أو iPad: اضغط مشاركة في Safari ثم اختر «إضافة إلى الشاشة الرئيسية».'
+                : 'إذا لم تظهر نافذة التثبيت، افتح قائمة المتصفح واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
+        }
+    });
+
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
             .then((registration) => registration.update())
