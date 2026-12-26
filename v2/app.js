@@ -208,9 +208,9 @@ function updatePrayerLocationText(location){
 }
 function cachedPrayerTimes(location){
   const cached=read(PRAYER_KEYS.times,null);
-  if(!cached || cached.date!==new Date().toDateString() || !cached.timings || !cached.location) return null;
-  // GPS can drift by hundreds of metres between visits; tolerate normal device jitter.
-  if(Math.abs(Number(cached.location.lat)-Number(location.lat))>0.05 || Math.abs(Number(cached.location.lon)-Number(location.lon))>0.05) return null;
+  // Daily timings stay fixed for the whole local day. Do not invalidate this
+  // device cache because GPS returns slightly different coordinates on reopen.
+  if(!cached || cached.date!==new Date().toDateString() || !cached.timings) return null;
   return cached;
 }
 function applyPrayerTimes(data,fromCache=false){
