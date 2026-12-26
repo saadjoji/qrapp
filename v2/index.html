@@ -78,20 +78,31 @@
 </main>
 
 <section id="selfReviewView" class="view inner-view" hidden>
-  <div class="page-heading"><button class="back-btn" data-back>→ رجوع</button><span class="eyebrow">وقفة هادئة مع نفسك</span></div>
-  <h1 class="view-title">محاسبة النفس</h1>
-  <p class="view-subtitle">راجع يومك برفق وصدق، فهي مساحة خاصة بك لا للحكم عليك.</p>
-  <section class="self-review-date-card"><span>تاريخ مراجعتك</span><b id="selfReviewDate">اليوم</b><small>لا تبحث عن الكمال؛ ابدأ بخطوة صغيرة.</small></section>
+  <div class="self-review-hero">
+    <div class="self-review-topline"><button class="self-review-back" data-back type="button">→ رجوع</button><span>مساحة خاصة بك</span></div>
+    <div class="self-review-hero-symbol">۞</div>
+    <span class="self-review-hero-kicker">وقفة صادقة مع النفس</span>
+    <h1>محاسبة النفس</h1>
+    <p>﴿ وَهُوَ مَعَكُمْ أَيْنَ مَا كُنْتُمْ ﴾</p>
+    <small>راجع يومك برفق، فكل يوم فرصة لبداية أجمل.</small>
+  </div>
+  <section class="self-review-date-card"><div><span>مراجعة يوم</span><b id="selfReviewDate">اليوم</b></div><span class="self-review-date-mark">✦</span></section>
+  <section class="self-review-progress-card">
+    <div class="self-review-progress-head"><b>خطواتك اليوم</b><strong id="selfReviewProgressText">٠ من ٥</strong></div>
+    <div class="self-review-progress-track"><i id="selfReviewProgressBar"></i></div>
+    <small>لا للمقارنة، فقط خطوة صغيرة نحو الأفضل.</small>
+  </section>
   <section class="self-review-form-card">
-    <h2>كيف كان يومك؟</h2>
-    <p>ضع علامة على ما وفّقك الله إليه اليوم.</p>
+    <div class="self-review-section-heading"><span>١</span><div><h2>كيف كان يومك؟</h2><p>تذكّر ما وفّقك الله إليه اليوم.</p></div></div>
     <label class="self-review-check"><input type="checkbox" data-review-check="prayer"><span><b>حافظت على صلواتي</b><small>أديت الصلوات وحرصت على وقتها.</small></span></label>
     <label class="self-review-check"><input type="checkbox" data-review-check="quran"><span><b>كان لي ورد من القرآن</b><small>قرأت أو استمعت أو تدبّرت آية.</small></span></label>
     <label class="self-review-check"><input type="checkbox" data-review-check="dhikr"><span><b>ذكرت الله</b><small>حافظت على الذكر والاستغفار.</small></span></label>
     <label class="self-review-check"><input type="checkbox" data-review-check="kindness"><span><b>أحسنت إلى من حولي</b><small>برّ، صلة رحم، مساعدة أو كلمة طيبة.</small></span></label>
     <label class="self-review-check"><input type="checkbox" data-review-check="rights"><span><b>راجعت حقوق الآخرين</b><small>إن أخطأت، عزمت على الإصلاح وردّ الحق.</small></span></label>
+    <div class="self-review-note-heading"><span>✧</span><div><b>مساحة خواطرك</b><small>اكتب ما في قلبك، هذه الكلمات لك وحدك.</small></div></div>
     <label class="self-review-field"><b>ما الأمر الذي تحب أن تتأمل فيه؟</b><textarea id="selfReviewReflection" rows="4" maxlength="1500" placeholder="اكتب خواطرك لنفسك..."></textarea></label>
-    <label class="self-review-field"><b>وعد الغد</b><small>اختر عملاً واحداً صغيراً تريد الحرص عليه غداً.</small><input id="selfReviewPromise" type="text" maxlength="180" placeholder="مثلاً: صلاة الفجر في وقتها"></label>
+    <div class="self-review-promise-panel"><div class="self-review-promise-title"><span>☀</span><div><b>وعد الغد</b><small>غداً فرصة جديدة، اختر خطوة واحدة.</small></div></div>
+    <label class="self-review-field"><b>ما العمل الذي ستبدأ به؟</b><input id="selfReviewPromise" type="text" maxlength="180" placeholder="مثلاً: صلاة الفجر في وقتها"></label></div>
     <button id="saveSelfReview" class="primary-btn self-review-save" type="button">حفظ مراجعة اليوم</button>
     <p class="self-review-private">🔒 إجاباتك وخواطرك تُحفظ على هذا الجهاز فقط، ولا تُرسل إلى أي خادم.</p>
     <p id="selfReviewStatus" class="self-review-status" role="status" aria-live="polite"></p>
