@@ -67,9 +67,22 @@
   <p class="view-subtitle">جدول الصلاة للأيام السبعة القادمة حسب مدينتك وموقعك.</p>
   <section class="upcoming-prayer-card">
     <div class="upcoming-prayer-city"><span>📍</span><div><small>المدينة المعتمدة</small><b id="upcomingPrayerCity">لم يتم تحديد المدينة</b></div></div>
-    <p id="upcomingPrayerStatus" class="upcoming-prayer-status">يتم عرض المواقيت بعد تحديد موقعك.</p>
+    <p id="upcomingPrayerStatus" class="upcoming-prayer-status">اختر الشهر واليوم لعرض مواقيت الصلاة.</p>
   </section>
-  <div id="upcomingPrayerList" class="upcoming-prayer-list" aria-live="polite"></div>
+  <section class="prayer-calendar-card" aria-label="أجندة مواقيت الصلاة">
+    <div class="prayer-calendar-toolbar">
+      <button id="upcomingPrevMonth" type="button" aria-label="الشهر السابق">‹</button>
+      <h2 id="upcomingMonthTitle">هذا الشهر</h2>
+      <button id="upcomingNextMonth" type="button" aria-label="الشهر القادم">›</button>
+    </div>
+    <div class="prayer-calendar-weekdays"><span>سبت</span><span>أحد</span><span>إثنين</span><span>ثلاثاء</span><span>أربعاء</span><span>خميس</span><span>جمعة</span></div>
+    <div id="upcomingPrayerList" class="prayer-calendar-grid" aria-live="polite"></div>
+  </section>
+  <section id="upcomingPrayerSelected" class="upcoming-selected-card" aria-live="polite">
+    <div class="upcoming-selected-heading"><div><small>مواقيت اليوم المحدد</small><b id="upcomingSelectedDate">اختر يوماً من التقويم</b></div><span>🕌</span></div>
+    <div id="upcomingSelectedTimes" class="upcoming-day-times"></div>
+  </section>
+  <p class="calendar-hint">تقدر تتنقل بين الشهور وتشوف المواقيت حتى 12 شهراً مسبقاً. البيانات المحمّلة تُحفظ على جهازك.</p>
   <button id="upcomingPrayerLocate" class="secondary-btn upcoming-prayer-locate" type="button">⌖ تحديد أو تحديث موقعي</button>
 </section>
 
