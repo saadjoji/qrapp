@@ -6,8 +6,8 @@ const KEYS={last:'noor-v2-last',saved:'noor-v2-saved',dark:'noor-v2-dark'};
 let filter='all',currentSurah=0,currentAyah=1,quranCorpus=null,corpusPromise=null,readingObserver=null;
 function read(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v??fallback}catch{return fallback}}
 function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(window.__noorToast);window.__noorToast=setTimeout(()=>el.classList.remove('show'),2300)}
-function resetViewScroll(view){
-  const reset=()=>{if(view)view.scrollTop=0};
+function resetViewScroll(){
+  const reset=()=>window.scrollTo(0,0);
   reset();
   requestAnimationFrame(reset);
 }
@@ -45,7 +45,7 @@ function renderReader(){
  const s=quranCorpus.surahs[currentSurah],box=$('readerVerses');if(readingObserver){readingObserver.disconnect();readingObserver=null}box.replaceChildren();
  s.ayahs.forEach(ayah=>{const article=document.createElement('article');article.className='ayah-card';article.id='ayah-'+(currentSurah+1)+'-'+ayah.number;article.dataset.ayah=String(ayah.number);const p=document.createElement('p');p.className='ayah-text';p.textContent=ayah.text;const foot=document.createElement('div');foot.className='ayah-foot';const marker=document.createElement('button');marker.className='ayah-marker';marker.type='button';marker.textContent='۞ '+num(ayah.number);marker.title='حفظ موضع القراءة عند هذه الآية';marker.addEventListener('click',()=>{currentAyah=ayah.number;savePosition()});const copy=document.createElement('button');copy.className='ayah-copy';copy.type='button';copy.textContent='نسخ';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(ayah.text);toast('تم نسخ الآية')}catch{toast('النسخ غير متاح في هذا المتصفح')}});foot.append(marker,copy);article.append(p,foot);box.append(article)});
  $('readerNotice').hidden=true;box.hidden=false;
- if('IntersectionObserver' in window){readingObserver=new IntersectionObserver(entries=>{const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio);if(!visible.length)return;const next=Number(visible[0].target.dataset.ayah);if(Number.isInteger(next)&&next>0&&next!==currentAyah){currentAyah=next;localStorage.setItem(KEYS.last,JSON.stringify({index:currentSurah,ayah:currentAyah}));updateLast()}},{root:$('readerView'),rootMargin:'-28% 0px -58% 0px',threshold:[0,.25,.5,.75,1]});box.querySelectorAll('.ayah-card').forEach(article=>readingObserver.observe(article))}
+ if('IntersectionObserver' in window){readingObserver=new IntersectionObserver(entries=>{const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio);if(!visible.length)return;const next=Number(visible[0].target.dataset.ayah);if(Number.isInteger(next)&&next>0&&next!==currentAyah){currentAyah=next;localStorage.setItem(KEYS.last,JSON.stringify({index:currentSurah,ayah:currentAyah}));updateLast()}},{root:null,rootMargin:'-28% 0px -58% 0px',threshold:[0,.25,.5,.75,1]});box.querySelectorAll('.ayah-card').forEach(article=>readingObserver.observe(article))}
 }
 function setupReaderNavigation(){
  const select=$('surahJump');
