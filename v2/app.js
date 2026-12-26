@@ -26,6 +26,7 @@ function showView(id){
   resetViewScroll(document.getElementById(id));
   if(id==='savedView')renderSaved();
   if(id==='settingsView')syncThemeSwitch();
+  if(id==='upcomingPrayerView')loadUpcomingPrayerDays();
 }
 function normalizeArabicSearch(value){return String(value||'').normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ؤ/g,'و').replace(/[ئى]/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim()}
 function normalizeSearchDigits(value){return String(value||'').replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))}
@@ -176,6 +177,113 @@ function prayerTimeText(value, timezone){
   if(Number.isNaN(d.getTime())) return '--:--';
   try { return new Intl.DateTimeFormat('ar-DZ',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:timezone}).format(d); }
   catch { return new Intl.DateTimeFormat('ar-DZ',{hour:'2-digit',minute:'2-digit',hour12:false}).format(d); }
+}
+const UPCOMING_PRAYER_CACHE_PREFIX='noor-v2-prayer-calendar-';
+const upcomingPrayerNames=[['الفجر','Fajr'],['الشروق','Sunrise'],['الظهر','Dhuhr'],['العصر','Asr'],['المغرب','Maghrib'],['العشاء','Isha']];
+function upcomingCalendarKey(location,year,month){
+  return UPCOMING_PRAYER_CACHE_PREFIX+
+    Number(location.lat).toFixed(3)+'_'+Number(location.lon).toFixed(3)+'_'+year+'_'+String(month).padStart(2,'0');
+}
+async function getPrayerMonth(location,year,month){
+  const key=upcomingCalendarKey(location,year,month);
+  const cached=read(key,null);
+  if(cached && Array.isArray(cached.days) && cached.days.length) return cached.days;
+  const params=new URLSearchParams({
+    latitude:String(location.lat),
+    longitude:String(location.lon),
+    iso8601:'false'
+  });
+  if(location.countryCode==='DZ') params.set('method','19');
+  const response=await fetch('https://api.aladhan.com/v1/calendar/'+year+'/'+month+'?'+params.toString());
+  if(!response.ok) throw new Error('تعذر تحميل تقويم مواقيت الصلاة.');
+  const payload=await response.json();
+  if(payload.code!==200 || !Array.isArray(payload.data)) throw new Error('بيانات تقويم الصلاة غير مكتملة.');
+  localStorage.setItem(key,JSON.stringify({days:payload.data,savedAt:Date.now()}));
+  return payload.data;
+}
+function upcomingDateParts(date){
+  return {year:date.getFullYear(),month:date.getMonth()+1,day:date.getDate()};
+}
+function upcomingDateLabel(date){
+  return new Intl.DateTimeFormat('ar-DZ',{weekday:'long',day:'numeric',month:'long'}).format(date);
+}
+function renderUpcomingPrayerDays(days,location){
+  const list=$('upcomingPrayerList');
+  list.replaceChildren();
+  const city=[location.city,location.country].filter(Boolean).join('، ') || 'موقعك الحالي';
+  $('upcomingPrayerCity').textContent=city;
+  days.forEach((item,index)=>{
+    const card=document.createElement('article');
+    card.className='upcoming-day-card'+(index===0?' today':'');
+    const heading=document.createElement('div');
+    heading.className='upcoming-day-heading';
+    const date=document.createElement('div');
+    date.className='upcoming-day-date';
+    const title=document.createElement('b');
+    title.textContent=upcomingDateLabel(item.localDate);
+    const subtitle=document.createElement('small');
+    subtitle.textContent=index===0?'اليوم':'اليوم '+num(index+1);
+    date.append(title,subtitle);
+    const badge=document.createElement('span');
+    badge.className='upcoming-day-badge';
+    badge.textContent=index===0?'اليوم':'';
+    heading.append(date,badge);
+    const times=document.createElement('div');
+    times.className='upcoming-day-times';
+    upcomingPrayerNames.forEach(([name,key])=>{
+      const cell=document.createElement('div');
+      const label=document.createElement('small');
+      label.textContent=name;
+      const value=document.createElement('b');
+      value.textContent=String(item.timings[key]||'--:--').split(' ')[0].slice(0,5);
+      cell.append(label,value);
+      times.append(cell);
+    });
+    card.append(heading,times);
+    list.append(card);
+  });
+  $('upcomingPrayerStatus').textContent='مواقيت '+days.length+' أيام قادمة · حسب إحداثيات المدينة المحفوظة على جهازك.';
+}
+async function loadUpcomingPrayerDays(){
+  const location=savedLocation();
+  const list=$('upcomingPrayerList');
+  if(!location || !Number.isFinite(Number(location.lat)) || !Number.isFinite(Number(location.lon))){
+    $('upcomingPrayerCity').textContent='لم يتم تحديد المدينة';
+    $('upcomingPrayerStatus').textContent='حدد موقعك أولاً حتى نحسب المواقيت بدقة.';
+    list.replaceChildren();
+    const note=document.createElement('div');
+    note.className='upcoming-prayer-empty';
+    note.textContent='اضغط على زر تحديد الموقع لعرض مواقيت الأيام المقبلة.';
+    list.append(note);
+    return;
+  }
+  $('upcomingPrayerCity').textContent=[location.city,location.country].filter(Boolean).join('، ')||'موقعك الحالي';
+  const existing=list.querySelector('.upcoming-day-card');
+  if(!existing) $('upcomingPrayerStatus').textContent='جارٍ تجهيز جدول الأيام المقبلة…';
+  try{
+    const today=new Date();
+    const dates=Array.from({length:7},(_,i)=>new Date(today.getFullYear(),today.getMonth(),today.getDate()+i));
+    const monthKeys=[...new Set(dates.map(d=>d.getFullYear()+'-'+(d.getMonth()+1)))];
+    const monthData=await Promise.all(monthKeys.map(async key=>{
+      const [year,month]=key.split('-').map(Number);
+      return getPrayerMonth(location,year,month);
+    }));
+    const all=monthData.flat();
+    const byDate=new Map();
+    all.forEach(day=>{
+      const raw=day.date && day.date.gregorian && day.date.gregorian.date;
+      if(!raw) return;
+      const [d,m,y]=raw.split('-').map(Number);
+      const date=new Date(y,m-1,d);
+      byDate.set(y+'-'+(m-1)+'-'+d,{timings:day.timings,localDate:date});
+    });
+    const result=dates.map(d=>byDate.get(d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate())).filter(Boolean);
+    if(result.length!==7) throw new Error('لم تكتمل بيانات الأيام السبعة.');
+    renderUpcomingPrayerDays(result,location);
+  }catch(error){
+    $('upcomingPrayerStatus').textContent=error.message||'تعذر تحميل المواقيت حالياً.';
+    if(!existing) list.replaceChildren();
+  }
 }
 function updatePrayerDate(){
   const target=$('prayerDate');
@@ -411,6 +519,7 @@ function requestDeviceLocation(){
 }
 $('locateBtn').addEventListener('click',requestDeviceLocation);
 $('settingsLocate').addEventListener('click',requestDeviceLocation);
+$('upcomingPrayerLocate').addEventListener('click',requestDeviceLocation);
 $('adhanSwitch').addEventListener('click',()=>setAdhanSwitch($('adhanSwitch').getAttribute('aria-checked')!=='true'));
 $('testAdhan').addEventListener('click',async()=>{
   try { prayerAudio.currentTime=0; await prayerAudio.play(); toast('بدأ تشغيل الأذان'); }
