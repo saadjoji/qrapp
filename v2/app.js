@@ -319,56 +319,48 @@ if(initialLocation){
 }
 
 
-// OneSignal Web Push (separate nested service-worker scope; keeps the app SW intact).
-let oneSignalClient = null;
-let oneSignalInitialized = false;
-let oneSignalInitFailed = false;
-const oneSignalScript = document.querySelector('script[src*="OneSignalSDK.page.js"]');
-if(oneSignalScript){
-  oneSignalScript.addEventListener('error',()=>{
-    oneSignalInitFailed = true;
-    $('pushStatus').textContent='تعذر تحميل مكتبة OneSignal. تحقق من الإنترنت أو مانع الإعلانات ثم أعد تحميل الصفحة.';
-    $('pushSubscribeBtn').textContent='إعادة المحاولة';
-  });
-}
-window.setTimeout(()=>{
-  if(!oneSignalInitialized && !oneSignalInitFailed){
-    $('pushStatus').textContent='OneSignal لم يستجب بعد. تحقق من الاتصال وإعدادات Web ثم أعد تحميل الصفحة.';
-    $('pushSubscribeBtn').textContent='إعادة تحميل';
-    oneSignalInitFailed = true;
-  }
-},15000);
+// OneSignal is initialized from index.html before deferred app.js runs.
+let oneSignalClient = window.noorOneSignalClient || null;
+let oneSignalInitialized = !!window.noorOneSignalInitialized;
+let oneSignalInitFailed = !!(window.noorOneSignalError || window.noorOneSignalLoadError);
 function syncPushSubscriptionUI(){
   const button = $('pushSubscribeBtn');
   const status = $('pushStatus');
   if(!button || !status) return;
-  if(!oneSignalInitialized){ button.textContent='جارٍ التحميل…'; status.textContent='جارٍ تهيئة خدمة الإشعارات'; return; }
+  if(!oneSignalInitialized){
+    button.textContent = oneSignalInitFailed ? 'إعادة المحاولة' : 'جارٍ التحميل…';
+    status.textContent = window.noorOneSignalLoadError || window.noorOneSignalError || 'جارٍ تهيئة خدمة الإشعارات';
+    return;
+  }
   const subscribed = !!oneSignalClient.User.PushSubscription.optedIn;
   button.textContent = subscribed ? 'مفعّلة' : 'تفعيل Push';
   status.textContent = subscribed ? 'هذا الجهاز مشترك في إشعارات Push' : 'لم يتم الاشتراك على هذا الجهاز بعد';
 }
-window.OneSignalDeferred = window.OneSignalDeferred || [];
-window.OneSignalDeferred.push(async function(OneSignal){
-  try {
-    await OneSignal.init({
-      appId: '2a2bae42-de7f-4ec6-bd6c-618120c97eeb',
-      autoResubscribe: true,
-      serviceWorkerPath: '/qrapp/push/onesignal/OneSignalSDKWorker.js',
-      serviceWorkerParam: { scope: '/qrapp/push/onesignal/' }
-    });
-    oneSignalClient = OneSignal;
-    oneSignalInitialized = true;
-    OneSignal.User.PushSubscription.addEventListener('change', syncPushSubscriptionUI);
-    OneSignal.Notifications.addEventListener('permissionChange', syncPushSubscriptionUI);
-    syncPushSubscriptionUI();
-  } catch(error) {
-    console.error('[Noor Quran] OneSignal initialization failed:', error);
-    const status = $('pushStatus');
-    const button = $('pushSubscribeBtn');
-    if(status) status.textContent='تعذر تهيئة OneSignal: ' + (error && error.message ? error.message : String(error)).slice(0,220);
-    if(button) button.textContent='إعادة المحاولة';
+function onOneSignalReady(){
+  oneSignalClient=window.noorOneSignalClient || null;
+  oneSignalInitialized=!!oneSignalClient;
+  oneSignalInitFailed=false;
+  if(oneSignalClient){
+    oneSignalClient.User.PushSubscription.addEventListener('change',syncPushSubscriptionUI);
+    oneSignalClient.Notifications.addEventListener('permissionChange',syncPushSubscriptionUI);
   }
-});
+  syncPushSubscriptionUI();
+}
+function onOneSignalError(){
+  oneSignalInitFailed=true;
+  syncPushSubscriptionUI();
+}
+window.addEventListener('noor-onesignal-ready',onOneSignalReady);
+window.addEventListener('noor-onesignal-error',onOneSignalError);
+if(oneSignalInitialized) onOneSignalReady();
+else if(oneSignalInitFailed) onOneSignalError();
+window.setTimeout(()=>{
+  if(!oneSignalInitialized && !oneSignalInitFailed){
+    window.noorOneSignalError='لم ينفّذ SDK استدعاء التهيئة. تحقق من تحميل OneSignalSDK.page.js ومن إعداد Custom Code.';
+    oneSignalInitFailed=true;
+    syncPushSubscriptionUI();
+  }
+},20000);
 $('pushSubscribeBtn').addEventListener('click', async()=>{
   if(!oneSignalInitialized){
     if(oneSignalInitFailed){ location.reload(); return; }
