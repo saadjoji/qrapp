@@ -841,6 +841,58 @@ $('pushSubscribeBtn').addEventListener('click', async()=>{
   }
 });
 
+
+async function loadPrayerPushHistory(){
+  const box=$('prayerPushHistory');
+  const button=$('loadPrayerPushHistoryBtn');
+  if(!box || !button) return;
+  const subscription=oneSignalClient && oneSignalClient.User && oneSignalClient.User.PushSubscription;
+  if(!oneSignalInitialized || !subscription || !subscription.id){
+    box.textContent='اربط هذا الجهاز بإشعارات Push أولاً لعرض سجله.';
+    return;
+  }
+  button.disabled=true;
+  button.textContent='جارٍ التحميل…';
+  box.textContent='نبحث عن آخر إشعارات هذا الجهاز…';
+  try{
+    const response=await fetch(PRAYER_PUSH_ENDPOINT+'/history',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({subscriptionId:subscription.id})
+    });
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok || !result.ok) throw new Error(result.error || 'تعذر جلب سجل الإشعارات.');
+    box.replaceChildren();
+    if(!result.items || !result.items.length){
+      box.textContent='لا توجد إشعارات صلاة مسجّلة لهذا الجهاز حتى الآن.';
+      return;
+    }
+    result.items.forEach(item=>{
+      const row=document.createElement('div');
+      row.className='setting-row';
+      const info=document.createElement('span');
+      const title=document.createElement('b');
+      title.textContent='صلاة '+item.prayerName;
+      const detail=document.createElement('small');
+      const sentDate=new Date(Number(item.sentAt)*1000);
+      detail.textContent=item.date+' · '+sentDate.toLocaleTimeString('ar-DZ',{hour:'2-digit',minute:'2-digit'});
+      info.append(title,detail);
+      const state=document.createElement('span');
+      state.className='setting-value';
+      state.textContent='أُرسل';
+      row.append(info,state);
+      box.append(row);
+    });
+  }catch(error){
+    console.error('[Noor Quran] Prayer push history failed:',error);
+    box.textContent='تعذر تحميل السجل. تأكد من اتصال الإنترنت وأن هذا الجهاز مرتبط.';
+  }finally{
+    button.disabled=false;
+    button.textContent='تحديث السجل';
+  }
+}
+$('loadPrayerPushHistoryBtn')?.addEventListener('click',loadPrayerPushHistory);
+
 // Nearest mosque finder: current device GPS + OpenStreetMap (Overpass).
 const MOSQUE_CACHE_KEY = 'noor-v2-nearest-mosque';
 let mosqueSearchBusy = false;
