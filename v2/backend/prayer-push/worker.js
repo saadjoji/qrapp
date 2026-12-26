@@ -162,6 +162,31 @@ async function handleRequest(request, env) {
     return json({ ok: true, enabled, selectedPrayers: prayers.length }, 200, allowedOrigin);
   }
 
+  if (request.method === "POST" && url.pathname === "/history") {
+    let body;
+    try { body = await request.json(); }
+    catch { return json({ error: "Invalid JSON" }, 400, allowedOrigin); }
+    const subscriptionId = body.subscriptionId;
+    if (!validSubscriptionId(subscriptionId)) return json({ error: "Invalid subscription ID" }, 400, allowedOrigin);
+    const subscriber = await env.DB.prepare(
+      "SELECT 1 FROM prayer_subscribers WHERE subscription_id = ? AND enabled = 1"
+    ).bind(subscriptionId).first();
+    if (!subscriber) return json({ error: "Device not registered" }, 404, allowedOrigin);
+    const { results = [] } = await env.DB.prepare(
+      "SELECT prayer_date, prayer_key, sent_at FROM prayer_deliveries WHERE subscription_id = ? ORDER BY sent_at DESC LIMIT 30"
+    ).bind(subscriptionId).all();
+    const names = Object.fromEntries(PRAYERS);
+    return json({
+      ok: true,
+      items: results.map(item => ({
+        date: item.prayer_date,
+        prayer: item.prayer_key,
+        prayerName: names[item.prayer_key] || item.prayer_key,
+        sentAt: item.sent_at
+      }))
+    }, 200, allowedOrigin);
+  }
+
   if (request.method === "POST" && url.pathname === "/unregister") {
     let body;
     try { body = await request.json(); }
