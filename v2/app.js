@@ -562,23 +562,29 @@ function updateQiblaCompass() {
   const relative = (qiblaBearing - (qiblaHeading === null ? 0 : qiblaHeading) + 360) % 360;
   const marker = $('qiblaKaaba');
   if (marker) marker.style.transform =
-    'translate(-50%,-50%) rotate(' + relative + 'deg) translateY(-48px) rotate(' + (-relative) + 'deg)';
+    'translate(-50%,-50%) rotate(' + relative + 'deg) translateY(-88px) rotate(' + (-relative) + 'deg)';
   const aligned = qiblaHeading !== null && Math.min(relative,360-relative) <= 8;
   $('qiblaCompassState').textContent = qiblaHeading === null
-    ? 'فعّل بوصلة الهاتف؛ ستتحرك علامة الكعبة حسب اتجاه جهازك.'
+    ? 'اضغط تفعيل البوصلة وحرّك الهاتف؛ ستتحرك علامة الكعبة معك.'
     : aligned
       ? 'أنت الآن باتجاه القبلة — ثبّت الهاتف.'
-      : 'دوّر الهاتف حتى تصبح علامة الكعبة في الأعلى فوق السهم.';
+      : 'حرّك الهاتف يميناً أو يساراً حتى تصبح الكعبة فوق السهم.';
   $('qiblaStatus').textContent = aligned
     ? 'ممتاز! الهاتف موجّه نحو القبلة.'
     : 'اتبع علامة الكعبة حتى تصل إلى أعلى البوصلة.';
 }
 function onQiblaOrientation(event) {
   let heading = null;
-  if (Number.isFinite(event.webkitCompassHeading)) heading = event.webkitCompassHeading;
-  else if (event.absolute === true && Number.isFinite(event.alpha)) heading = (360-event.alpha)%360;
+  if (Number.isFinite(event.webkitCompassHeading)) {
+    heading = event.webkitCompassHeading;
+  } else if (Number.isFinite(event.alpha) &&
+      (event.absolute === true || event.type === 'deviceorientationabsolute' || event.type === 'deviceorientation')) {
+    // Some Android browsers report a usable alpha while absolute is false.
+    // Prefer the absolute event when available; otherwise use alpha as a fallback.
+    heading = (360 - event.alpha) % 360;
+  }
   if (heading === null) return;
-  qiblaHeading = (heading+360)%360;
+  qiblaHeading = (heading + 360) % 360;
   updateQiblaCompass();
 }
 async function enableQiblaCompass() {
