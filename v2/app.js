@@ -118,6 +118,7 @@ function saveSelfReview(){
 }
 $('openSelfReview').addEventListener('click',()=>{renderSelfReview();showView('selfReviewView')});
 $('saveSelfReview').addEventListener('click',saveSelfReview);
+document.querySelectorAll('[data-review-check]').forEach(input=>input.addEventListener('change',updateSelfReviewProgress));
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>showView('homeView')));document.querySelectorAll('[data-go-home]').forEach(b=>b.addEventListener('click',()=>{showView('moreView');$('surahSection')?.scrollIntoView({behavior:'smooth'})}));
 document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>{showView(b.dataset.view)}));
 $('resetProgress').addEventListener('click',()=>{if(!confirm('هل تريد مسح موضع القراءة وجميع المحفوظات من هذا الجهاز؟'))return;localStorage.removeItem(KEYS.last);localStorage.removeItem(KEYS.saved);updateLast();renderSaved();toast('تم مسح بيانات القراءة والمحفوظات')});
