@@ -365,7 +365,7 @@ window.OneSignalDeferred.push(async function(OneSignal){
     console.error('[Noor Quran] OneSignal initialization failed:', error);
     const status = $('pushStatus');
     const button = $('pushSubscribeBtn');
-    if(status) status.textContent='تعذر تهيئة OneSignal. راجع إعدادات Web في لوحة OneSignal.';
+    if(status) status.textContent='تعذر تهيئة OneSignal: ' + (error && error.message ? error.message : String(error)).slice(0,220);
     if(button) button.textContent='إعادة المحاولة';
   }
 });
