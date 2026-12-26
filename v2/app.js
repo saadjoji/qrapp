@@ -542,46 +542,66 @@ function localPrayerDay(date){
   const values = Object.fromEntries(parts.map(part=>[part.type,part.value]));
   return values.year+'-'+values.month+'-'+values.day;
 }
+const prayerAlertsInProgress = new Set();
 function checkPrayerMoment(){
   if(!prayerData) return;
   const now = Date.now();
   for(const item of prayerNames){
     if(item[1] === 'Sunrise') continue;
     const at = new Date(prayerData.timings[item[1]]).getTime();
-    // Allow a short catch-up window when the browser suspends the page.
+    // Catch up briefly if the browser suspended the page around prayer time.
     if(!Number.isFinite(at) || now < at || now-at > 5*60*1000) continue;
     const day = localPrayerDay(new Date(at));
     const key = day + ':' + item[1];
     const alertKey = 'noor-v2-alert:' + key;
-    if(localStorage.getItem(alertKey) === '1') continue;
-    localStorage.setItem(alertKey,'1');
-    // Keep the legacy key in sync for compatibility with earlier installs.
-    localStorage.setItem(PRAYER_KEYS.lastAlert,key);
-    const enabled = localStorage.getItem(PRAYER_KEYS.adhan) === '1';
-    if(enabled && !document.hidden) playAdhanAtPrayer(item[0]);
-    if('Notification' in window && Notification.permission === 'granted'){
-      const title = 'حان وقت صلاة ' + item[0];
-      const options = {body:'حيّ على الصلاة، حيّ على الفلاح',icon:'./icon.svg',tag:key};
-      if(navigator.serviceWorker && navigator.serviceWorker.ready){
-        navigator.serviceWorker.ready.then(registration=>{
-          if(registration && registration.showNotification) return registration.showNotification(title,options);
-          if(!document.hidden) new Notification(title,options);
-        }).catch(()=>{ if(!document.hidden) try{new Notification(title,options)}catch{} });
-      } else if(!document.hidden) {
-        try { new Notification(title,options); } catch {}
+    if(localStorage.getItem(alertKey) === '1' || prayerAlertsInProgress.has(key)) continue;
+    prayerAlertsInProgress.add(key);
+    (async()=>{
+      let delivered = false;
+      try {
+        const enabled = localStorage.getItem(PRAYER_KEYS.adhan) === '1';
+        // Never consume the alert if the page is hidden or audio playback fails.
+        if(enabled && !document.hidden) delivered = await playAdhanAtPrayer(item[0]);
+        if('Notification' in window && Notification.permission === 'granted'){
+          const title = 'حان وقت صلاة ' + item[0];
+          const options = {body:'حيّ على الصلاة، حيّ على الفلاح',icon:'./icon.svg',tag:key};
+          try {
+            if(navigator.serviceWorker){
+              const registration = await navigator.serviceWorker.ready;
+              if(registration && registration.showNotification){
+                await registration.showNotification(title,options);
+                delivered = true;
+              }
+            } else if(!document.hidden) {
+              new Notification(title,options);
+              delivered = true;
+            }
+          } catch(error) {
+            console.warn('[Noor Quran] Prayer notification failed:',error);
+          }
+        }
+        // Save only after audio or a notification was actually delivered.
+        if(delivered){
+          localStorage.setItem(alertKey,'1');
+          localStorage.setItem(PRAYER_KEYS.lastAlert,key);
+        }
+      } finally {
+        prayerAlertsInProgress.delete(key);
       }
-    }
+    })();
   }
   renderPrayerTimes();
 }
 async function playAdhanAtPrayer(name){
-  if(!prayerAudio) return;
+  if(!prayerAudio) return false;
   try {
     prayerAudio.currentTime = 0;
     await prayerAudio.play();
     toast('حان الآن وقت صلاة ' + name);
+    return true;
   } catch {
-    toast('حان وقت الصلاة ' + name + '؛ اضغط «تشغيل» لتجربة الأذان والسماح بالصوت.');
+    toast('حان وقت الصلاة ' + name + '؛ جرّب زر «تجربة» مرة واحدة للسماح بتشغيل الصوت.');
+    return false;
   }
 }
 function refreshPrayerState(){
