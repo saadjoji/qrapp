@@ -664,3 +664,47 @@ body.dark .prayer-setup-panel{background:var(--card)}
 .upcoming-day-times .prayer-time-icon svg{width:22px;height:22px}
 .upcoming-day-times small{margin-bottom:0}
 body.dark .prayer-time-icon{color:#e3bd78;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+
+/* Daily self-review */
+.self-review-teaser{display:flex;align-items:center;gap:12px;margin:14px 16px;padding:15px;background:linear-gradient(135deg,#edf4ef,#f7f0df);border:1px solid #dce8dd;border-radius:19px;box-shadow:var(--shadow)}
+.self-review-teaser-mark{width:43px;height:43px;flex:none;display:grid;place-items:center;border-radius:14px;background:#dcebe0;color:#426d54;font:25px Amiri}
+.self-review-teaser-copy{min-width:0;flex:1}
+.self-review-teaser-copy span,.self-review-teaser-copy b,.self-review-teaser-copy small{display:block}
+.self-review-teaser-copy span{font-size:10px;color:#8b7954}
+.self-review-teaser-copy b{font-size:13px;color:#315743;margin:3px 0}
+.self-review-teaser-copy small{font-size:9px;color:#748477;line-height:1.6}
+.self-review-teaser>button{border:0;border-radius:11px;background:#557b65;color:white;padding:10px 11px;font:inherit;font-size:10px;white-space:nowrap;cursor:pointer}
+.self-review-date-card,.self-review-form-card,.self-review-history{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:14px;box-shadow:var(--shadow)}
+.self-review-date-card span,.self-review-date-card b,.self-review-date-card small{display:block}
+.self-review-date-card span{font-size:10px;color:var(--muted)}
+.self-review-date-card b{font-size:15px;color:var(--green);margin:5px 0}
+.self-review-date-card small{font-size:10px;color:var(--muted)}
+.self-review-form-card h2,.self-review-history h2{font-size:16px;color:var(--green);margin:0 0 5px}
+.self-review-form-card>p{font-size:10px;color:var(--muted);margin:0 0 12px}
+.self-review-check{display:flex;align-items:center;gap:11px;padding:13px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.self-review-check input{width:19px;height:19px;flex:none;accent-color:#557b65}
+.self-review-check span{min-width:0}
+.self-review-check b,.self-review-check small{display:block}
+.self-review-check b{font-size:12px;color:var(--green)}
+.self-review-check small{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.6}
+.self-review-field{display:block;margin-top:16px}
+.self-review-field>b,.self-review-field>small{display:block}
+.self-review-field>b{font-size:12px;color:var(--green);margin-bottom:6px}
+.self-review-field>small{font-size:10px;color:var(--muted);margin-bottom:7px}
+.self-review-field textarea,.self-review-field input{display:block;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);padding:11px;font:inherit;font-size:12px;outline:none}
+.self-review-field textarea{resize:vertical;min-height:95px;line-height:1.8}
+.self-review-field textarea:focus,.self-review-field input:focus{border-color:#8cae96;box-shadow:0 0 0 3px #8cae9622}
+.self-review-save{width:100%;margin-top:17px;background:#557b65;min-height:45px}
+.self-review-private{font-size:9px!important;color:var(--muted)!important;text-align:center;line-height:1.8;margin:11px 0 2px!important}
+.self-review-status{font-size:10px;color:var(--green);text-align:center;min-height:16px;margin:7px 0 0!important}
+.self-review-history>div:first-child{margin-bottom:10px}
+.self-review-history-item{padding:11px 0;border-top:1px solid var(--line)}
+.self-review-history-item b{font-size:11px;color:var(--green)}
+.self-review-history-item p{font-size:10px;color:var(--ink);margin:5px 0}
+.self-review-history-item small,.self-review-history-empty{font-size:10px;color:var(--muted)}
+body.dark .self-review-teaser{background:linear-gradient(135deg,#1d3329,#302b25);border-color:#35483b}
+body.dark .self-review-teaser-mark{background:#294637;color:#c8e2ce}
+body.dark .self-review-teaser-copy b{color:#d5e8d9}
+body.dark .self-review-teaser-copy small{color:#a0afa5}
+body.dark .self-review-teaser>button,.self-review-save{background:#557b65;color:#fff}
+@media(max-width:380px){.self-review-teaser{margin-left:11px;margin-right:11px;padding:12px;gap:9px}.self-review-teaser>button{font-size:9px;padding:9px 8px}.self-review-teaser-copy b{font-size:12px}}
