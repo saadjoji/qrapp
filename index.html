@@ -121,6 +121,7 @@
                             <circle cx="12" cy="12" r="10"></circle>
                             <polyline points="12 6 12 12 16 14"></polyline>
                         </svg> <span>مواقيت الصلاة</span></button></li>
+                <li><button class="nav-btn" data-target="view-qibla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4.5 8-11a8 8 0 1 0-16 0c0 6.5 8 11 8 11z"></path><path d="m12 7 2.5 5-5 2.5L12 7z"></path></svg> <span>اتجاه القبلة</span></button></li>
                 <li><button class="nav-btn" data-target="view-radio"><svg viewBox="0 0 24 24" fill="none"
                             stroke="currentColor" stroke-width="2">
                             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
@@ -307,6 +308,38 @@
                     </div>
                     <p class="prayer-location-hint text-muted" id="locationStatus">سيتم تحديد الموقع تلقائياً عبر GPS
                     </p>
+                </div>
+            </section>
+
+            <!-- View: Qibla Direction -->
+            <section id="view-qibla" class="view-section hidden">
+                <header class="section-header">
+                    <h2>اتجاه القبلة</h2>
+                </header>
+                <div class="qibla-intro-card glass-card">
+                    <div class="qibla-kaaba-icon" aria-hidden="true">🕋</div>
+                    <div>
+                        <h3>اتجه نحو الكعبة المشرفة</h3>
+                        <p>فعّل موقعك والبوصلة لمعرفة اتجاه القبلة بدقة.</p>
+                    </div>
+                </div>
+                <div class="qibla-compass-card glass-card">
+                    <div class="qibla-compass" id="qiblaCompass" role="img" aria-label="بوصلة اتجاه القبلة">
+                        <div class="qibla-compass-ring">
+                            <span class="qibla-mark qibla-mark-n">ش</span>
+                            <span class="qibla-mark qibla-mark-e">ق</span>
+                            <span class="qibla-mark qibla-mark-s">ج</span>
+                            <span class="qibla-mark qibla-mark-w">غ</span>
+                            <div class="qibla-needle" id="qiblaNeedle"><div class="qibla-needle-head"></div><div class="qibla-needle-tail"></div></div>
+                            <div class="qibla-compass-center"></div>
+                        </div>
+                    </div>
+                    <div class="qibla-bearing-value" id="qiblaBearing">--°</div>
+                    <p class="qibla-bearing-caption">اتجاه القبلة من الشمال</p>
+                    <div class="qibla-location-line" id="qiblaLocation">لم يتم تحديد موقعك بعد</div>
+                    <div class="qibla-status" id="qiblaStatus" aria-live="polite">اضغط على الزر لتحديد موقعك وتشغيل البوصلة.</div>
+                    <button class="btn-primary qibla-start-btn" id="btnStartQibla" type="button">تحديد موقعي وتشغيل البوصلة</button>
+                    <p class="qibla-help">ضع الهاتف بشكل مسطح وبعيداً عن الأجهزة أو المعادن التي قد تؤثر في البوصلة.</p>
                 </div>
             </section>
 
@@ -978,6 +1011,10 @@
             </svg>
             <span>مواقيت</span>
         </button>
+        <button class="nav-btn" data-target="view-qibla" aria-label="اتجاه القبلة">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4.5 8-11a8 8 0 1 0-16 0c0 6.5 8 11 8 11z"></path><path d="m12 7 2.5 5-5 2.5L12 7z"></path></svg>
+            <span>القبلة</span>
+        </button>
         <button class="nav-btn" id="btnMoreMenu" aria-label="المزيد">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="5" r="1.5"></circle>
@@ -994,6 +1031,7 @@
         <div class="more-drawer-handle"></div>
         <h3 class="more-drawer-title">أقسام أخرى</h3>
         <div class="more-drawer-items">
+            <button class="more-drawer-item nav-btn" data-target="view-qibla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4.5 8-11a8 8 0 1 0-16 0c0 6.5 8 11 8 11z"></path><path d="m12 7 2.5 5-5 2.5L12 7z"></path></svg><span>اتجاه القبلة</span></button>
             <button class="more-drawer-item nav-btn" data-target="view-radio">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
