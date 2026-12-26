@@ -619,3 +619,26 @@ body.dark .calendar-day.is-selected{background:#7567b9;color:#fff}
 .adhan-choice-row>span{min-width:0;flex:1}
 .adhan-choice-row select{display:block;width:100%;max-width:230px;margin-top:8px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--paper);color:var(--ink);font:inherit;font-size:11px;outline:none}
 .adhan-choice-row select:focus{border-color:var(--gold);box-shadow:0 0 0 2px #c9a96e22}
+
+
+/* Mandatory first-run prayer notification and adhan setup */
+.prayer-setup-gate{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:16px;background:rgba(9,22,17,.82);overflow-y:auto}
+.prayer-setup-gate[hidden]{display:none}
+.prayer-setup-panel{width:min(520px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:24px;padding:22px 18px;box-shadow:0 24px 80px #0005}
+.prayer-setup-mark{width:48px;height:48px;margin:0 auto 10px;border-radius:16px;display:grid;place-items:center;background:var(--mint);color:var(--green);font:30px Amiri}
+.prayer-setup-panel>.eyebrow,.prayer-setup-panel>h1,.prayer-setup-intro{text-align:center;display:block}
+.prayer-setup-panel h1{font-size:23px;color:var(--green);margin:7px 0}
+.prayer-setup-intro{font-size:11px;color:var(--muted);line-height:1.9;margin:0 0 14px}
+.prayer-setup-step{padding:12px 0;border-top:1px solid var(--line);display:grid;gap:9px}
+.prayer-setup-step b,.prayer-setup-step small{display:block}
+.prayer-setup-step b{font-size:12px;color:var(--green)}
+.prayer-setup-step small{font-size:10px;color:var(--muted);line-height:1.8;margin-top:3px}
+.prayer-setup-step>button{width:100%}
+.setup-audio-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.setup-audio-controls select{min-width:0;width:100%;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:10px;font:inherit;font-size:11px}
+.prayer-setup-note{font-size:9px;color:var(--muted);line-height:1.9;background:var(--mint);padding:10px 12px;border-radius:12px;margin:10px 0}
+.prayer-setup-status{font-size:11px;line-height:1.8;color:var(--green);min-height:22px;text-align:center}
+.setup-finish{width:100%;margin-top:8px;min-height:46px}
+.setup-finish:disabled{opacity:.45;cursor:not-allowed}
+body.dark .prayer-setup-panel{background:var(--card)}
+@media(max-height:700px){.prayer-setup-panel{padding:16px 14px}.prayer-setup-mark{width:38px;height:38px;margin-bottom:6px}.prayer-setup-panel h1{font-size:20px}.prayer-setup-step{padding:8px 0}}
