@@ -547,3 +547,8 @@ body {
     padding-bottom: calc(76px + env(safe-area-inset-bottom));
   }
 }
+
+
+/* Navigation is already available in the fixed bottom bar; keep section headers clean. */
+.back-btn{display:none!important}
+.page-heading{gap:0}
