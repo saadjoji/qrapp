@@ -7,7 +7,33 @@
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>نور القرآن</title><link rel="stylesheet" href="./styles.css">
 <script>window.OneSignalDeferred = window.OneSignalDeferred || [];</script>
-<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script id="oneSignalSdk" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+(function(){
+  const sdk=document.getElementById('oneSignalSdk');
+  if(sdk) sdk.addEventListener('error',function(){
+    window.noorOneSignalLoadError='تعذر تحميل مكتبة OneSignal من خوادمها. افحص الاتصال أو مانع الإعلانات.';
+    window.dispatchEvent(new Event('noor-onesignal-error'));
+  });
+  window.OneSignalDeferred.push(async function(OneSignal){
+    try {
+      await OneSignal.init({
+        appId:'2a2bae42-de7f-4ec6-bd6c-618120c97eeb',
+        autoResubscribe:true,
+        serviceWorkerPath:'/qrapp/push/onesignal/OneSignalSDKWorker.js',
+        serviceWorkerParam:{scope:'/qrapp/push/onesignal/'}
+      });
+      window.noorOneSignalClient=OneSignal;
+      window.noorOneSignalInitialized=true;
+      window.dispatchEvent(new Event('noor-onesignal-ready'));
+    } catch(error) {
+      window.noorOneSignalError=error && error.message ? error.message : String(error);
+      console.error('[Noor Quran] OneSignal init failed:',error);
+      window.dispatchEvent(new Event('noor-onesignal-error'));
+    }
+  });
+})();
+</script>
 </head>
 <body>
 <div class="app-shell">
