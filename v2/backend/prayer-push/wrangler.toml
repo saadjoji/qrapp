@@ -1,0 +1,16 @@
+name = "noor-quran-prayer-push"
+main = "worker.js"
+compatibility_date = "2026-12-26"
+
+[vars]
+ONESIGNAL_APP_ID = "2a2bae42-de7f-4ec6-bd6c-618120c97eeb"
+ALLOWED_ORIGIN = "https://saadjoji.github.io"
+APP_URL = "https://saadjoji.github.io/qrapp/"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "noor-quran-prayer-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[triggers]
+crons = ["* * * * *"]
