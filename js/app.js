@@ -1218,6 +1218,11 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadPrayerTimes() {
         const prayerCityInput = document.getElementById('prayerCity');
         const prayerCountryInput = document.getElementById('prayerCountry');
+        // One-time migration: enable GPS auto-detection for existing installs.
+        if (localStorage.getItem('prayer_auto_location_v1') !== 'true') {
+            localStorage.removeItem('prayer_city_manual');
+            localStorage.setItem('prayer_auto_location_v1', 'true');
+        }
         const sCity = localStorage.getItem('prayer_city') || 'El Eulma';
         const sCountry = localStorage.getItem('prayer_country') || 'Algeria';
         prayerCityInput.value = sCity;
