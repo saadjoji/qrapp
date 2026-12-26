@@ -361,12 +361,14 @@ function requestDeviceLocation(){
     localStorage.setItem(PRAYER_KEYS.location,JSON.stringify(location));
     updatePrayerLocationText(location);
     loadPrayerTimes(location);
-    // Resolve the place name in parallel; don't make the user wait for it.
-    const place = await reverseLocation(lat,lon);
+    // Resolve the place name while prayer times are loading.
+    const placePromise = reverseLocation(lat,lon);
+    await loadPrayerTimes(location);
+    const place = await placePromise;
     const enriched = {...location,city:place.city,country:place.country,countryCode:place.countryCode};
     localStorage.setItem(PRAYER_KEYS.location,JSON.stringify(enriched));
     updatePrayerLocationText(enriched);
-    if(enriched.countryCode === 'DZ' && prayerData) loadPrayerTimes(enriched);
+    if(enriched.countryCode === 'DZ') await loadPrayerTimes(enriched);
   }).catch(error => {
     const messages = {
       1:'لم تسمح بإذن الموقع. فعّل إذن الموقع من إعدادات المتصفح.',
