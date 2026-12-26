@@ -85,7 +85,7 @@ self.addEventListener('fetch', event => {
 
   // Always prefer the latest app code and styles after a deployment.
   // Keep cached copies as an offline fallback instead of serving stale JS first.
-  if (/\\.(?:js|css|html)$/.test(url.pathname) || url.pathname.endsWith('/')) {
+  if (/\.(?:js|css|html)$/.test(url.pathname) || url.pathname.endsWith('/')) {
     event.respondWith(networkFirst(request));
     return;
   }
