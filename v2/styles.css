@@ -29,3 +29,11 @@ body.dark{--paper:#101d19;--ink:#e8eee8;--card:#182a23;--line:#2b3c34;--muted:#a
 .prayer-note{font-size:9px;line-height:1.7;color:var(--muted);margin:10px 2px 0}
 body.dark .prayer-card{background:#182a23}
 @media(max-width:360px){.prayer-head{align-items:flex-start;flex-direction:column}.prayer-times{gap:5px}.prayer-times>span{padding:7px 2px}}
+
+/* Reader surah navigation */
+.reader-navigation{display:grid;grid-template-columns:auto minmax(110px,1fr) auto;align-items:center;gap:7px;margin:14px 18px 18px}
+.reader-nav-btn{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--green);padding:10px 8px;font:600 10px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer;white-space:nowrap}
+.reader-nav-btn:disabled{opacity:.35;cursor:not-allowed}
+#surahJump{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:10px 7px;font:500 11px 'IBM Plex Sans Arabic',sans-serif}
+body.dark .reader-nav-btn,body.dark #surahJump{background:#182a23;color:#e7eee8;border-color:#34483e}
+@media(max-width:390px){.reader-navigation{gap:4px;margin-inline:12px}.reader-nav-btn{font-size:9px;padding:9px 5px}}
