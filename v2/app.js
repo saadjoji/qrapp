@@ -209,7 +209,8 @@ function updatePrayerLocationText(location){
 function cachedPrayerTimes(location){
   const cached=read(PRAYER_KEYS.times,null);
   if(!cached || cached.date!==new Date().toDateString() || !cached.timings || !cached.location) return null;
-  if(Math.abs(Number(cached.location.lat)-Number(location.lat))>0.001 || Math.abs(Number(cached.location.lon)-Number(location.lon))>0.001) return null;
+  // GPS can drift by hundreds of metres between visits; tolerate normal device jitter.
+  if(Math.abs(Number(cached.location.lat)-Number(location.lat))>0.05 || Math.abs(Number(cached.location.lon)-Number(location.lon))>0.05) return null;
   return cached;
 }
 function applyPrayerTimes(data,fromCache=false){
@@ -252,7 +253,11 @@ async function loadPrayerTimes(location){
     const data = payload.data;
     const timezone = (data.meta && data.meta.timezone) || Intl.DateTimeFormat().resolvedOptions().timeZone;
     const fresh={timings:data.timings,timezone:timezone,method:data.meta && data.meta.method};
-    localStorage.setItem(PRAYER_KEYS.times,JSON.stringify({...fresh,date:new Date().toDateString(),location:{lat:Number(location.lat),lon:Number(location.lon)},savedAt:Date.now()}));
+    const cacheRecord={...fresh,date:new Date().toDateString(),location:{lat:Number(location.lat),lon:Number(location.lon)},savedAt:Date.now()};
+    localStorage.setItem(PRAYER_KEYS.times,JSON.stringify(cacheRecord));
+    // Verify that the browser really persisted the daily timings before reporting success.
+    const savedCheck=read(PRAYER_KEYS.times,null);
+    if(!savedCheck || savedCheck.date!==cacheRecord.date || !savedCheck.timings) throw new Error('المتصفح لم يسمح بحفظ المواقيت على الجهاز. تحقق من إعدادات التخزين أو الوضع الخاص.');
     applyPrayerTimes(fresh,false);
     setPrayerStatus('تم تحديث مواقيت اليوم وحفظها على جهازك. قد تختلف الدقائق قليلاً عن رزنامة المسجد المحلي.');
   } catch(error) {
