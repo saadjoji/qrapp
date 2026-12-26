@@ -787,10 +787,12 @@ async function syncBackgroundPrayerPush(){
     if(!response.ok || !result.ok) throw new Error(result.error || 'تعذر تسجيل الجهاز في خدمة الإشعارات.');
     prayerPushLastRegisteredId = subscription.id;
     if(status) status.textContent='تم ربط هذا الجهاز. سيصلك إشعار عند دخول أوقات الصلوات حتى عند إغلاق التطبيق.';
+    if(typeof refreshPrayerSetupGate==='function')refreshPrayerSetupGate();
     return true;
   } catch(error) {
     console.error('[Noor Quran] Background prayer push registration failed:',error);
     if(status) status.textContent='تعذر ربط الإشعارات بالخادم. تحقق من الاتصال ثم أعد تفعيلها.';
+    if(typeof refreshPrayerSetupGate==='function')refreshPrayerSetupGate();
     return false;
   } finally {
     prayerPushRegisterBusy = false;
