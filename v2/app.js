@@ -893,6 +893,7 @@ async function loadPrayerPushHistory(){
 }
 $('loadPrayerPushHistoryBtn')?.addEventListener('click',loadPrayerPushHistory);
 
+// Prayer push history is shown per subscribed device.
 // Nearest mosque finder: current device GPS + OpenStreetMap (Overpass).
 const MOSQUE_CACHE_KEY = 'noor-v2-nearest-mosque';
 let mosqueSearchBusy = false;
