@@ -997,5 +997,7 @@ document.querySelectorAll('.nav-item').forEach(button=>button.addEventListener('
   // Invoke permission-sensitive sensor activation synchronously in the tap handler
   // so iOS can display its required motion-permission prompt.
   enableQiblaCompass();
-  if(!qiblaInitialLocation && !savedLocation()) requestQiblaLocation();
+  const latestLocation=savedLocation();
+  if(latestLocation) renderQibla(latestLocation);
+  else requestQiblaLocation();
 }));
