@@ -235,7 +235,7 @@ async function downloadSelectedAdhan(choiceOverride=null,silent=false){
     if(button && !silent){button.disabled=false;button.textContent='تحميل';}
   }
 }
-function setAdhanVoice(id, save=true){
+function setAdhanVoice(id, save=true, autoDownload=true){
   const choice=PRAYER_AUDIO_CHOICES.find(item=>item.id===id) || PRAYER_AUDIO_CHOICES.find(item=>item.id==='mansour');
   if(!prayerAudio) return choice;
   const select=$('adhanVoiceSelect');
@@ -244,7 +244,7 @@ function setAdhanVoice(id, save=true){
   if(description) description.textContent=choice.name;
   if(save) localStorage.setItem(PRAYER_AUDIO_KEY,choice.id);
   applyAdhanAudioSource(choice);
-  if(navigator.onLine) downloadSelectedAdhan(choice,true);
+  if(autoDownload && navigator.onLine) downloadSelectedAdhan(choice,true);
   return choice;
 }
 setAdhanVoice(localStorage.getItem(PRAYER_AUDIO_KEY) || 'mansour',false);
@@ -689,7 +689,14 @@ $('upcomingNextMonth').addEventListener('click',()=>{
   loadUpcomingPrayerDays();
 });
 $('adhanSwitch').addEventListener('click',()=>setAdhanSwitch($('adhanSwitch').getAttribute('aria-checked')!=='true'));
-$('setupAdhanVoice')?.addEventListener('change',event=>{setAdhanVoice(event.target.value);refreshPrayerSetupGate();});
+$('setupAdhanVoice')?.addEventListener('change',async event=>{
+  const ui=prayerSetupElements();
+  if(ui.download)ui.download.dataset.done='0';
+  setAdhanVoice(event.target.value,true,false);
+  setPrayerSetupStatus('تم اختيار صوت جديد. تحقق من حفظه على الجهاز أو اضغط تحميل صوت الأذان.');
+  if(await isSelectedAdhanCached() && ui.download)ui.download.dataset.done='1';
+  refreshPrayerSetupGate();
+ });
 $('adhanVoiceSelect').addEventListener('change',event=>{ setAdhanVoice(event.target.value); const choice=PRAYER_AUDIO_CHOICES.find(item=>item.id===event.target.value); toast('تم اختيار صوت ' + (choice ? choice.name : 'الأذان')); });
 $('downloadAdhanOffline').addEventListener('click',()=>downloadSelectedAdhan(null,false));
 window.addEventListener('online',()=>downloadSelectedAdhan(null,true));
