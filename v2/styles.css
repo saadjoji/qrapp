@@ -586,3 +586,30 @@ body.dark .prayer-home .prayer-next>strong{background:rgba(12,18,28,.28);border-
 .bottom-nav .nav-item{flex:1;min-width:0}
 .bottom-nav .nav-item.selected span{padding-left:10px;padding-right:10px}
 @media(max-width:380px){.bottom-nav{padding-left:5px;padding-right:5px}.nav-item small{font-size:8px}.nav-item span{font-size:18px}}
+
+
+/* Monthly prayer agenda */
+.prayer-calendar-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin:0 0 13px;box-shadow:var(--shadow)}
+.prayer-calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
+.prayer-calendar-toolbar h2{font-size:16px;color:var(--ink);margin:0;text-align:center;flex:1}
+.prayer-calendar-toolbar button{width:38px;height:38px;border:0;border-radius:12px;background:var(--mint);color:var(--green);font-size:25px;line-height:1;cursor:pointer}
+.prayer-calendar-toolbar button:disabled{opacity:.3;cursor:not-allowed}
+.prayer-calendar-weekdays,.prayer-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.prayer-calendar-weekdays{margin-bottom:8px}
+.prayer-calendar-weekdays span{font-size:10px;color:var(--muted);font-weight:700;padding:5px 0}
+.calendar-day,.calendar-empty{min-width:0;aspect-ratio:1/1;border-radius:11px}
+.calendar-day{border:1px solid transparent;background:var(--paper);color:var(--ink);font-size:12px;font-weight:600;cursor:pointer}
+.calendar-day:disabled{opacity:.2;cursor:default}
+.calendar-day.is-today{border-color:#c9a96e;color:#a78343}
+.calendar-day.is-selected{background:#7769bb;color:#fff;border-color:#7769bb;box-shadow:0 3px 10px #7769bb33}
+.upcoming-selected-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.upcoming-selected-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.upcoming-selected-heading small,.upcoming-selected-heading b{display:block}
+.upcoming-selected-heading small{font-size:10px;color:var(--muted);margin-bottom:4px}
+.upcoming-selected-heading b{font-size:13px;color:var(--ink)}
+.upcoming-selected-heading>span{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:var(--mint);font-size:19px}
+.calendar-hint{font-size:10px;color:var(--muted);line-height:1.8;margin:10px 3px}
+body.dark .prayer-calendar-toolbar button{background:#34304e;color:#d6cffa}
+body.dark .calendar-day{background:#292f40;color:#edf0f7}
+body.dark .calendar-day.is-selected{background:#7567b9;color:#fff}
+@media(max-width:360px){.prayer-calendar-card{padding:10px}.prayer-calendar-weekdays,.prayer-calendar-grid{gap:4px}.calendar-day{border-radius:8px;font-size:11px}}
