@@ -552,3 +552,9 @@ body {
 /* Navigation is already available in the fixed bottom bar; keep section headers clean. */
 .back-btn{display:none!important}
 .page-heading{gap:0}
+
+
+/* Keep the remaining prayer time in a clear framed badge inside the next-prayer card. */
+.prayer-home .prayer-next>strong{display:inline-flex;align-items:center;justify-content:center;min-width:112px;padding:9px 12px;border:1px solid currentColor;border-radius:12px;background:rgba(255,255,255,.58);font-size:18px;letter-spacing:0;line-height:1.3;white-space:nowrap;box-sizing:border-box}
+body.dark .prayer-home .prayer-next>strong{background:rgba(12,18,28,.28);border-color:#77719e;color:#e5dfff}
+@media(max-width:380px){.prayer-home .prayer-next>strong{min-width:100px;padding:8px 9px;font-size:16px}}
