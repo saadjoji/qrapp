@@ -167,10 +167,10 @@ let prayerBusy = false;
 let prayerLoadedDate = null;
 const prayerAudio = $('adhanAudio');
 const PRAYER_AUDIO_CHOICES = [
-  {id:'ahmad',name:'أحمد النفيس',url:'https://cdn.aladhan.com/audio/adhans/a1.mp3'},
-  {id:'hafiz',name:'حافظ مصطفى أوزجان',url:'https://cdn.aladhan.com/audio/adhans/a2.mp3'},
-  {id:'mishary',name:'مشاري راشد العفاسي',url:'https://cdn.aladhan.com/audio/adhans/a9.mp3'},
-  {id:'mansour',name:'منصور الزهراني',url:'https://cdn.aladhan.com/audio/adhans/a11-mansour-al-zahrani.mp3'}
+  {id:'ahmad',name:'أحمد النفيس',url:'https://heq-cdn.b-cdn.net/heq_cdn_assets/adhan/adhan_ahmad_nafees.mp3'},
+  {id:'hafiz',name:'حافظ مصطفى أوزجان',url:'https://heq-cdn.b-cdn.net/heq_cdn_assets/adhan/adhan_mustafa_ozcan.mp3'},
+  {id:'mishary',name:'مشاري راشد العفاسي',url:'https://heq-cdn.b-cdn.net/heq_cdn_assets/adhan/adhan_alafasy_standard.mp3'},
+  {id:'mansour',name:'منصور الزهراني',url:'https://heq-cdn.b-cdn.net/heq_cdn_assets/adhan/adhan_mansour_zahrani.mp3'}
 ];
 const PRAYER_AUDIO_KEY = 'noor-v2-adhan-voice';
 const ADHAN_OFFLINE_CACHE='noor-adhan-audio-v1';
