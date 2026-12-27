@@ -7718,3 +7718,34 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
     .nearby-mosque-actions { flex-direction:column; align-items:stretch; }
     .nearby-mosque-actions button,.nearby-mosque-directions { width:100%; }
 }
+
+
+/* Adhan & prayer alert settings — violet glass panel */
+.adhan-settings-card {
+    position:relative; overflow:hidden; isolation:isolate;
+    padding:1.25rem !important; margin:1rem 0 !important;
+    border:1px solid rgba(143,116,209,.28) !important; border-radius:23px !important;
+    background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(242,240,249,.82)) !important;
+    box-shadow:0 14px 34px rgba(74,51,130,.09),inset 0 1px 0 rgba(255,255,255,.9) !important;
+    backdrop-filter:blur(22px) saturate(145%); -webkit-backdrop-filter:blur(22px) saturate(145%);
+}
+.adhan-settings-card::after { content:""; position:absolute; z-index:-1; width:170px; height:170px; inset-inline-end:-75px; top:-105px; border:1px solid rgba(143,116,209,.18); border-radius:38px; transform:rotate(38deg); box-shadow:0 0 0 12px rgba(143,116,209,.035),0 0 0 25px rgba(143,116,209,.025); pointer-events:none; }
+.adhan-settings-heading { display:flex; align-items:center; gap:13px; margin-bottom:1rem; }
+.adhan-settings-heading-icon { width:54px; height:54px; flex:0 0 54px; display:grid; place-items:center; border-radius:18px; color:#fff; background:linear-gradient(145deg,#6033D2,#8F74D1); box-shadow:0 8px 18px rgba(96,51,210,.22),inset 0 1px 0 rgba(255,255,255,.3); }
+.adhan-settings-heading-icon svg { width:29px; height:29px; }
+.adhan-settings-kicker { display:block; margin-bottom:3px; color:#8F74D1; font-size:.73rem; font-weight:850; }
+.adhan-settings-heading h3 { margin:0 0 4px !important; color:var(--text-main) !important; font-size:1.08rem; font-weight:900; }
+.adhan-settings-heading p { margin:0; color:var(--text-muted); font-size:.8rem; line-height:1.6; }
+.adhan-settings-card .adhan-switch-row { padding:.9rem .85rem; margin:.45rem 0; border:1px solid rgba(143,116,209,.16); border-radius:15px; background:rgba(143,116,209,.055); }
+.adhan-settings-card .adhan-switch-row b { font-size:.9rem; }
+.adhan-settings-card .adhan-switch-row small { font-size:.77rem; line-height:1.55; }
+.adhan-settings-card .adhan-switch-row input { width:22px; height:22px; accent-color:#6033D2; }
+.adhan-settings-card .adhan-prayers-title { margin:1rem 0 .65rem; color:var(--text-main); font-size:.9rem; font-weight:850; }
+.adhan-settings-card .adhan-prayer-options { gap:.45rem; }
+.adhan-settings-card .adhan-prayer-options label { min-height:42px; padding:.55rem .3rem; border:1px solid rgba(143,116,209,.2); border-radius:13px; background:rgba(143,116,209,.06); color:var(--text-main); font-size:.82rem; font-weight:750; }
+.adhan-settings-card .adhan-prayer-options input { accent-color:#6033D2; }
+.adhan-settings-card .adhan-notice { padding:.8rem .9rem; border:1px solid rgba(245,206,116,.3); border-radius:13px; background:rgba(245,206,116,.12); color:var(--text-muted); font-size:.77rem; }
+[data-theme="dark"] .adhan-settings-card,[data-theme="amoled"] .adhan-settings-card { background:linear-gradient(135deg,rgba(39,32,65,.94),rgba(25,24,39,.94)) !important; border-color:rgba(143,116,209,.28) !important; }
+[data-theme="dark"] .adhan-settings-card .adhan-switch-row,[data-theme="amoled"] .adhan-settings-card .adhan-switch-row { background:rgba(143,116,209,.1); border-color:rgba(143,116,209,.2); }
+[data-theme="dark"] .adhan-settings-card .adhan-prayer-options label,[data-theme="amoled"] .adhan-settings-card .adhan-prayer-options label { background:rgba(143,116,209,.1); border-color:rgba(143,116,209,.22); }
+@media(max-width:600px) { .adhan-settings-card { padding:1rem !important; border-radius:20px !important; } .adhan-settings-heading { gap:10px; } .adhan-settings-heading-icon { width:48px; height:48px; flex-basis:48px; border-radius:16px; } .adhan-settings-heading p { font-size:.75rem; } .adhan-settings-card .adhan-prayer-options { grid-template-columns:repeat(3,minmax(0,1fr)); } }
