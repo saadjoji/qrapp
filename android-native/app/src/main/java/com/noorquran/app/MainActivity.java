@@ -46,6 +46,32 @@ public class MainActivity extends Activity {
             try { for (java.util.Map.Entry<String, ?> e : nativeStore().getAll().entrySet()) if (e.getKey().startsWith("item:")) data.put(e.getKey().substring(5), String.valueOf(e.getValue())); } catch (Exception ignored) { }
             return data.toString();
         }
+        @JavascriptInterface public boolean isAdhanAudioCached(String voiceId) {
+            return new java.io.File(getFilesDir(), "adhan-" + voiceId + ".mp3").isFile();
+        }
+        @JavascriptInterface public void cacheAdhanAudio(String voiceId, String audioUrl) {
+            new Thread(() -> {
+                java.net.HttpURLConnection connection = null;
+                java.io.File temp = new java.io.File(getCacheDir(), "adhan-" + voiceId + ".tmp");
+                java.io.File target = new java.io.File(getFilesDir(), "adhan-" + voiceId + ".mp3");
+                try {
+                    connection = (java.net.HttpURLConnection) new java.net.URL(audioUrl).openConnection();
+                    connection.setConnectTimeout(20000); connection.setReadTimeout(60000); connection.connect();
+                    int code = connection.getResponseCode(); if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
+                    try (java.io.InputStream in = connection.getInputStream(); java.io.FileOutputStream out = new java.io.FileOutputStream(temp)) {
+                        byte[] buffer = new byte[16384]; int count; while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                    }
+                    if (!temp.renameTo(target)) {
+                        try (java.io.InputStream in = new java.io.FileInputStream(temp); java.io.FileOutputStream out = new java.io.FileOutputStream(target)) {
+                            byte[] buffer = new byte[16384]; int count; while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                        }
+                        temp.delete();
+                    }
+                    getSharedPreferences("noor_adhan", MODE_PRIVATE).edit().putString("voice_id", voiceId).putString("audio_url", audioUrl).putString("audio_file", target.getAbsolutePath()).apply();
+                } catch (Exception e) { android.util.Log.e("NoorQuran", "Adhan download failed", e); }
+                finally { if (connection != null) connection.disconnect(); if (temp.exists()) temp.delete(); }
+            }).start();
+        }
         @JavascriptInterface public boolean hasNotificationPermission() {
             return Build.VERSION.SDK_INT < 33 ||
                 checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
