@@ -6382,3 +6382,99 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
     border-color: rgba(194,174,255,.22);
     opacity: .55;
 }
+
+
+/* PRAYER HERO — separate colored countdown and live clock panels */
+.prayer-hero-unified {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(220px, .85fr);
+    align-items: stretch;
+    gap: 1rem;
+    padding: 1.15rem;
+}
+.prayer-hero-unified .prayer-date-info {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .8rem;
+    padding: .15rem .35rem .65rem;
+}
+.prayer-hero-unified .prayer-countdown-info,
+.prayer-live-clock {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-width: 0;
+    min-height: 145px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    padding: 1.15rem;
+    border-radius: 1.15rem;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,.32);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+}
+.prayer-hero-unified .prayer-countdown-info {
+    background: linear-gradient(135deg, rgba(245,206,116,.30), rgba(255,255,255,.13));
+}
+.prayer-live-clock {
+    background: linear-gradient(135deg, rgba(255,255,255,.19), rgba(187,194,220,.23));
+}
+.prayer-live-clock-icon {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    color: #6033D2;
+    background: rgba(255,255,255,.72);
+    font-size: 1.55rem;
+    line-height: 1;
+}
+.prayer-live-clock-label {
+    color: rgba(255,255,255,.82);
+    font-size: .85rem;
+    font-weight: 700;
+}
+.prayer-live-clock-time {
+    color: #fff;
+    font-size: clamp(1.8rem, 4vw, 2.65rem);
+    font-weight: 800;
+    letter-spacing: .045em;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 14px rgba(30,20,60,.18);
+}
+.prayer-live-clock-date {
+    color: rgba(255,255,255,.78);
+    font-size: .75rem;
+}
+.prayer-hero-unified .countdown-label { color: rgba(255,255,255,.82); }
+.prayer-hero-unified .countdown-prayer-name { color: #fff; }
+.prayer-hero-unified .countdown-timer {
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+}
+@media (max-width: 600px) {
+    .prayer-hero-unified { grid-template-columns: 1fr 1fr; gap: .65rem; padding: .8rem; }
+    .prayer-hero-unified .prayer-date-info { grid-column: 1 / -1; flex-wrap: wrap; padding-inline: .1rem; }
+    .prayer-hero-unified .prayer-countdown-info,
+    .prayer-live-clock { min-height: 132px; padding: .8rem .45rem; gap: .4rem; }
+    .prayer-live-clock-time { font-size: clamp(1.35rem, 6vw, 1.85rem); }
+    .prayer-hero-unified .countdown-timer { font-size: clamp(1.2rem, 5vw, 1.65rem); }
+}
+[data-theme="dark"] .prayer-live-clock,
+[data-theme="amoled"] .prayer-live-clock {
+    background: linear-gradient(135deg, rgba(143,116,209,.25), rgba(39,34,54,.42));
+    border-color: rgba(194,174,255,.2);
+}
+[data-theme="dark"] .prayer-live-clock-icon,
+[data-theme="amoled"] .prayer-live-clock-icon {
+    color: #D0C1FA;
+    background: rgba(143,116,209,.2);
+}
