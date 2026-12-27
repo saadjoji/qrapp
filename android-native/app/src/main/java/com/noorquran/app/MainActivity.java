@@ -22,7 +22,6 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        requestRuntimePermissions();
         webView = new WebView(this);
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
@@ -34,14 +33,21 @@ public class MainActivity extends Activity {
         webView.loadUrl("https://saadjoji.github.io/qrapp/");
     }
 
-    private void requestRuntimePermissions() {
-        if (Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 100);
-        }
-    }
-
     public class NoorBridge {
+        @JavascriptInterface public boolean hasNotificationPermission() {
+            return Build.VERSION.SDK_INT < 33 ||
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+        }
+        @JavascriptInterface public void requestNotificationPermission() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT < 33 ||
+                    checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+                    dispatchNotificationPermissionResult(true);
+                } else {
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 101);
+                }
+            });
+        }
         @JavascriptInterface public void schedulePrayerAlarms(String json) {
             runOnUiThread(() -> {
                 try {
@@ -69,6 +75,21 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void stopAdhan() {
             stopService(new android.content.Intent(MainActivity.this, AdhanPlaybackService.class));
+        }
+    }
+
+    private void dispatchNotificationPermissionResult(boolean granted) {
+        if (webView != null) {
+            webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('noor-android-notification-permission', {detail:{granted:" + granted + "}}));", null);
+        }
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == 101) {
+            boolean granted = Build.VERSION.SDK_INT < 33 ||
+                (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED);
+            dispatchNotificationPermissionResult(granted);
         }
     }
 
