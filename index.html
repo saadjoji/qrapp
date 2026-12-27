@@ -1722,7 +1722,8 @@ document.addEventListener('DOMContentLoaded', () => {
     current = surah?.ayahs?.find(a => String(a.number) === ayahSelect.value) ? {surah,ayah:surah.ayahs.find(a => String(a.number) === ayahSelect.value)} : null;
     const theme = themes[themeSelect.value] || themes.midnight;
     preview.style.setProperty('--wallpaper-bg', 'linear-gradient(155deg,'+theme.bg[0]+','+theme.bg[1]+' 54%,'+theme.bg[2]+')');
-    preview.style.setProperty('--wallpaper-accent',theme.accent);\n    preview.dataset.pattern = String(theme.pattern);
+    preview.style.setProperty('--wallpaper-accent',theme.accent);
+    preview.dataset.pattern = String(theme.pattern);
     preview.style.setProperty('--wallpaper-soft',theme.soft);
     preview.style.setProperty('--wallpaper-text',theme.text);
     preview.innerHTML = current
