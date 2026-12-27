@@ -154,7 +154,7 @@
     status(navigator.onLine?'جاهز للاستماع. يمكنك تحميله للعمل دون إنترنت.':'الصوت غير محفوظ؛ اتصل بالإنترنت لتحميله.');
   }
   function setVoice(id,save=true){
-    currentVoice=getVoice(id);
+    currentVoice=getVoice(id);\n    syncNativeAdhanAudio();
     const select=$('adhanVoiceSelect');
     if(select)select.value=currentVoice.id;
     const name=$('adhanSelectedName');
@@ -308,6 +308,52 @@
       alertBusy=false;
     }
   }
+  function zonedPrayerTimestamp(year,month,day,hour,minute,timeZone){
+    const utc=Date.UTC(year,month-1,day,hour,minute,0);
+    const parts=new Intl.DateTimeFormat('en-GB',{
+      timeZone,year:'numeric',month:'2-digit',day:'2-digit',
+      hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'
+    }).formatToParts(new Date(utc));
+    const p={};parts.forEach(x=>{if(x.type!=='literal')p[x.type]=Number(x.value);});
+    const represented=Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second);
+    return utc-(represented-utc);
+  }
+  function syncNativeAdhanAudio(){
+    if(!window.NoorAndroid?.setAdhanAudio||!currentVoice)return;
+    try{window.NoorAndroid.setAdhanAudio(currentVoice.id,currentVoice.url);}catch(error){
+      console.warn('[نور القرآن] تعذر مزامنة صوت الأذان مع Android:',error);
+    }
+  }
+  function syncNativeAdhanSchedule(){
+    if(!window.NoorAndroid?.schedulePrayerAlarms)return;
+    const grid=$('prayerGrid');
+    if(!grid||!grid.dataset.timezone)return;
+    const items=[];
+    if(localStorage.getItem(KEYS.auto)==='1'){
+      let today;
+      try{today=getTimeParts(grid.dataset.timezone);}catch{return;}
+      const selected=new Set(selectedPrayers());
+      const cards=[...grid.querySelectorAll('.prayer-card[data-prayer-id][data-prayer-time]')];
+      for(let offset=0;offset<2;offset++){
+        const date=new Date(Date.UTC(Number(today.year),Number(today.month)-1,Number(today.day)+offset));
+        const y=date.getUTCFullYear(),m=date.getUTCMonth()+1,d=date.getUTCDate();
+        for(const card of cards){
+          const id=card.dataset.prayerId;
+          const time=card.dataset.prayerTime;
+          if(!selected.has(id)||id==='Sunrise'||!/^\\d{1,2}:\\d{2}$/.test(time))continue;
+          const [hour,minute]=time.split(':').map(Number);
+          const timestamp=zonedPrayerTimestamp(y,m,d,hour,minute,grid.dataset.timezone);
+          if(timestamp>Date.now()+5000){
+            items.push({timestamp,prayerId:id,prayerName:card.querySelector('.prayer-card-name')?.textContent||id});
+          }
+        }
+      }
+    }
+    try{window.NoorAndroid.schedulePrayerAlarms(JSON.stringify(items));}catch(error){
+      console.warn('[نور القرآن] تعذر مزامنة مواقيت الأذان مع Android:',error);
+    }
+  }
+
   function checkPrayerTimes(){
     const grid=$('prayerGrid');
     if(!grid||!grid.dataset.timezone)return;
@@ -344,7 +390,7 @@
       }
     }
   });
-  document.querySelectorAll('[data-adhan-prayer]').forEach(el=>el.addEventListener('change',savePrayers));
+  document.querySelectorAll('[data-adhan-prayer]').forEach(el=>el.addEventListener('change',()=>{savePrayers();syncNativeAdhanSchedule();}));
   $('btnEnableAdhanNotifications').addEventListener('click',async()=>{
     if(localStorage.getItem(KEYS.notify)==='1'){
       localStorage.setItem(KEYS.notify,'0');
