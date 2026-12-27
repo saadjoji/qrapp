@@ -241,6 +241,26 @@
                 <div id="surahsGrid" class="cards-grid">
                     <div class="loading-state">جاري التحميل...</div>
                 </div>
+            
+
+                <!-- Verse wallpaper creator inside Quran listening section -->
+                <section id="ayahWallpaperTool" class="ayah-wallpaper-tool" aria-labelledby="ayahWallpaperTitle">
+                    <div class="ayah-wallpaper-heading">
+                        <div><span class="ayah-wallpaper-kicker">إبداع قرآني</span><h3 id="ayahWallpaperTitle">اصنع خلفية من آيتك المفضلة</h3><p>اختر السورة والآية، وصمّم خلفية تحفظها على هاتفك.</p></div>
+                        <span class="ayah-wallpaper-icon" aria-hidden="true">✦</span>
+                    </div>
+                    <div class="ayah-wallpaper-controls">
+                        <label>السورة<select id="wallpaperSurah"><option value="">جاري تحميل السور...</option></select></label>
+                        <label>الآية<select id="wallpaperAyah" disabled><option value="">اختر السورة أولاً</option></select></label>
+                        <label>الزخرفة الإسلامية<select id="wallpaperTheme"><option value="midnight">١. محراب إسلامي مزخرف</option><option value="dawn">٢. رجل يدعو على سجادة</option><option value="emerald">٣. شباب يقرؤون القرآن في حديقة</option><option value="sand">٤. عصافير وأغصان مزهرة</option><option value="royal">٥. مسجد وقت الغروب</option><option value="teal">٦. طفل يقرأ القرآن</option><option value="rose">٧. سجادة ومصحف ومسبحة</option><option value="navy">٨. هلال وفوانيس ونجوم</option><option value="gold">٩. فناء أندلسي ونافورة</option><option value="ivory">١٠. فجر هادئ وطيور</option></select></label>
+                    </div>
+                    <div id="ayahWallpaperPreview" class="ayah-wallpaper-preview" aria-live="polite">
+                        <div class="ayah-wallpaper-preview-inner"><span class="ayah-wallpaper-preview-surah">نور القرآن</span><p>اختر آية لتظهر هنا</p><span class="ayah-wallpaper-preview-ref">خلفية من آيات القرآن الكريم</span></div>
+                    </div>
+                    <button id="ayahWallpaperSave" class="btn-primary ayah-wallpaper-save" type="button" disabled>حفظ الخلفية في الهاتف</button>
+                    <p class="ayah-wallpaper-note">ستُحفظ الصورة بجودة عالية وبخط مصحف ورش، ويمكنك تعيينها خلفية لهاتفك.</p>
+                </section>
+
             </section>
 
             <!-- View: Azkar -->
@@ -962,37 +982,7 @@
                 </div>
                 <!-- ── END MUSHAF PANEL ──────────────────────────────── -->
 
-                <!-- Quran creative tools: wallpaper + recitation side by side -->
-                <div class="quran-feature-pair">
-                <!-- Verse wallpaper creator -->
-                <section id="ayahWallpaperTool" class="ayah-wallpaper-tool" aria-labelledby="ayahWallpaperTitle">
-                    <div class="ayah-wallpaper-heading">
-                        <div><span class="ayah-wallpaper-kicker">إبداع قرآني</span><h3 id="ayahWallpaperTitle">اصنع خلفية من آيتك المفضلة</h3><p>اختر السورة والآية، وصمّم خلفية تحفظها على هاتفك.</p></div>
-                        <span class="ayah-wallpaper-icon" aria-hidden="true">✦</span>
-                    </div>
-                    <div class="ayah-wallpaper-controls">
-                        <label>السورة<select id="wallpaperSurah"><option value="">جاري تحميل السور...</option></select></label>
-                        <label>الآية<select id="wallpaperAyah" disabled><option value="">اختر السورة أولاً</option></select></label>
-                        <label>الزخرفة الإسلامية<select id="wallpaperTheme"><option value="midnight">١. محراب إسلامي مزخرف</option><option value="dawn">٢. رجل يدعو على سجادة</option><option value="emerald">٣. شباب يقرؤون القرآن في حديقة</option><option value="sand">٤. عصافير وأغصان مزهرة</option><option value="royal">٥. مسجد وقت الغروب</option><option value="teal">٦. طفل يقرأ القرآن</option><option value="rose">٧. سجادة ومصحف ومسبحة</option><option value="navy">٨. هلال وفوانيس ونجوم</option><option value="gold">٩. فناء أندلسي ونافورة</option><option value="ivory">١٠. فجر هادئ وطيور</option></select></label>
-                    </div>
-                    <div id="ayahWallpaperPreview" class="ayah-wallpaper-preview" aria-live="polite">
-                        <div class="ayah-wallpaper-preview-inner"><span class="ayah-wallpaper-preview-surah">نور القرآن</span><p>اختر آية لتظهر هنا</p><span class="ayah-wallpaper-preview-ref">خلفية من آيات القرآن الكريم</span></div>
-                    </div>
-                    <button id="ayahWallpaperSave" class="btn-primary ayah-wallpaper-save" type="button" disabled>حفظ الخلفية في الهاتف</button>
-                    <p class="ayah-wallpaper-note">ستُحفظ الصورة بجودة عالية وبخط مصحف ورش، ويمكنك تعيينها خلفية لهاتفك.</p>
-                </section>
 
-
-
-                    <button class="nav-btn tasmee-quick-card" type="button" data-target="view-tasmee">
-                        <span class="tasmee-quick-icon" aria-hidden="true">🎙</span>
-                        <span class="tasmee-quick-copy">
-                            <strong>سمّع من حفظك</strong>
-                            <small>اختبر حفظك للقرآن الكريم برواية ورش، واستمع إلى تلاوتك وتابع الكلمات المطابقة.</small>
-                            <span class="tasmee-quick-action">ابدأ التسميع <span aria-hidden="true">←</span></span>
-                        </span>
-                    </button>
-                </div>
 
 
                 <!-- ══════════════════════════════════════════════════════ -->
