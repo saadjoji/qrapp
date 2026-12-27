@@ -509,27 +509,6 @@
             <!-- View: Adhan -->
             <section id="view-adhan" class="view-section hidden">
                 <header class="section-header"><h2>الأذان</h2></header>
-                <div class="adhan-hero glass-card">
-                    <div class="adhan-hero-icon" aria-hidden="true">🕌</div>
-                    <div><h3>حيّ على الصلاة</h3><p>استمع إلى الأذان، واختر صوت المؤذن، واضبط التنبيه عند دخول وقت الصلاة.</p></div>
-                </div>
-                <div class="adhan-player-card glass-card">
-                    <div class="adhan-player-heading"><div class="adhan-sound-icon" aria-hidden="true">♪</div><div><span class="adhan-eyebrow">صوت الأذان المختار</span><h3 id="adhanSelectedName">أحمد النفيس</h3></div></div>
-                    <label class="adhan-select-label" for="adhanVoiceSelect">اختر المؤذن</label>
-                    <select id="adhanVoiceSelect" class="adhan-voice-select">
-                        <option value="mansour">منصور الزهراني</option><option value="ahmad">أحمد النفيس</option><option value="hafiz">حافظ مصطفى أوزجان</option><option value="mishary">مشاري راشد العفاسي</option>
-                    </select>
-                    <audio id="adhanAudio" preload="none"></audio>
-                    <div class="adhan-player-actions">
-                        <button class="btn-primary" id="btnPlayAdhan" type="button">▶ استمع للأذان</button>
-                        <button class="btn-secondary" id="btnStopAdhan" type="button">إيقاف</button>
-                        <button class="btn-secondary" id="btnDownloadAdhan" type="button">تحميل للعمل دون إنترنت</button>
-                    </div>
-                    <p class="adhan-audio-status" id="adhanAudioStatus" role="status" aria-live="polite">اختر المؤذن ثم اضغط للاستماع.</p>
-                </div>
-                <div class="adhan-settings-card glass-card">
-                    <h3>إعدادات الأذان والتنبيه</h3>
-                    <label class="adhan-switch-row" for="adhanAutoToggle"><span><b>تشغيل الأذان عند دخول الوقت</b><small>يعمل عندما يكون التطبيق مفتوحاً.</small></span><input type="checkbox" id="adhanAutoToggle"></label>
                     <input type="checkbox" id="adhanNotifyToggle" hidden>
                     <div class="adhan-notify-card" id="adhanNotifyCard">
                         <div class="adhan-notify-icon" aria-hidden="true">
@@ -556,6 +535,23 @@
                         </span>
                         <div><b>تم تفعيل إشعارات الأذان بنجاح</b><small>هذا الجهاز جاهز لاستقبال تنبيهات الصلوات التي اخترتها.</small></div>
                     </div>
+                <div class="adhan-player-card glass-card">
+                    <div class="adhan-player-heading"><div class="adhan-sound-icon" aria-hidden="true">♪</div><div><span class="adhan-eyebrow">صوت الأذان المختار</span><h3 id="adhanSelectedName">أحمد النفيس</h3></div></div>
+                    <label class="adhan-select-label" for="adhanVoiceSelect">اختر المؤذن</label>
+                    <select id="adhanVoiceSelect" class="adhan-voice-select">
+                        <option value="mansour">منصور الزهراني</option><option value="ahmad">أحمد النفيس</option><option value="hafiz">حافظ مصطفى أوزجان</option><option value="mishary">مشاري راشد العفاسي</option>
+                    </select>
+                    <audio id="adhanAudio" preload="none"></audio>
+                    <div class="adhan-player-actions">
+                        <button class="btn-primary" id="btnPlayAdhan" type="button">▶ استمع للأذان</button>
+                        <button class="btn-secondary" id="btnStopAdhan" type="button">إيقاف</button>
+                        <button class="btn-secondary" id="btnDownloadAdhan" type="button">تحميل للعمل دون إنترنت</button>
+                    </div>
+                    <p class="adhan-audio-status" id="adhanAudioStatus" role="status" aria-live="polite">اختر المؤذن ثم اضغط للاستماع.</p>
+                </div>
+                <div class="adhan-settings-card glass-card">
+                    <h3>إعدادات الأذان والتنبيه</h3>
+                    <label class="adhan-switch-row" for="adhanAutoToggle"><span><b>تشغيل الأذان عند دخول الوقت</b><small>يعمل عندما يكون التطبيق مفتوحاً.</small></span><input type="checkbox" id="adhanAutoToggle"></label>
                     <div class="adhan-prayers-title">اختر الصلوات التي تريد التنبيه لها</div>
                     <div class="adhan-prayer-options">
                         <label><input type="checkbox" data-adhan-prayer="Fajr" checked> الفجر</label>
