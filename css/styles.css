@@ -7787,3 +7787,124 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
     .azkar-category-icon { width:39px; height:39px; flex:0 0 39px; border-radius:13px; font-size:1.35rem; }
     .azkar-category-label { text-align:right; font-size:.78rem; }
 }
+
+
+/* Quran listening — refined glass surah cards */
+#view-player .player-controls-top {
+    margin: 1rem 0 1.15rem;
+    padding: .85rem;
+    border: 1px solid rgba(143, 116, 209, .22);
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(255,255,255,.72), rgba(242,240,249,.58));
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    box-shadow: 0 8px 26px rgba(70, 48, 130, .07);
+}
+#view-player .premium-reciter-select {
+    max-width: none;
+    min-height: 56px;
+    border-radius: 16px;
+    border-color: rgba(96, 51, 210, .22);
+    background: rgba(255,255,255,.7);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 5px 18px rgba(74, 51, 143, .08);
+}
+#view-player .prs-icon { color: #6033D2; }
+#view-player .prs-selected-text { color: #35245f; }
+#view-player .cards-grid {
+    grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+    gap: .8rem;
+    margin-top: .9rem;
+}
+#view-player .surah-card {
+    min-height: 88px;
+    height: auto;
+    padding: .75rem .85rem;
+    gap: .75rem;
+    border-radius: 18px;
+    border: 1px solid rgba(143, 116, 209, .2);
+    background: linear-gradient(145deg, rgba(255,255,255,.82), rgba(242,240,249,.72));
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    box-shadow: 0 5px 18px rgba(57, 39, 105, .055);
+}
+#view-player .surah-card::after {
+    content: "▶";
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    border-radius: 50%;
+    color: #6033D2;
+    background: rgba(96, 51, 210, .09);
+    font-size: .72rem;
+    padding-inline-start: 2px;
+    transition: .2s ease;
+}
+#view-player .surah-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(96, 51, 210, .48);
+    box-shadow: 0 10px 24px rgba(76, 48, 151, .12);
+}
+#view-player .surah-number {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    color: #6033D2;
+    background: rgba(143, 116, 209, .12);
+    font-size: .95rem;
+}
+#view-player .surah-name-ar {
+    color: #282333;
+    font-size: 1.28rem;
+}
+#view-player .surah-name-en { color: #777087; font-size: .76rem; }
+#view-player .surah-card.playing {
+    border-color: #F5CE74;
+    background: linear-gradient(125deg, #6033D2, #7653C8 65%, #8F74D1);
+    box-shadow: 0 9px 24px rgba(96, 51, 210, .22);
+}
+#view-player .surah-card.playing .surah-number {
+    color: #6033D2;
+    background: #F5CE74;
+}
+#view-player .surah-card.playing .surah-name-ar,
+#view-player .surah-card.playing .surah-name-en { color: #fff; }
+#view-player .surah-card.playing::after {
+    content: "♫";
+    color: #35245f;
+    background: #F5CE74;
+    font-size: 1rem;
+    padding: 0;
+}
+[data-theme="dark"] #view-player .player-controls-top,
+[data-theme="amoled"] #view-player .player-controls-top {
+    background: rgba(35, 29, 54, .72);
+    border-color: rgba(143, 116, 209, .25);
+}
+[data-theme="dark"] #view-player .premium-reciter-select,
+[data-theme="amoled"] #view-player .premium-reciter-select {
+    background: rgba(31, 26, 47, .88);
+}
+[data-theme="dark"] #view-player .prs-selected-text,
+[data-theme="amoled"] #view-player .prs-selected-text { color: #f3efff; }
+[data-theme="dark"] #view-player .surah-card,
+[data-theme="amoled"] #view-player .surah-card {
+    background: linear-gradient(145deg, rgba(38, 31, 57, .94), rgba(29, 25, 43, .9));
+    border-color: rgba(143, 116, 209, .22);
+}
+[data-theme="dark"] #view-player .surah-name-ar,
+[data-theme="amoled"] #view-player .surah-name-ar { color: #f4f0ff; }
+[data-theme="dark"] #view-player .surah-name-en,
+[data-theme="amoled"] #view-player .surah-name-en { color: #b9aecf; }
+@media (max-width: 600px) {
+    #view-player .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .58rem; }
+    #view-player .surah-card { min-height: 78px; padding: .6rem .5rem; gap: .48rem; border-radius: 15px; }
+    #view-player .surah-number { width: 34px; height: 34px; border-radius: 11px; font-size: .82rem; }
+    #view-player .surah-name-ar { font-size: 1.08rem; }
+    #view-player .surah-name-en { font-size: .68rem; }
+    #view-player .surah-card::after { width: 25px; height: 25px; flex-basis: 25px; font-size: .62rem; }
+}
+@media (max-width: 350px) {
+    #view-player .cards-grid { grid-template-columns: 1fr; }
+}
