@@ -12,7 +12,8 @@
     let bestAccuracy = null;
     let gpsAccuracy = null;
     let motionHandler = null;
-    let lastMotionNotice = 0;\n    let alignmentWasActive = false;
+    let lastMotionNotice = 0;
+    let alignmentWasActive = false;
 
     const normalize = (degrees) => ((degrees % 360) + 360) % 360;
     const radians = (degrees) => degrees * Math.PI / 180;
