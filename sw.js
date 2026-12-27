@@ -1,6 +1,6 @@
-const CACHE_NAME = 'noor-quran-pwa-v39';
+const CACHE_NAME = 'noor-quran-pwa-v40';
 const MUSHAF_CACHE = 'mushaf-pages-v1';
-const API_CACHE = 'noor-quran-api-cache-v17';
+const API_CACHE = 'noor-quran-api-cache-v18';
 const MAX_MUSHAF_PAGES = 604;
 const CORE_ASSETS = [
     './',
@@ -122,8 +122,13 @@ self.addEventListener('fetch', (event) => {
     if (url.hostname.includes('timeapi.io')) return;
     if (url.hostname.includes('worldtimeapi.org')) return;
 
-    // ── Same-origin app files: network first, current-cache fallback ──
-    if (url.origin !== self.location.origin) return;
+    // ── Other external GET data/assets: serve cached copy first, refresh when online ──
+    // This covers Hadith, Nominatim, Quran metadata, fonts and other API responses.
+    // Large audio/video streams and live time APIs were excluded above.
+    if (url.origin !== self.location.origin) {
+        event.respondWith(staleWhileRevalidate(event.request, API_CACHE));
+        return;
+    }
 
     event.respondWith((async () => {
         const cache = await caches.open(CACHE_NAME);
@@ -205,8 +210,11 @@ async function staleWhileRevalidate(request, cacheName) {
     const cache = await caches.open(cacheName);
     const cachedResponse = await cache.match(request);
 
-    const fetchPromise = fetch(request).then((networkResponse) => {
-        if (networkResponse.ok) cache.put(request, networkResponse.clone());
+    const fetchPromise = fetch(request).then(async (networkResponse) => {
+        if (networkResponse && (networkResponse.ok || networkResponse.type === 'opaque')) {
+            try { await cache.put(request, networkResponse.clone()); }
+            catch (cacheError) { console.warn('تعذر حفظ نسخة دون اتصال:', cacheError); }
+        }
         return networkResponse;
     }).catch(() => cachedResponse);
 
