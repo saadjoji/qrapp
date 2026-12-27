@@ -334,7 +334,7 @@
       try{today=getTimeParts(grid.dataset.timezone);}catch{return;}
       const selected=new Set(selectedPrayers());
       const cards=[...grid.querySelectorAll('.prayer-card[data-prayer-id][data-prayer-time]')];
-      for(let offset=0;offset<7;offset++){
+      for(let offset=0;offset<30;offset++){
         const date=new Date(Date.UTC(Number(today.year),Number(today.month)-1,Number(today.day)+offset));
         const y=date.getUTCFullYear(),m=date.getUTCMonth()+1,d=date.getUTCDate();
         for(const card of cards){
