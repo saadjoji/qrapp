@@ -6516,3 +6516,49 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 [data-theme="amoled"] .prayer-hero-unified .prayer-live-clock {
     background: linear-gradient(135deg, #242044, #39316D 60%, #4C4089) !important;
 }
+
+
+/* Separate date card — Hijri and Gregorian */
+.prayer-date-card {
+    flex: 0 1 290px;
+    min-width: 245px;
+    padding: 1.25rem 1.4rem;
+    border-radius: 22px;
+    background: linear-gradient(145deg, rgba(96, 51, 210, .94), rgba(77, 39, 181, .96));
+    border: 1px solid rgba(255, 255, 255, .24);
+    box-shadow: 0 12px 30px rgba(63, 39, 132, .2), inset 0 1px 0 rgba(255,255,255,.16);
+    color: #fff;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+.prayer-date-card-title {
+    color: rgba(255,255,255,.78);
+    font-size: .88rem;
+    font-weight: 700;
+    margin-bottom: .9rem;
+}
+.prayer-date-card .prayer-date-info {
+    gap: .85rem;
+}
+.prayer-date-card .prayer-date-hijri,
+.prayer-date-card .prayer-date-gregorian {
+    color: #fff !important;
+    font-weight: 800;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+.prayer-date-card .prayer-date-hijri { font-size: 1.12rem; }
+.prayer-date-card .prayer-date-gregorian { font-size: .98rem; }
+.prayer-date-card svg { flex: 0 0 auto; color: #F5CE74; }
+@media (max-width: 768px) {
+    .prayer-date-card {
+        width: 100%;
+        min-width: 0;
+        flex: 1 1 100%;
+        padding: 1rem 1.15rem;
+    }
+    .prayer-hero-unified {
+        flex-wrap: wrap;
+        gap: 1.2rem;
+    }
+}
