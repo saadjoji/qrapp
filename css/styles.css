@@ -6288,3 +6288,97 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
         background: var(--bg-surface) !important;
     }
 }
+
+
+/* ISLAMIC CARD ORNAMENTS — subtle geometric corner details */
+.prayer-card, .prayer-location-settings, .qibla-intro-card,
+.qibla-compass-card, .adhan-player-card, .adhan-settings-card,
+.adhan-notify-card, .hadith-featured, .settings-card, .settings-group,
+.feature-card, .stat-card, .dashboard-card, .nearby-mosque-card,
+.zekr-card, .plan-card, .quote-card, .badge-card,
+.home-quick-card.nav-btn, .prayer-grid > * {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+.prayer-card::after, .prayer-location-settings::after,
+.qibla-intro-card::after, .qibla-compass-card::after,
+.adhan-player-card::after, .adhan-settings-card::after,
+.adhan-notify-card::after, .hadith-featured::after,
+.settings-card::after, .settings-group::after,
+.feature-card::after, .stat-card::after, .dashboard-card::after,
+.nearby-mosque-card::after, .zekr-card::after, .plan-card::after,
+.quote-card::after, .badge-card::after,
+.home-quick-card.nav-btn::after, .prayer-grid > *::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 10px;
+    inset-inline-end: 10px;
+    width: 48px;
+    height: 48px;
+    border: 1px solid rgba(143,116,209,.18);
+    border-radius: 14px 5px 14px 5px;
+    background:
+      linear-gradient(45deg, transparent 46%, rgba(143,116,209,.10) 48%, rgba(143,116,209,.10) 52%, transparent 54%),
+      linear-gradient(-45deg, transparent 46%, rgba(245,206,116,.13) 48%, rgba(245,206,116,.13) 52%, transparent 54%);
+    transform: rotate(45deg) scale(.72);
+    opacity: .72;
+    pointer-events: none;
+    z-index: -1;
+}
+.zekr-card::after, .quote-card::after, .hadith-featured::after {
+    width: 58px;
+    height: 58px;
+    border-color: rgba(245,206,116,.28);
+    opacity: .85;
+}
+.home-quick-card.nav-btn::after {
+    inset-block-start: 7px;
+    inset-inline-end: 7px;
+    width: 34px;
+    height: 34px;
+    opacity: .5;
+}
+[data-theme="dark"] .prayer-card::after,
+[data-theme="dark"] .prayer-location-settings::after,
+[data-theme="dark"] .qibla-intro-card::after,
+[data-theme="dark"] .qibla-compass-card::after,
+[data-theme="dark"] .adhan-player-card::after,
+[data-theme="dark"] .adhan-settings-card::after,
+[data-theme="dark"] .adhan-notify-card::after,
+[data-theme="dark"] .hadith-featured::after,
+[data-theme="dark"] .settings-card::after,
+[data-theme="dark"] .settings-group::after,
+[data-theme="dark"] .feature-card::after,
+[data-theme="dark"] .stat-card::after,
+[data-theme="dark"] .dashboard-card::after,
+[data-theme="dark"] .nearby-mosque-card::after,
+[data-theme="dark"] .zekr-card::after,
+[data-theme="dark"] .plan-card::after,
+[data-theme="dark"] .quote-card::after,
+[data-theme="dark"] .badge-card::after,
+[data-theme="dark"] .home-quick-card.nav-btn::after,
+[data-theme="dark"] .prayer-grid > *::after,
+[data-theme="amoled"] .prayer-card::after,
+[data-theme="amoled"] .prayer-location-settings::after,
+[data-theme="amoled"] .qibla-intro-card::after,
+[data-theme="amoled"] .qibla-compass-card::after,
+[data-theme="amoled"] .adhan-player-card::after,
+[data-theme="amoled"] .adhan-settings-card::after,
+[data-theme="amoled"] .adhan-notify-card::after,
+[data-theme="amoled"] .hadith-featured::after,
+[data-theme="amoled"] .settings-card::after,
+[data-theme="amoled"] .settings-group::after,
+[data-theme="amoled"] .feature-card::after,
+[data-theme="amoled"] .stat-card::after,
+[data-theme="amoled"] .dashboard-card::after,
+[data-theme="amoled"] .nearby-mosque-card::after,
+[data-theme="amoled"] .zekr-card::after,
+[data-theme="amoled"] .plan-card::after,
+[data-theme="amoled"] .quote-card::after,
+[data-theme="amoled"] .badge-card::after,
+[data-theme="amoled"] .home-quick-card.nav-btn::after,
+[data-theme="amoled"] .prayer-grid > *::after {
+    border-color: rgba(194,174,255,.22);
+    opacity: .55;
+}
