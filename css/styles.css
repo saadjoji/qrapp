@@ -8928,3 +8928,160 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
     color: #fff !important;
     background: #6033D2 !important;
 }
+
+
+/* Refined location card — purple glass surface */
+.prayer-times-location-panel {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin: 1rem 0 1.4rem;
+    border: 1px solid rgba(96, 51, 210, .16);
+    border-radius: 24px;
+    background:
+        radial-gradient(circle at 100% 0%, rgba(157, 132, 235, .18), transparent 42%),
+        linear-gradient(135deg, rgba(255,255,255,.96), rgba(242,240,249,.92));
+    box-shadow: 0 14px 34px rgba(76, 52, 143, .08);
+}
+.prayer-times-location-panel::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: 4px;
+    background: linear-gradient(90deg, #6033D2, #9B82E8, #F5CE74);
+}
+.prayer-times-location-panel .prayer-location-settings {
+    margin: 0;
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.prayer-location-heading {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    margin-bottom: 1.2rem;
+}
+.prayer-location-heading-icon {
+    flex: 0 0 50px;
+    width: 50px;
+    height: 50px;
+    display: grid;
+    place-items: center;
+    border-radius: 17px;
+    color: #6033D2;
+    background: linear-gradient(145deg, rgba(96,51,210,.15), rgba(155,130,232,.10));
+    border: 1px solid rgba(96,51,210,.12);
+    font-size: 1.8rem;
+    font-weight: 800;
+}
+.prayer-location-heading h3 {
+    margin: 0 0 .25rem;
+    color: #34205f;
+    font-size: 1.08rem;
+    font-weight: 900;
+}
+.prayer-location-heading p {
+    margin: 0;
+    color: #81769b;
+    font-size: .82rem;
+}
+.prayer-times-location-panel .prayer-location-row {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto;
+    align-items: end;
+    gap: .75rem;
+    margin: 0;
+}
+.prayer-times-location-panel .prayer-input-group {
+    min-width: 0;
+    gap: .4rem;
+}
+.prayer-times-location-panel .prayer-input-group label {
+    color: #68578e;
+    font-size: .82rem;
+    font-weight: 800;
+}
+.prayer-times-location-panel .prayer-input-group input {
+    min-height: 48px;
+    padding: .75rem .9rem;
+    border: 1px solid rgba(96,51,210,.15);
+    border-radius: 14px;
+    background: rgba(255,255,255,.82);
+    color: #30234d;
+    box-shadow: inset 0 1px 2px rgba(55,35,100,.025);
+}
+.prayer-times-location-panel .prayer-input-group input:focus {
+    outline: none;
+    border-color: rgba(96,51,210,.55);
+    box-shadow: 0 0 0 4px rgba(96,51,210,.09);
+}
+.prayer-times-location-panel #btnSaveLocation {
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    padding: .7rem 1rem;
+    border: 0;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #7048D5, #6033D2);
+    color: #fff;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 7px 16px rgba(96,51,210,.2);
+}
+.prayer-times-location-panel #btnSaveLocation:active {
+    transform: translateY(1px);
+}
+.prayer-times-location-panel .prayer-location-hint {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    margin: .9rem 0 0;
+    padding: .65rem .8rem;
+    border: 1px solid rgba(96,51,210,.09);
+    border-radius: 12px;
+    background: rgba(255,255,255,.52);
+    color: #766995;
+    font-size: .78rem;
+}
+.prayer-times-location-panel .prayer-location-hint::before {
+    content: "◎";
+    color: #6033D2;
+    font-size: 1rem;
+}
+@media (max-width: 700px) {
+    .prayer-times-location-panel { border-radius: 20px; }
+    .prayer-times-location-panel .prayer-location-row {
+        grid-template-columns: repeat(2, minmax(0,1fr));
+    }
+    .prayer-times-location-panel #btnSaveLocation {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+}
+@media (max-width: 360px) {
+    .prayer-location-heading-icon { flex-basis: 44px; width: 44px; height: 44px; }
+    .prayer-location-heading h3 { font-size: .98rem; }
+    .prayer-times-location-panel .prayer-location-row { grid-template-columns: 1fr; }
+}
+[data-theme="dark"] .prayer-times-location-panel,
+[data-theme="amoled"] .prayer-times-location-panel {
+    background: linear-gradient(145deg, rgba(31,26,48,.96), rgba(16,16,22,.96));
+    border-color: rgba(155,130,232,.22);
+}
+[data-theme="dark"] .prayer-location-heading h3,
+[data-theme="amoled"] .prayer-location-heading h3 { color: #e5dcff; }
+[data-theme="dark"] .prayer-location-heading p,
+[data-theme="amoled"] .prayer-location-heading p,
+[data-theme="dark"] .prayer-times-location-panel .prayer-location-hint,
+[data-theme="amoled"] .prayer-times-location-panel .prayer-location-hint { color: #b9add5; }
+[data-theme="dark"] .prayer-times-location-panel .prayer-input-group input,
+[data-theme="amoled"] .prayer-times-location-panel .prayer-input-group input {
+    background: rgba(255,255,255,.06);
+    color: #f4efff;
+    border-color: rgba(155,130,232,.24);
+}
