@@ -308,6 +308,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
 
+            // Make Sheikh Abdulrahman Al-Sudais the default reciter.
+            const sudaisOption = Array.from(reciterSelect.options).find(opt =>
+                normalizeArabic(opt.text).includes(normalizeArabic('السديس'))
+            );
+            if (sudaisOption) {
+                reciterSelect.value = sudaisOption.value;
+                currentReciterServer = sudaisOption.value;
+            }
+
             initCustomReciterDropdown();
 
             reciterSelect.addEventListener('change', (e) => {
