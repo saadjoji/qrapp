@@ -11,6 +11,8 @@
     let usingAbsoluteSensor = false;
     let bestAccuracy = null;
     let gpsAccuracy = null;
+    let motionHandler = null;
+    let lastMotionNotice = 0;
 
     const normalize = (degrees) => ((degrees % 360) + 360) % 360;
     const radians = (degrees) => degrees * Math.PI / 180;
@@ -92,6 +94,25 @@
         }
     }
 
+    function startMotionCalibrationGuide() {
+        if (motionHandler) window.removeEventListener('devicemotion', motionHandler, true);
+        motionHandler = (event) => {
+            const a = event.accelerationIncludingGravity;
+            if (!a || heading !== null) return;
+            const magnitude = Math.sqrt(
+                (Number(a.x) || 0) ** 2 +
+                (Number(a.y) || 0) ** 2 +
+                (Number(a.z) || 0) ** 2
+            );
+            const now = Date.now();
+            if (magnitude > 11.5 && now - lastMotionNotice > 5000) {
+                lastMotionNotice = now;
+                setStatus('تم رصد حركة الهاتف. حرّكه بهدوء على شكل رقم 8 عدة مرات لمساعدة مستشعر البوصلة على المعايرة.', 'info');
+            }
+        };
+        window.addEventListener('devicemotion', motionHandler, true);
+    }
+
     async function enableCompassFromUserGesture() {
         if (!('DeviceOrientationEvent' in window)) {
             setStatus('هذا الجهاز لا يدعم مستشعر البوصلة. يمكنك الاستفادة من زاوية القبلة، لكن لا يمكن توجيه السهم تلقائياً.', 'warning');
@@ -127,6 +148,8 @@
         } else {
             window.addEventListener('deviceorientation', onRelativeOrientation, true);
         }
+        startMotionCalibrationGuide();
+        setStatus('تم تشغيل مستشعر الاتجاه. حرّك الهاتف ببطء على شكل رقم 8 إذا كانت قراءة البوصلة غير مستقرة.', 'info');
         return true;
     }
 
