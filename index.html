@@ -962,6 +962,25 @@
                 </div>
                 <!-- ── END MUSHAF PANEL ──────────────────────────────── -->
 
+                <!-- Verse wallpaper creator -->
+                <section id="ayahWallpaperTool" class="ayah-wallpaper-tool" aria-labelledby="ayahWallpaperTitle">
+                    <div class="ayah-wallpaper-heading">
+                        <div><span class="ayah-wallpaper-kicker">إبداع قرآني</span><h3 id="ayahWallpaperTitle">اصنع خلفية من آيتك المفضلة</h3><p>اختر السورة والآية، وصمّم خلفية تحفظها على هاتفك.</p></div>
+                        <span class="ayah-wallpaper-icon" aria-hidden="true">✦</span>
+                    </div>
+                    <div class="ayah-wallpaper-controls">
+                        <label>السورة<select id="wallpaperSurah"><option value="">جاري تحميل السور...</option></select></label>
+                        <label>الآية<select id="wallpaperAyah" disabled><option value="">اختر السورة أولاً</option></select></label>
+                        <label>النمط<select id="wallpaperTheme"><option value="midnight">ليلي بنفسجي</option><option value="dawn">فجر هادئ</option><option value="emerald">زمردي</option><option value="sand">رملي</option></select></label>
+                    </div>
+                    <div id="ayahWallpaperPreview" class="ayah-wallpaper-preview" aria-live="polite">
+                        <div class="ayah-wallpaper-preview-inner"><span class="ayah-wallpaper-preview-surah">نور القرآن</span><p>اختر آية لتظهر هنا</p><span class="ayah-wallpaper-preview-ref">خلفية من آيات القرآن الكريم</span></div>
+                    </div>
+                    <button id="ayahWallpaperSave" class="btn-primary ayah-wallpaper-save" type="button" disabled>حفظ الخلفية في الهاتف</button>
+                    <p class="ayah-wallpaper-note">ستُحفظ الصورة بجودة عالية وبخط مصحف ورش، ويمكنك تعيينها خلفية لهاتفك.</p>
+                </section>
+
+
 
                 <!-- ══════════════════════════════════════════════════════ -->
                 <!-- ██  TAFSIR PANEL  ████████████████████████████████████ -->
@@ -1666,6 +1685,110 @@
         document.addEventListener('visibilitychange', () => { if (document.hidden && listening) stopRecognition(); });
     });
     </script>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const $ = id => document.getElementById(id);
+  const tool = $('ayahWallpaperTool');
+  if (!tool) return;
+  const surahSelect = $('wallpaperSurah'), ayahSelect = $('wallpaperAyah');
+  const themeSelect = $('wallpaperTheme'), preview = $('ayahWallpaperPreview'), save = $('ayahWallpaperSave');
+  let data = null, current = null;
+  const themes = {
+    midnight:{bg:['#11152e','#34245f','#171b36'],accent:'#c9b8ff',soft:'rgba(201,184,255,.18)',text:'#fffaf0'},
+    dawn:{bg:['#263c59','#6e8297','#d7c9b0'],accent:'#f4dfb2',soft:'rgba(255,244,220,.2)',text:'#fffdf6'},
+    emerald:{bg:['#0c3433','#17645a','#102e32'],accent:'#a9e4c9',soft:'rgba(169,228,201,.18)',text:'#f5fff9'},
+    sand:{bg:['#6a4a37','#b18b62','#44352f'],accent:'#f4d9a8',soft:'rgba(244,217,168,.2)',text:'#fff8e9'}
+  };
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function fillAyahs() {
+    const surah = data?.surahs?.find(s => String(s.id) === surahSelect.value);
+    ayahSelect.innerHTML = '';
+    if (!surah) { ayahSelect.disabled = true; ayahSelect.add(new Option('اختر السورة أولاً','')); current=null; update(); return; }
+    surah.ayahs.forEach(a => ayahSelect.add(new Option('الآية '+a.number, String(a.number))));
+    ayahSelect.disabled = false;
+    ayahSelect.value = '1';
+    update();
+  }
+  function update() {
+    const surah = data?.surahs?.find(s => String(s.id) === surahSelect.value);
+    current = surah?.ayahs?.find(a => String(a.number) === ayahSelect.value) ? {surah,ayah:surah.ayahs.find(a => String(a.number) === ayahSelect.value)} : null;
+    const theme = themes[themeSelect.value] || themes.midnight;
+    preview.style.setProperty('--wallpaper-bg', 'linear-gradient(155deg,'+theme.bg[0]+','+theme.bg[1]+' 54%,'+theme.bg[2]+')');
+    preview.style.setProperty('--wallpaper-accent',theme.accent);
+    preview.style.setProperty('--wallpaper-soft',theme.soft);
+    preview.style.setProperty('--wallpaper-text',theme.text);
+    preview.innerHTML = current
+      ? '<div class="ayah-wallpaper-preview-inner"><span class="ayah-wallpaper-preview-surah">'+esc(current.surah.name)+'</span><p lang="ar" dir="rtl">'+esc(current.ayah.text)+' <span class="ayah-wallpaper-end">۞</span></p><span class="ayah-wallpaper-preview-ref">سورة '+esc(current.surah.name)+' · الآية '+current.ayah.number+'</span></div>'
+      : '<div class="ayah-wallpaper-preview-inner"><span class="ayah-wallpaper-preview-surah">نور القرآن</span><p>اختر آية لتظهر هنا</p><span class="ayah-wallpaper-preview-ref">خلفية من آيات القرآن الكريم</span></div>';
+    save.disabled = !current;
+  }
+  async function load() {
+    try {
+      const response = await fetch('./mushaf-warsh.json');
+      if (!response.ok) throw new Error('تعذر تحميل بيانات المصحف');
+      const json = await response.json();
+      data = json.data;
+      surahSelect.innerHTML = '';
+      data.surahs.forEach(s => surahSelect.add(new Option(s.name,String(s.id))));
+      surahSelect.value = '1';
+      fillAyahs();
+    } catch (error) {
+      surahSelect.innerHTML = '<option value="">تعذر تحميل السور</option>';
+      preview.textContent = 'تعذر تحميل بيانات الآيات. أعد فتح القسم وحاول مرة أخرى.';
+    }
+  }
+  function roundedRect(ctx,x,y,w,h,r) {
+    ctx.beginPath(); ctx.roundRect(x,y,w,h,r); ctx.stroke();
+  }
+  function wrapText(ctx,text,maxWidth) {
+    const words = String(text).split(/\s+/), lines=[]; let line='';
+    for (const word of words) {
+      const test=line ? line+' '+word : word;
+      if (ctx.measureText(test).width>maxWidth && line) { lines.push(line); line=word; } else line=test;
+    }
+    if(line) lines.push(line);
+    return lines;
+  }
+  async function makeWallpaper() {
+    if (!current) return;
+    const theme=themes[themeSelect.value] || themes.midnight;
+    await document.fonts.load('58px UthmanicWarsh');
+    const canvas=document.createElement('canvas'); canvas.width=1080; canvas.height=1920;
+    const ctx=canvas.getContext('2d');
+    const gradient=ctx.createLinearGradient(0,0,1080,1920);
+    gradient.addColorStop(0,theme.bg[0]); gradient.addColorStop(.54,theme.bg[1]); gradient.addColorStop(1,theme.bg[2]);
+    ctx.fillStyle=gradient; ctx.fillRect(0,0,1080,1920);
+    const glow=ctx.createRadialGradient(540,760,40,540,760,850);
+    glow.addColorStop(0,theme.soft); glow.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=glow; ctx.fillRect(0,0,1080,1920);
+    ctx.strokeStyle=theme.accent; ctx.globalAlpha=.55; ctx.lineWidth=2;
+    roundedRect(ctx,58,58,964,1804,34); ctx.globalAlpha=.22; roundedRect(ctx,78,78,924,1764,26); ctx.globalAlpha=1;
+    ctx.textAlign='center'; ctx.direction='rtl';
+    ctx.fillStyle=theme.accent; ctx.font='bold 34px Cairo, sans-serif';
+    ctx.fillText(current.surah.name,540,330);
+    ctx.fillStyle=theme.text; ctx.font='58px UthmanicWarsh, serif';
+    const lines=wrapText(ctx,current.ayah.text,850);
+    const lineHeight=104; const startY=960-((lines.length-1)*lineHeight)/2;
+    lines.forEach((line,i)=>ctx.fillText(line,540,startY+i*lineHeight));
+    ctx.fillStyle=theme.accent; ctx.font='30px Cairo, sans-serif';
+    ctx.fillText('سورة '+current.surah.name+'  •  الآية '+current.ayah.number,540,1510);
+    ctx.globalAlpha=.72; ctx.font='26px Cairo, sans-serif'; ctx.fillText('نور القرآن',540,1715); ctx.globalAlpha=1;
+    canvas.toBlob(blob=>{
+      if(!blob){ alert('تعذر إنشاء الصورة على هذا الجهاز.'); return; }
+      const url=URL.createObjectURL(blob), a=document.createElement('a');
+      a.href=url; a.download='noor-quran-ayah-'+current.surah.id+'-'+current.ayah.number+'.png';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1500);
+    },'image/png');
+  }
+  surahSelect.addEventListener('change',fillAyahs);
+  ayahSelect.addEventListener('change',update);
+  themeSelect.addEventListener('change',update);
+  save.addEventListener('click',makeWallpaper);
+  load();
+});
+</script>
 
 </body>
 
