@@ -6,6 +6,8 @@ on:
     branches: [noor-quran-v2]
     paths:
       - "android-native/**"
+      - "v2/app.js"
+      - "v2/sw.js"
       - ".github/workflows/android-debug.yml"
 
 permissions:
