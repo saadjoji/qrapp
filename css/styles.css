@@ -5467,3 +5467,37 @@ select, textarea {
 [data-theme="dark"] .adhan-hero,[data-theme="amoled"] .adhan-hero{background:var(--bg-surface);border-color:var(--border-color)}
 [data-theme="dark"] .adhan-hero-icon,[data-theme="amoled"] .adhan-hero-icon{background:var(--primary-light)}
 @media(max-width:600px){.adhan-hero,.adhan-player-card,.adhan-settings-card{padding:1rem;border-radius:18px}.adhan-prayer-options{grid-template-columns:repeat(3,minmax(0,1fr))}.adhan-player-actions{display:grid;grid-template-columns:1fr 1fr}.adhan-player-actions #btnDownloadAdhan{grid-column:1/-1}}
+
+
+/* Adhan notification activation card */
+.adhan-notify-card{position:relative;display:grid;grid-template-columns:88px minmax(0,1fr) auto;align-items:center;gap:1.1rem;padding:1.25rem;border:1px solid #cfe8d8;border-radius:24px;background:linear-gradient(120deg,#effaf3 0%,#fff 68%);overflow:hidden;margin:1rem 0;box-shadow:0 12px 30px rgba(28,112,66,.08)}
+.adhan-notify-card:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:rgba(35,150,88,.055);inset:auto -65px -110px auto;pointer-events:none}
+.adhan-notify-icon{width:78px;height:78px;display:grid;place-items:center;border-radius:25px;color:#16834b;background:linear-gradient(145deg,#d8f6e3,#b9ebcd);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 8px 18px rgba(22,131,75,.12)}
+.adhan-notify-icon svg{width:48px;height:48px;filter:drop-shadow(0 3px 3px rgba(22,131,75,.12))}
+.adhan-notify-copy{min-width:0}
+.adhan-notify-kicker{display:block;color:#258653;font-size:.78rem;font-weight:800;margin-bottom:.25rem}
+.adhan-notify-copy h3{margin:0 0 .3rem;color:#173d29;font-size:1.16rem}
+.adhan-notify-copy p{margin:0;color:#587263;font-size:.88rem;line-height:1.65}
+.adhan-notify-state{display:flex;align-items:center;gap:.45rem;margin-top:.65rem;color:#668071;font-size:.78rem;font-weight:700}
+.adhan-state-dot{width:8px;height:8px;border-radius:50%;background:#a6b6ac;box-shadow:0 0 0 4px rgba(166,182,172,.15)}
+.adhan-notify-action{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:.75rem 1rem;border:0;border-radius:15px;background:linear-gradient(135deg,#16834b,#0e6b3b);color:#fff;font:inherit;font-weight:800;white-space:nowrap;cursor:pointer;box-shadow:0 7px 16px rgba(22,131,75,.2);transition:transform .2s,box-shadow .2s}
+.adhan-notify-action:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(22,131,75,.25)}
+.adhan-notify-action svg{width:17px;height:17px}
+.adhan-notify-card.is-enabled{background:linear-gradient(120deg,#edf8ff 0%,#fff 68%);border-color:#cfe4f3}
+.adhan-notify-card.is-enabled .adhan-notify-icon{color:#2474a8;background:linear-gradient(145deg,#e0f2ff,#c8e6fa)}
+.adhan-notify-card.is-enabled .adhan-notify-kicker{color:#2474a8}
+.adhan-notify-card.is-enabled .adhan-notify-action{background:linear-gradient(135deg,#527b91,#3d657b);box-shadow:0 7px 16px rgba(61,101,123,.17)}
+.adhan-notify-card.is-enabled .adhan-state-dot{background:#1d9a5b;box-shadow:0 0 0 4px rgba(29,154,91,.13)}
+.adhan-notify-success{display:flex;align-items:center;gap:.85rem;padding:1rem 1.1rem;margin:-.15rem 0 1rem;border:1px solid #bfe7cf;border-radius:17px;background:linear-gradient(110deg,#effbf3,#f9fffb);color:#17663a;animation:adhanSuccessIn .35s ease both}
+.adhan-notify-success[hidden]{display:none}
+.adhan-success-check{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:50%;background:#d6f4e1;color:#16834b}
+.adhan-success-check svg{width:23px;height:23px}
+.adhan-notify-success b,.adhan-notify-success small{display:block}
+.adhan-notify-success b{font-size:.96rem}
+.adhan-notify-success small{margin-top:.2rem;color:#548066;line-height:1.5}
+@keyframes adhanSuccessIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+[data-theme="dark"] .adhan-notify-card,[data-theme="amoled"] .adhan-notify-card{background:var(--bg-surface);border-color:var(--border-color)}
+[data-theme="dark"] .adhan-notify-copy h3,[data-theme="amoled"] .adhan-notify-copy h3{color:var(--text-main)}
+[data-theme="dark"] .adhan-notify-copy p,[data-theme="amoled"] .adhan-notify-copy p{color:var(--text-muted)}
+[data-theme="dark"] .adhan-notify-success,[data-theme="amoled"] .adhan-notify-success{background:var(--bg-surface);border-color:var(--border-color);color:#7bd49b}
+@media(max-width:650px){.adhan-notify-card{grid-template-columns:64px minmax(0,1fr);gap:.8rem;padding:1rem;border-radius:20px}.adhan-notify-icon{width:62px;height:62px;border-radius:20px}.adhan-notify-icon svg{width:39px;height:39px}.adhan-notify-copy h3{font-size:1.02rem}.adhan-notify-copy p{font-size:.82rem}.adhan-notify-action{grid-column:1/-1;width:100%;min-height:47px}.adhan-notify-state{font-size:.73rem}}
