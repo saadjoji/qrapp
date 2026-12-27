@@ -7498,3 +7498,74 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
     }
     .prayer-times-location-panel .prayer-card-time { font-size: .58rem; }
 }
+
+
+/* FINAL FIX: force all five prayer cards to stay in one horizontal row */
+.prayer-times-location-panel #prayerGrid {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: stretch !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: .28rem !important;
+    overflow: visible !important;
+}
+.prayer-times-location-panel #prayerGrid > .prayer-card {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    width: 20% !important;
+    max-width: 20% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: .5rem .08rem !important;
+    min-height: 86px !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: .15rem !important;
+    overflow: hidden !important;
+    transform: none !important;
+}
+.prayer-times-location-panel #prayerGrid > .prayer-card .prayer-card-name,
+.prayer-times-location-panel #prayerGrid > .prayer-card .prayer-card-time {
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: clip !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+}
+.prayer-times-location-panel #prayerGrid > .prayer-card .prayer-card-name {
+    font-size: clamp(.54rem, 2.2vw, .7rem) !important;
+}
+.prayer-times-location-panel #prayerGrid > .prayer-card .prayer-card-time {
+    direction: ltr !important;
+    font-size: clamp(.57rem, 2.45vw, .76rem) !important;
+    font-variant-numeric: tabular-nums !important;
+    letter-spacing: -.045em !important;
+}
+.prayer-times-location-panel #prayerGrid > .prayer-card--active {
+    background: linear-gradient(145deg, #6033D2 0%, #7653C8 58%, #8F74D1 100%) !important;
+    border: 1px solid #F5CE74 !important;
+    box-shadow: 0 5px 16px rgba(96, 51, 210, .25) !important;
+}
+.prayer-times-location-panel #prayerGrid > .prayer-card--active .prayer-card-name,
+.prayer-times-location-panel #prayerGrid > .prayer-card--active .prayer-card-time {
+    color: #FFFFFF !important;
+    font-weight: 800 !important;
+}
+.prayer-times-location-panel #prayerGrid > .prayer-card--active .prayer-card-icon {
+    color: #6033D2 !important;
+    background: rgba(245, 206, 116, .96) !important;
+}
+@media (max-width: 360px) {
+    .prayer-times-location-panel #prayerGrid { gap: .16rem !important; }
+    .prayer-times-location-panel #prayerGrid > .prayer-card {
+        min-height: 78px !important;
+        padding-inline: 0 !important;
+    }
+    .prayer-times-location-panel #prayerGrid > .prayer-card .prayer-card-time {
+        font-size: .55rem !important;
+    }
+}
