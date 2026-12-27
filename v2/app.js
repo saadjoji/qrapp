@@ -342,6 +342,96 @@ async function getPrayerMonth(location,year,month){
   localStorage.setItem(key,JSON.stringify(freshRecord));
   return payload.data;
 }
+
+// Native Android alarms continue working when the WebView is backgrounded or closed.
+let nativePrayerSyncBusy=false;
+function zonedPrayerTimestamp(year,month,day,hour,minute,timeZone){
+  const target=Date.UTC(year,month-1,day,hour,minute,0);
+  let guess=target;
+  for(let i=0;i<4;i++){
+    const parts=new Intl.DateTimeFormat('en-GB',{
+      timeZone,year:'numeric',month:'2-digit',day:'2-digit',
+      hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'
+    }).formatToParts(new Date(guess));
+    const values={};
+    parts.forEach(part=>{if(part.type!=='literal')values[part.type]=Number(part.value);});
+    const represented=Date.UTC(values.year,values.month-1,values.day,values.hour,values.minute,values.second);
+    const correction=target-represented;
+    guess+=correction;
+    if(correction===0)break;
+  }
+  return guess;
+}
+function prayerDateParts(timeZone){
+  const parts=new Intl.DateTimeFormat('en-GB',{
+    timeZone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
+  }).formatToParts(new Date());
+  const values={};
+  parts.forEach(part=>{if(part.type!=='literal')values[part.type]=Number(part.value);});
+  return values;
+}
+async function syncNativePrayerSchedule(){
+  const bridge=window.NoorAndroid;
+  if(!bridge || typeof bridge.schedulePrayerAlarms!=='function' || nativePrayerSyncBusy)return;
+  nativePrayerSyncBusy=true;
+  try{
+    if(localStorage.getItem(PRAYER_KEYS.adhan)!=='1'){
+      bridge.schedulePrayerAlarms('[]');
+      return;
+    }
+    const location=savedLocation();
+    if(!location || !Number.isFinite(Number(location.lat)) || !Number.isFinite(Number(location.lon)))return;
+    const fallbackZone=Intl.DateTimeFormat().resolvedOptions().timeZone||'Africa/Algiers';
+    const nowParts=prayerDateParts(fallbackZone);
+    const monthSet=new Map();
+    for(let offset=0;offset<30;offset++){
+      const date=new Date(Date.UTC(nowParts.year,nowParts.month-1,nowParts.day+offset));
+      const year=date.getUTCFullYear(),month=date.getUTCMonth()+1;
+      monthSet.set(year+'-'+month,{year,month});
+    }
+    const dayMap=new Map();
+    let timeZone=fallbackZone;
+    for(const monthInfo of monthSet.values()){
+      const key=upcomingCalendarKey(location,monthInfo.year,monthInfo.month);
+      let record=read(key,null);
+      let days=record&&Array.isArray(record.days)?record.days:null;
+      try{
+        days=await getPrayerMonth(location,monthInfo.year,monthInfo.month);
+        record=read(key,null);
+      }catch(error){
+        if(!days)continue;
+      }
+      if(record&&record.timezone)timeZone=record.timezone;
+      (days||[]).forEach(entry=>{
+        const raw=entry.date&&entry.date.gregorian&&entry.date.gregorian.date;
+        if(!raw||!entry.timings)return;
+        const [day,month,year]=raw.split('-').map(Number);
+        if(day&&month&&year)dayMap.set(year+'-'+String(month).padStart(2,'0')+'-'+String(day).padStart(2,'0'),entry);
+      });
+    }
+    const today=prayerDateParts(timeZone);
+    const items=[];
+    const prayers=[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
+    for(let offset=0;offset<30;offset++){
+      const date=new Date(Date.UTC(today.year,today.month-1,today.day+offset));
+      const year=date.getUTCFullYear(),month=date.getUTCMonth()+1,day=date.getUTCDate();
+      const entry=dayMap.get(year+'-'+String(month).padStart(2,'0')+'-'+String(day).padStart(2,'0'));
+      if(!entry)continue;
+      for(const [id,name] of prayers){
+        const match=String(entry.timings[id]||'').match(/^(\\d{1,2}):(\\d{2})/);
+        if(!match)continue;
+        const timestamp=zonedPrayerTimestamp(year,month,day,Number(match[1]),Number(match[2]),timeZone);
+        if(timestamp>Date.now()+5000)items.push({timestamp,prayerId:id,prayerName:name});
+      }
+    }
+    bridge.schedulePrayerAlarms(JSON.stringify(items));
+    console.info('[Noor Quran] Native prayer alarms scheduled:',items.length);
+  }catch(error){
+    console.warn('[Noor Quran] Native prayer alarm sync failed:',error);
+  }finally{
+    nativePrayerSyncBusy=false;
+  }
+}
 let upcomingCalendarCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 let upcomingSelectedDate=new Date();
 let upcomingCalendarMonthData=[];
@@ -707,11 +797,16 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refreshP
 setInterval(refreshPrayerState,60000);
 window.addEventListener('focus',refreshPrayerState);
 window.addEventListener('pageshow',refreshPrayerState);
-window.addEventListener('online',refreshPrayerState);
+window.addEventListener('online',()=>{refreshPrayerState();syncNativePrayerSchedule();});
+window.addEventListener('noor-android-resumed',syncNativePrayerSchedule);
 
 function setAdhanSwitch(enabled){
   localStorage.setItem(PRAYER_KEYS.adhan,enabled?'1':'0');
   $('adhanSwitch').setAttribute('aria-checked',String(enabled));
+  if(enabled && window.NoorAndroid?.requestExactAlarmPermission){
+    try{window.NoorAndroid.requestExactAlarmPermission();}catch(error){}
+  }
+  syncNativePrayerSchedule();
 }
 // Fast shared location lookup: prefer a recent cached/network-assisted fix before forcing GPS.
 function getDeviceLocation(){
@@ -775,6 +870,7 @@ function requestDeviceLocation(){
       try{await syncBackgroundPrayerPush();}catch(pushError){console.warn('[Noor Quran] Background prayer sync failed:',pushError);}
     }
     if($('upcomingPrayerView').classList.contains('active')) loadUpcomingPrayerDays();
+    syncNativePrayerSchedule();
   }).catch(error => {
     console.warn('[Noor Quran] Device geolocation failed:',error);
     const messages={
@@ -825,6 +921,7 @@ const initialLocation = savedLocation();
 if(initialLocation){
   updatePrayerLocationText(initialLocation);
   loadPrayerTimes(initialLocation);
+  syncNativePrayerSchedule();
 } else {
   $('prayerLocation').textContent='لم يتم تحديد الموقع بعد';
   $('settingsLocation').textContent='لم يتم تحديد الموقع';
