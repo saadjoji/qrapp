@@ -9202,3 +9202,45 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 @media (min-width: 901px) {
     .global-player { bottom: 12px; }
 }
+
+
+/* Home: continue Quran reading shortcut */
+.home-continue-reading-card {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 14px 0 18px;
+    padding: 15px 18px;
+    text-align: right;
+    font: inherit;
+    color: var(--text-main);
+    cursor: pointer;
+    border: 1px solid rgba(96, 129, 190, .22);
+    border-radius: 18px;
+    background: linear-gradient(110deg, rgba(225, 237, 255, .78), rgba(255, 255, 255, .72));
+    box-shadow: 0 8px 24px rgba(51, 91, 150, .08);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.home-continue-reading-card:active { transform: scale(.99); }
+.home-continue-reading-card:hover { border-color: rgba(96, 129, 190, .45); box-shadow: 0 10px 28px rgba(51, 91, 150, .13); }
+.home-continue-reading-icon {
+    width: 46px; height: 46px; flex: 0 0 46px;
+    display: grid; place-items: center;
+    border-radius: 14px; background: rgba(102, 145, 210, .14); font-size: 23px;
+}
+.home-continue-reading-copy { min-width: 0; display: flex; flex: 1; flex-direction: column; gap: 2px; }
+.home-continue-reading-copy strong { font-size: .98rem; font-weight: 800; }
+.home-continue-reading-copy small { color: var(--text-muted); font-size: .78rem; }
+.home-continue-reading-action { display: inline-flex; align-items: center; gap: 6px; color: #5279b6; font-size: .8rem; font-weight: 800; white-space: nowrap; }
+[data-theme="dark"] .home-continue-reading-card,
+[data-theme="amoled"] .home-continue-reading-card { background: linear-gradient(110deg, rgba(43, 65, 98, .48), rgba(30, 41, 59, .42)); border-color: rgba(125, 160, 215, .2); }
+@media (max-width: 600px) {
+    .home-continue-reading-card { margin: 11px 0 14px; padding: 12px 13px; gap: 11px; }
+    .home-continue-reading-icon { width: 42px; height: 42px; flex-basis: 42px; }
+    .home-continue-reading-copy strong { font-size: .9rem; }
+    .home-continue-reading-copy small { font-size: .7rem; }
+    .home-continue-reading-action { font-size: .72rem; }
+}
