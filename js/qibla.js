@@ -12,7 +12,7 @@
     let bestAccuracy = null;
     let gpsAccuracy = null;
     let motionHandler = null;
-    let lastMotionNotice = 0;
+    let lastMotionNotice = 0;\n    let alignmentWasActive = false;
 
     const normalize = (degrees) => ((degrees % 360) + 360) % 360;
     const radians = (degrees) => degrees * Math.PI / 180;
@@ -56,8 +56,19 @@
             return;
         }
         const error = Math.min(relativeBearing, 360 - relativeBearing);
-        if (error <= 5) {
-            setStatus('ممتاز! الهاتف يواجه القبلة تقريباً. حافظ على هذا الاتجاه.', 'success');
+        const preciselyAligned = heading !== null && error <= 2;
+        const kaabaCue = $('qiblaAlignmentKaaba');
+        if (kaabaCue) kaabaCue.classList.toggle('is-aligned', preciselyAligned);
+
+        if (preciselyAligned && !alignmentWasActive) {
+            if (typeof navigator.vibrate === 'function') navigator.vibrate([90, 45, 90]);
+        }
+        alignmentWasActive = preciselyAligned;
+
+        if (preciselyAligned) {
+            setStatus('ما شاء الله! اتجاه الهاتف مطابق للقبلة بدقة.', 'success');
+        } else if (error <= 5) {
+            setStatus('ممتاز! أنت قريب جداً من اتجاه القبلة. حرّك الهاتف قليلاً للوصول للتطابق الدقيق.', 'success');
         } else if (error <= 12) {
             setStatus('قريب جداً من القبلة. حرّك الهاتف قليلاً حتى يتطابق السهم مع علامة القبلة.', 'info');
         } else {
