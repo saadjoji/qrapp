@@ -50,6 +50,27 @@
     <link rel="icon" type="image/svg+xml" href="icons/icon-192.png">
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="css/styles.css">
+    <!-- OneSignal Web Push: dedicated service worker scope; keep the app sw.js unchanged -->
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+    <script>
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        window.noorOneSignalReady = new Promise((resolve, reject) => {
+            window.OneSignalDeferred.push(async function (OneSignal) {
+                try {
+                    await OneSignal.init({
+                        appId: "2a2bae42-de7f-4ec6-bd6c-618120c97eeb",
+                        serviceWorkerPath: "push/onesignal/OneSignalSDKWorker.js",
+                        serviceWorkerParam: { scope: "/qrapp/push/onesignal/" }
+                    });
+                    resolve(OneSignal);
+                } catch (error) {
+                    console.error("[نور القرآن] تعذر تهيئة OneSignal:", error);
+                    reject(error);
+                }
+            });
+        });
+    </script>
+
 </head>
 
 <body class="shape-rounded">
