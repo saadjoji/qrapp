@@ -115,6 +115,7 @@
                             <polyline points="12 6 12 12 16 14"></polyline>
                         </svg> <span>مواقيت الصلاة</span></button></li>
                 <li><button class="nav-btn" data-target="view-qibla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4.5 8-11a8 8 0 1 0-16 0c0 6.5 8 11 8 11z"></path><path d="m12 7 2.5 5-5 2.5L12 7z"></path></svg> <span>اتجاه القبلة</span></button></li>
+                <li><button class="nav-btn" data-target="view-adhan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4h4l5 4V6l-5 4H3z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"/></svg> <span>الأذان</span></button></li>
                 <li><button class="nav-btn" data-target="view-tafsir"><svg viewBox="0 0 24 24" fill="none"
                             stroke="currentColor" stroke-width="2">
                             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
@@ -479,6 +480,45 @@
                             <polyline points="15 18 9 12 15 6"></polyline>
                         </svg>
                     </button>
+                </div>
+            </section>
+
+            
+            <!-- View: Adhan -->
+            <section id="view-adhan" class="view-section hidden">
+                <header class="section-header"><h2>الأذان</h2></header>
+                <div class="adhan-hero glass-card">
+                    <div class="adhan-hero-icon" aria-hidden="true">🕌</div>
+                    <div><h3>حيّ على الصلاة</h3><p>استمع إلى الأذان، واختر صوت المؤذن، واضبط التنبيه عند دخول وقت الصلاة.</p></div>
+                </div>
+                <div class="adhan-player-card glass-card">
+                    <div class="adhan-player-heading"><div class="adhan-sound-icon" aria-hidden="true">♪</div><div><span class="adhan-eyebrow">صوت الأذان المختار</span><h3 id="adhanSelectedName">أحمد النفيس</h3></div></div>
+                    <label class="adhan-select-label" for="adhanVoiceSelect">اختر المؤذن</label>
+                    <select id="adhanVoiceSelect" class="adhan-voice-select">
+                        <option value="ahmad">أحمد النفيس</option><option value="hafiz">حافظ مصطفى أوزجان</option><option value="mishary">مشاري راشد العفاسي</option><option value="mansour">منصور الزهراني</option>
+                    </select>
+                    <audio id="adhanAudio" preload="none"></audio>
+                    <div class="adhan-player-actions">
+                        <button class="btn-primary" id="btnPlayAdhan" type="button">▶ استمع للأذان</button>
+                        <button class="btn-secondary" id="btnStopAdhan" type="button">إيقاف</button>
+                        <button class="btn-secondary" id="btnDownloadAdhan" type="button">تحميل للعمل دون إنترنت</button>
+                    </div>
+                    <p class="adhan-audio-status" id="adhanAudioStatus" role="status" aria-live="polite">اختر المؤذن ثم اضغط للاستماع.</p>
+                </div>
+                <div class="adhan-settings-card glass-card">
+                    <h3>إعدادات الأذان والتنبيه</h3>
+                    <label class="adhan-switch-row" for="adhanAutoToggle"><span><b>تشغيل الأذان عند دخول الوقت</b><small>يعمل عندما يكون التطبيق مفتوحاً.</small></span><input type="checkbox" id="adhanAutoToggle"></label>
+                    <label class="adhan-switch-row" for="adhanNotifyToggle"><span><b>إشعار عند دخول وقت الصلاة</b><small>يتطلب السماح بإشعارات المتصفح.</small></span><input type="checkbox" id="adhanNotifyToggle"></label>
+                    <div class="adhan-prayers-title">اختر الصلوات التي تريد التنبيه لها</div>
+                    <div class="adhan-prayer-options">
+                        <label><input type="checkbox" data-adhan-prayer="Fajr" checked> الفجر</label>
+                        <label><input type="checkbox" data-adhan-prayer="Dhuhr" checked> الظهر</label>
+                        <label><input type="checkbox" data-adhan-prayer="Asr" checked> العصر</label>
+                        <label><input type="checkbox" data-adhan-prayer="Maghrib" checked> المغرب</label>
+                        <label><input type="checkbox" data-adhan-prayer="Isha" checked> العشاء</label>
+                    </div>
+                    <button class="btn-secondary" id="btnEnableAdhanNotifications" type="button">تفعيل إذن الإشعارات</button>
+                    <p class="adhan-notice">تشغيل ملف الأذان تلقائياً يعتمد على سماح المتصفح بالصوت. التنبيه الصوتي في هذه الصفحة يعمل أثناء بقاء التطبيق مفتوحاً؛ أما إشعارات الخلفية فتحتاج ربط خدمة Push على هذا الإصدار.</p>
                 </div>
             </section>
 
@@ -1070,6 +1110,10 @@
         <div class="more-drawer-handle"></div>
         <h3 class="more-drawer-title">أقسام أخرى</h3>
         <div class="more-drawer-items">
+            <button class="more-drawer-item nav-btn" data-target="view-adhan">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4h4l5 4V6l-5 4H3z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"/></svg>
+                <span>الأذان</span>
+            </button>
             <button class="more-drawer-item nav-btn" data-target="view-radio">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
@@ -1323,6 +1367,7 @@
     <script src="js/app.js" defer></script>
     <script src="js/qibla.js" defer></script>
     <script src="js/nearby-mosque.js" defer></script>
+    <script src="js/adhan.js" defer></script>
     <script src="js/mushaf.js" defer></script>
 </body>
 
