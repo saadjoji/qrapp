@@ -35,14 +35,17 @@ public class AdhanPlaybackService extends Service {
 
     private void playSavedAudio() {
         stopPlayerOnly();
-        String url = getSharedPreferences("noor_adhan", MODE_PRIVATE).getString("audio_url", "");
-        if (url.isEmpty()) { stopSelf(); return; }
+        android.content.SharedPreferences prefs = getSharedPreferences("noor_adhan", MODE_PRIVATE);
+        String url = prefs.getString("audio_url", "");
+        String file = prefs.getString("audio_file", "");
+        if (url.isEmpty() && (file.isEmpty() || !new java.io.File(file).isFile())) { stopSelf(); return; }
         try {
             player = new MediaPlayer();
             player.setAudioAttributes(new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_ALARM)
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
-            player.setDataSource(url);
+            if (!file.isEmpty() && new java.io.File(file).isFile()) player.setDataSource(file);
+            else player.setDataSource(url);
             player.setOnCompletionListener(mp -> stopPlayback());
             player.setOnErrorListener((mp, what, extra) -> { stopPlayback(); return true; });
             player.setOnPreparedListener(MediaPlayer::start);
