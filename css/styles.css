@@ -9756,7 +9756,7 @@ button:active svg,
 .tasmee-legend .is-correct { color:#27966f; }
 .tasmee-legend .is-pending { color:#c58c32; }
 .tasmee-legend .is-error { color:#d65b64; }
-.tasmee-ayahs { margin-top:16px; font-family:'Uthmanic Warsh','Amiri',serif; font-size:1.55rem; line-height:2.35; text-align:justify; }
+.tasmee-ayahs { margin-top:16px; font-family:'UthmanicWarsh','Amiri',serif; font-size:1.55rem; line-height:2.35; text-align:justify; }
 .tasmee-ayah-line { margin:0 0 10px; }
 .tasmee-word { border-radius:5px; padding:1px 2px; transition:background .2s ease,color .2s ease; }
 .tasmee-word.is-correct { color:#16845e; background:rgba(36,166,119,.10); }
