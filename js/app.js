@@ -1233,7 +1233,10 @@ document.addEventListener('DOMContentLoaded', () => {
         prayerCityInput.value = sCity;
         prayerCountryInput.value = sCountry;
 
-        function fetchPrayerAPI(url) {
+        // Track the newest location request so a slow fallback cannot overwrite newer GPS timings.
+        let prayerRequestSequence = 0;
+
+        function fetchPrayerAPI(url, requestId = ++prayerRequestSequence) {
             document.getElementById('prayerGrid').innerHTML = '<div class="loading-state">جاري تحميل المواقيت...</div>';
             return fetch(url, { cache: 'no-store' })
                 .then(res => {
@@ -1241,6 +1244,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     return res.json();
                 })
                 .then(data => {
+                    if (requestId !== prayerRequestSequence) return;
                     if (!data || data.code !== 200 || !data.data || !data.data.timings || !data.data.date || !data.data.meta) {
                         throw new Error((data && data.status) || 'Invalid prayer API response');
                     }
@@ -1613,6 +1617,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }, 1000);
                 })
                 .catch(err => {
+                    if (requestId !== prayerRequestSequence) return;
                     console.error('[نور القرآن] تعذر جلب مواقيت الصلاة:', err);
                     document.getElementById('prayerGrid').innerHTML = '<div class="loading-state text-error">تعذر جلب مواقيت الصلاة. تحقق من الاتصال ثم أعد المحاولة.</div>';
                     if (locationStatus) locationStatus.textContent = 'تعذر تحميل المواقيت من الخدمة حالياً.';
@@ -1620,6 +1625,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         async function fetchPrayerForCity(city, country) {
+            const requestId = ++prayerRequestSequence;
             document.getElementById('prayerGrid').innerHTML = '<div class="loading-state">جارٍ تحديد المدينة وجلب المواقيت...</div>';
             try {
                 const query = encodeURIComponent([city, country].filter(Boolean).join(', '));
@@ -1627,11 +1633,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!geoResponse.ok) throw new Error('Geocoding HTTP ' + geoResponse.status);
                 const places = await geoResponse.json();
                 if (!Array.isArray(places) || !places.length) throw new Error('City not found');
+                if (requestId !== prayerRequestSequence) return;
                 const place = places[0];
                 localStorage.setItem('prayer_lat', place.lat);
                 localStorage.setItem('prayer_lon', place.lon);
-                return fetchPrayerAPI(`https://api.aladhan.com/v1/timings?latitude=${encodeURIComponent(place.lat)}&longitude=${encodeURIComponent(place.lon)}&method=19`);
+                return fetchPrayerAPI(`https://api.aladhan.com/v1/timings?latitude=${encodeURIComponent(place.lat)}&longitude=${encodeURIComponent(place.lon)}&method=19`, requestId);
             } catch (error) {
+                if (requestId !== prayerRequestSequence) return;
                 console.error('[نور القرآن] تعذر تحديد إحداثيات المدينة:', error);
                 document.getElementById('prayerGrid').innerHTML = '<div class="loading-state text-error">تعذر تحديد المدينة. تحقق من كتابة اسمها واتصال الإنترنت.</div>';
                 if (locationStatus) locationStatus.textContent = 'لم نتمكن من تحديد إحداثيات المدينة المختارة.';
@@ -1667,18 +1675,22 @@ document.addEventListener('DOMContentLoaded', () => {
         if (locationStatus) locationStatus.textContent = 'جارٍ تحديد موقعك وتحديث مواقيت الصلاة...';
 
         if (navigator.geolocation && !localStorage.getItem('prayer_city_manual')) {
+            // Load the saved city immediately; GPS can refine the result afterwards.
+            // This prevents the prayer cards from staying on the loading message while
+            // the browser waits for a location permission or a slow GPS fix.
+            if (locationStatus) locationStatus.textContent = 'نحمّل مواقيت المدينة المحفوظة ونحدّد موقعك...';
+            fetchPrayerForCity(sCity, sCountry);
             navigator.geolocation.getCurrentPosition(
-                async (pos) => {
-                    // Save GPS coordinates before loading timings so Adhan Push
-                    // can register this device with the same precise location.
+                (pos) => {
+                    const requestId = ++prayerRequestSequence;
+                    // Save GPS coordinates and refresh timings without waiting for reverse geocoding.
                     localStorage.setItem('prayer_lat', String(pos.coords.latitude));
                     localStorage.setItem('prayer_lon', String(pos.coords.longitude));
-                    await updateCityName(pos.coords.latitude, pos.coords.longitude);
-                    fetchPrayerAPI(`https://api.aladhan.com/v1/timings?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&method=19`);
+                    updateCityName(pos.coords.latitude, pos.coords.longitude);
+                    fetchPrayerAPI(`https://api.aladhan.com/v1/timings?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&method=19`, requestId);
                 },
                 (err) => {
                     if (locationStatus) locationStatus.textContent = 'تعذر تحديد الموقع تلقائياً. نعرض مواقيت المدينة المحفوظة.';
-                    fetchPrayerForCity(sCity, sCountry);
                 },
                 { enableHighAccuracy: true, timeout: 12000, maximumAge: 300000 }
             );
