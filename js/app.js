@@ -1525,7 +1525,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     function format12HourTime(time24) {
                         const [h, m] = time24.split(':').map(Number);
                         const hr12 = h % 12 || 12;
-                        const ampm = h >= 12 ? 'مساءً' : 'صباحاً';
+                        const ampm = h >= 12 ? 'م' : 'ص';
                         return hr12.toString().padStart(2, '0') + ':' + m.toString().padStart(2, '0') + ' ' + ampm;
                     }
 
