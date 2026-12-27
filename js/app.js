@@ -1269,6 +1269,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     // changes) to track elapsed time. The countdown NEVER
                     // reads the device clock again after syncing.
                     const cityTimezone = data.data.meta.timezone;
+                    const prayerGridElement = document.getElementById('prayerGrid');
+                    if (prayerGridElement) prayerGridElement.dataset.timezone = cityTimezone;
 
                     // Server sync state
                     let _serverSyncSec = null;  // Server time at sync (seconds since midnight)
@@ -1393,12 +1395,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     prayersList.forEach((p, idx) => {
                         const card = document.createElement('div');
                         card.className = `prayer-card glass-card ${idx === nextPrayerIdx ? 'prayer-card--active' : ''}`;
+                        card.dataset.prayerId = p.id;
+                        card.dataset.prayerTime = p.time;
                         card.innerHTML = `
                         <div class="prayer-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p.icon}</svg></div>
                         <div class="prayer-card-name">${p.name}</div>
                         <div class="prayer-card-time">${format12HourTime(p.time)}</div>
                     `;
                         document.getElementById('prayerGrid').appendChild(card);
+                        if (idx === prayersList.length - 1) {
+                            window.dispatchEvent(new CustomEvent('noor-prayer-times-updated'));
+                        }
                     });
 
                     // Sync with server, then correct UI if needed
