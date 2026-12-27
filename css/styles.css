@@ -7100,3 +7100,64 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
     .prayer-hero-unified .prayer-live-clock-time { font-size: clamp(1.15rem, 5vw, 1.5rem); }
     .prayer-hero-unified .prayer-live-clock-icon { width: 24px; height: 24px; }
 }
+
+/* Mobile bottom navigation: horizontal touch scrolling */
+@media (max-width: 768px) {
+    .bottom-nav {
+        display: flex !important;
+        position: fixed;
+        inset-inline: 0;
+        bottom: 0;
+        z-index: 1000;
+        width: 100%;
+        max-width: 100%;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        justify-content: flex-start;
+        gap: .35rem;
+        padding: .55rem .65rem calc(.55rem + env(safe-area-inset-bottom, 0px));
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+        touch-action: pan-x;
+        scrollbar-width: none;
+        border-top: 1px solid var(--glass-border);
+    }
+
+    .bottom-nav::-webkit-scrollbar {
+        display: none;
+    }
+
+    .bottom-nav > .nav-btn {
+        flex: 0 0 72px;
+        width: 72px;
+        min-width: 72px;
+        max-width: 72px;
+        min-height: 58px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: .25rem;
+        padding: .45rem .25rem;
+        margin: 0;
+        border-radius: 14px;
+        font-size: .72rem;
+        line-height: 1.2;
+        white-space: nowrap;
+        touch-action: pan-x;
+    }
+
+    .bottom-nav > .nav-btn svg {
+        width: 20px;
+        height: 20px;
+        flex: 0 0 auto;
+    }
+
+    body {
+        padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    }
+}
