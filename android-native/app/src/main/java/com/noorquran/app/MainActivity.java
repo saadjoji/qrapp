@@ -1,6 +1,7 @@
 package com.noorquran.app;
 
 import android.Manifest;
+import android.webkit.GeolocationPermissions;
 import android.app.Activity;
 import android.content.pm.PackageManager;
 import android.content.Intent;
@@ -20,15 +21,32 @@ import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private WebView webView;
+    private GeolocationPermissions.Callback pendingGeoCallback;
+    private String pendingGeoOrigin;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         webView = new WebView(this);
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
+        webView.getSettings().setGeolocationEnabled(true);
         webView.getSettings().setMediaPlaybackRequiresUserGesture(false);
         webView.setWebViewClient(new WebViewClient());
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                if (hasLocationPermission()) {
+                    callback.invoke(origin, true, false);
+                } else {
+                    pendingGeoOrigin = origin;
+                    pendingGeoCallback = callback;
+                    requestPermissions(new String[]{
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    }, 102);
+                }
+            }
+        });
         webView.addJavascriptInterface(new NoorBridge(), "NoorAndroid");
         setContentView(webView);
         webView.loadUrl("https://saadjoji.github.io/qrapp/");
@@ -120,6 +138,19 @@ public class MainActivity extends Activity {
         }
     }
 
+    private boolean hasLocationPermission() {
+        return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+            checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void dispatchLocationPermissionResult(boolean granted) {
+        if (pendingGeoCallback != null) {
+            pendingGeoCallback.invoke(pendingGeoOrigin, granted, false);
+            pendingGeoCallback = null;
+            pendingGeoOrigin = null;
+        }
+    }
+
     private void dispatchNotificationPermissionResult(boolean granted) {
         if (webView != null) {
             webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('noor-android-notification-permission', {detail:{granted:" + granted + "}}));", null);
@@ -132,6 +163,8 @@ public class MainActivity extends Activity {
             boolean granted = Build.VERSION.SDK_INT < 33 ||
                 (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED);
             dispatchNotificationPermissionResult(granted);
+        } else if (requestCode == 102) {
+            dispatchLocationPermissionResult(hasLocationPermission());
         }
     }
 
