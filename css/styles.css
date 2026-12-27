@@ -9414,3 +9414,19 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
         margin-top: 28px !important;
     }
 }
+
+/* Qibla palette correction: replace remaining gold accents with Noor violet */
+#view-qibla .qibla-intro-card { border-color:rgba(143,116,209,.38) !important; }
+#view-qibla .qibla-intro-card::after { border-color:rgba(183,162,242,.22) !important; box-shadow:0 0 0 14px rgba(183,162,242,.045),0 0 0 30px rgba(183,162,242,.03) !important; }
+#view-qibla .qibla-mihrab-emblem { color:#b7a2f2 !important; border-color:rgba(183,162,242,.62) !important; box-shadow:inset 0 0 22px rgba(183,162,242,.10),0 0 22px rgba(183,162,242,.10) !important; }
+#view-qibla .qibla-mihrab-emblem span { text-shadow:0 0 16px rgba(183,162,242,.45) !important; }
+#view-qibla .qibla-eyebrow { color:#b7a2f2 !important; }
+#view-qibla .qibla-mihrab-heading { color:#cbbcf7 !important; }
+#view-qibla .qibla-compass-card .qibla-start-btn { border-color:#b7a2f2 !important; color:#fff !important; background:linear-gradient(135deg,#6033d2,#8f74d1) !important; box-shadow:0 8px 22px rgba(96,51,210,.22) !important; }
+#view-qibla .qibla-mihrab-frame { border-color:rgba(143,116,209,.65) !important; }
+#view-qibla .qibla-mihrab-frame::before { border-color:rgba(183,162,242,.3) !important; }
+#view-qibla .qibla-compass { box-shadow:inset 0 0 0 1px rgba(183,162,242,.4),0 10px 28px rgba(0,0,0,.28) !important; }
+#view-qibla .qibla-compass-ring { border-color:rgba(183,162,242,.7) !important; background:repeating-conic-gradient(from 0deg,rgba(183,162,242,.25) 0deg 1deg,transparent 1deg 15deg),#172845 !important; }
+#view-qibla .qibla-mark-n,#view-qibla .qibla-mark-e,#view-qibla .qibla-mark-s,#view-qibla .qibla-mark-w { color:#cbbcf7 !important; }
+#view-qibla .qibla-bearing-value { color:#cbbcf7 !important; text-shadow:0 0 18px rgba(183,162,242,.22) !important; }
+#view-qibla .qibla-status { color:#e6defb !important; }
