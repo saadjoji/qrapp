@@ -9803,3 +9803,34 @@ button:active svg,
 .ayah-wallpaper-preview[data-pattern="4"]{background-image:repeating-radial-gradient(ellipse at 50% 0%,transparent 0 18px,var(--wallpaper-soft) 19px 21px,transparent 22px 38px)}
 .ayah-wallpaper-preview[data-pattern="5"],.ayah-wallpaper-preview[data-pattern="7"]{background-image:repeating-conic-gradient(from 0deg,var(--wallpaper-soft) 0 12.5%,transparent 0 25%);background-size:54px 54px}
 .ayah-wallpaper-preview[data-pattern="9"]{background-image:radial-gradient(circle,var(--wallpaper-soft) 1.5px,transparent 2px);background-size:18px 18px}
+
+
+/* Illustrated Islamic scene previews for the verse wallpaper maker */
+.ayah-wallpaper-preview {
+  background-color:#17233c;
+  background-image:radial-gradient(ellipse at 50% 18%,var(--wallpaper-soft),transparent 42%),linear-gradient(155deg,#17233c,#263653 58%,#111a2c) !important;
+}
+.ayah-wallpaper-preview::before {
+  inset:7% 15% 7% !important;
+  border:2px solid var(--wallpaper-accent) !important;
+  border-bottom-width:1px !important;
+  border-radius:48% 48% 12px 12px !important;
+  opacity:.38 !important;
+}
+.ayah-wallpaper-preview-inner {
+  position:relative;
+  z-index:1;
+  background:linear-gradient(180deg,rgba(10,18,34,.12),rgba(10,18,34,.5));
+  border-radius:44% 44% 14px 14px !important;
+  box-shadow:inset 0 0 0 1px var(--wallpaper-soft),inset 0 0 35px rgba(0,0,0,.12) !important;
+}
+.ayah-wallpaper-preview[data-pattern="0"] {background-image:radial-gradient(ellipse at 50% 22%,var(--wallpaper-soft),transparent 45%),linear-gradient(90deg,transparent 15%,var(--wallpaper-soft) 15.5%,transparent 16%,transparent 84%,var(--wallpaper-soft) 84.5%,transparent 85%),linear-gradient(155deg,#17233c,#423568,#111a2c) !important}
+.ayah-wallpaper-preview[data-pattern="1"] {background-image:radial-gradient(ellipse at 50% 80%,var(--wallpaper-soft),transparent 36%),linear-gradient(155deg,#283d57,#786c67,#302b37) !important}
+.ayah-wallpaper-preview[data-pattern="2"] {background-image:radial-gradient(ellipse at 50% 78%,rgba(120,174,129,.22),transparent 40%),radial-gradient(circle at 20% 24%,var(--wallpaper-soft),transparent 18%),linear-gradient(155deg,#123c36,#315e50,#142c32) !important}
+.ayah-wallpaper-preview[data-pattern="3"] {background-image:radial-gradient(ellipse at 15% 80%,var(--wallpaper-soft),transparent 24%),radial-gradient(ellipse at 85% 70%,var(--wallpaper-soft),transparent 25%),linear-gradient(155deg,#6b503c,#a17a58,#39332f) !important}
+.ayah-wallpaper-preview[data-pattern="4"] {background-image:radial-gradient(ellipse at 50% 35%,var(--wallpaper-soft),transparent 30%),linear-gradient(180deg,#6c4c61,#34283e 70%,#181d30) !important}
+.ayah-wallpaper-preview[data-pattern="5"] {background-image:radial-gradient(ellipse at 50% 30%,var(--wallpaper-soft),transparent 38%),linear-gradient(155deg,#285b72,#327b7b,#172e46) !important}
+.ayah-wallpaper-preview[data-pattern="6"] {background-image:radial-gradient(ellipse at 50% 85%,var(--wallpaper-soft),transparent 32%),linear-gradient(155deg,#5a334d,#8d6372,#382d40) !important}
+.ayah-wallpaper-preview[data-pattern="7"] {background-image:radial-gradient(circle at 78% 20%,var(--wallpaper-accent) 0 3%,transparent 3.5%),radial-gradient(ellipse at 50% 20%,var(--wallpaper-soft),transparent 38%),linear-gradient(155deg,#13284b,#29476d,#101a34) !important}
+.ayah-wallpaper-preview[data-pattern="8"] {background-image:radial-gradient(ellipse at 50% 72%,var(--wallpaper-soft),transparent 35%),linear-gradient(155deg,#61492f,#92704a,#30271f) !important}
+.ayah-wallpaper-preview[data-pattern="9"] {background-image:radial-gradient(circle at 50% 20%,var(--wallpaper-soft),transparent 28%),linear-gradient(155deg,#d6c5a6,#b59b76,#74634f) !important}
