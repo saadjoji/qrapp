@@ -6793,3 +6793,25 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
     .qibla-start-btn {min-height:52px;margin-bottom:8px}
     .qibla-compass {width:min(78vw,300px)}
 }
+
+
+/* Rotating Qibla pointer shaped as a person standing in prayer */
+.qibla-needle {
+    width:52px;
+    height:78%;
+    pointer-events:none;
+}
+.qibla-praying-person {
+    position:absolute;
+    width:46px;
+    height:76px;
+    left:50%;
+    top:50%;
+    display:block;
+    overflow:visible;
+    color:#6033D2;
+    transform:translate(-50%,-50%);
+    filter:drop-shadow(0 3px 5px rgba(54,35,112,.25));
+}
+[data-theme="dark"] .qibla-praying-person,
+[data-theme="amoled"] .qibla-praying-person {color:#bba6ff}
