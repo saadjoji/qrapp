@@ -7259,3 +7259,83 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
     .prayer-hero-unified .prayer-countdown-info,
     .prayer-hero-unified .prayer-live-clock { min-height: 78px; }
 }
+
+
+/* Compact five daily prayer time tiles */
+.prayer-times-location-panel .prayer-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: .45rem;
+    margin: 0;
+}
+.prayer-times-location-panel .prayer-grid > .prayer-card,
+.prayer-times-location-panel .prayer-card {
+    min-width: 0;
+    padding: .65rem .25rem;
+    border-radius: 12px;
+    text-align: center;
+}
+.prayer-times-location-panel .prayer-card::after {
+    width: 28px;
+    height: 28px;
+    inset-block-start: 5px;
+    inset-inline-end: 5px;
+    opacity: .35;
+}
+.prayer-times-location-panel .prayer-card-icon {
+    width: 28px;
+    height: 28px;
+    margin: 0 auto .25rem;
+    border-radius: 9px;
+}
+.prayer-times-location-panel .prayer-card-icon svg {
+    width: 16px;
+    height: 16px;
+}
+.prayer-times-location-panel .prayer-card-name {
+    margin: 0 0 .15rem;
+    font-size: .72rem;
+    line-height: 1.25;
+}
+.prayer-times-location-panel .prayer-card-time {
+    margin-top: .15rem;
+    font-size: .98rem;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+.prayer-times-location-panel .prayer-card--active {
+    transform: none;
+    border-width: 1px;
+}
+@media (max-width: 600px) {
+    .prayer-times-location-panel .prayer-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: .3rem;
+    }
+    .prayer-times-location-panel .prayer-card {
+        padding: .5rem .12rem;
+        border-radius: 10px;
+    }
+    .prayer-times-location-panel .prayer-card-icon {
+        width: 23px;
+        height: 23px;
+        margin-bottom: .18rem;
+        border-radius: 7px;
+    }
+    .prayer-times-location-panel .prayer-card-icon svg {
+        width: 14px;
+        height: 14px;
+    }
+    .prayer-times-location-panel .prayer-card-name {
+        font-size: .62rem;
+    }
+    .prayer-times-location-panel .prayer-card-time {
+        font-size: clamp(.7rem, 3.1vw, .84rem);
+        letter-spacing: -.02em;
+    }
+}
+@media (max-width: 360px) {
+    .prayer-times-location-panel .prayer-grid { gap: .22rem; }
+    .prayer-times-location-panel .prayer-card { padding: .42rem .06rem; }
+    .prayer-times-location-panel .prayer-card-name { font-size: .57rem; }
+    .prayer-times-location-panel .prayer-card-time { font-size: .68rem; }
+}
