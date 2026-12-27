@@ -1496,7 +1496,7 @@ document.addEventListener('DOMContentLoaded', () => {
             navigator.geolocation.getCurrentPosition(
                 async (pos) => {
                     await updateCityName(pos.coords.latitude, pos.coords.longitude);
-                    fetchPrayerAPI(`https://api.aladhan.com/v1/timings?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&method=5`);
+                    fetchPrayerAPI(`https://api.aladhan.com/v1/timings?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&method=19`);
                 },
                 (err) => {
                     if (locationStatus) locationStatus.textContent = 'تعذر تحديد الموقع تلقائياً. نعرض مواقيت المدينة المحفوظة.';
@@ -1529,7 +1529,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 localStorage.setItem('prayer_lat', String(lat));
                 localStorage.setItem('prayer_lon', String(lon));
                 await updateCityName(lat, lon);
-                fetchPrayerAPI(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=5`);
+                fetchPrayerAPI(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=19`);
             }, () => {}, { enableHighAccuracy: false, maximumAge: 600000, timeout: 20000 });
         }
 
