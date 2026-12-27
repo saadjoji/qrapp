@@ -9937,3 +9937,64 @@ button:active svg,
   .ayah-wallpaper-tool { padding:14px !important; border-radius:18px !important; }
   #view-qibla .qibla-intro-card { border-radius:17px !important; }
 }
+
+
+/* Side-by-side Quran features: verse wallpaper and recitation shortcut */
+.quran-feature-pair {
+  display:grid;
+  grid-template-columns:minmax(0,1.35fr) minmax(230px,.65fr);
+  align-items:stretch;
+  gap:14px;
+  margin:18px 0 28px;
+}
+.quran-feature-pair > .ayah-wallpaper-tool {
+  min-width:0;
+  height:100%;
+  margin:0 !important;
+}
+.quran-feature-pair > .tasmee-quick-card {
+  width:100%;
+  min-width:0;
+  min-height:100%;
+  display:flex !important;
+  flex-direction:column;
+  align-items:flex-start !important;
+  justify-content:center;
+  gap:16px;
+  padding:22px !important;
+  white-space:normal !important;
+  text-align:right;
+  color:var(--text-main) !important;
+  background:var(--glass-bg,rgba(255,255,255,.76)) !important;
+  border:1px solid var(--border-color,rgba(130,145,190,.18)) !important;
+  border-radius:20px !important;
+  box-shadow:var(--shadow-sm,0 6px 20px rgba(30,50,80,.06)) !important;
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+}
+.tasmee-quick-icon {
+  width:54px;height:54px;flex:0 0 54px;
+  display:grid;place-items:center;
+  border-radius:17px;
+  color:var(--primary);
+  background:var(--primary-light,rgba(100,130,190,.10));
+  border:1px solid var(--border-color);
+  font-size:26px;
+}
+.tasmee-quick-copy {display:flex;flex-direction:column;align-items:flex-start;gap:10px;width:100%}
+.tasmee-quick-copy strong {font-size:1.12rem;color:var(--text-main)}
+.tasmee-quick-copy small {font-size:.86rem;line-height:1.9;color:var(--text-muted);font-weight:400}
+.tasmee-quick-action {
+  display:inline-flex;align-items:center;gap:8px;
+  margin-top:5px;padding:9px 14px;
+  border-radius:12px;
+  color:var(--text-inverse,#fff);
+  background:var(--primary);
+  font-size:.84rem;font-weight:800;
+}
+.quran-feature-pair > .tasmee-quick-card:hover {transform:translateY(-2px)}
+@media(max-width:760px) {
+  .quran-feature-pair {grid-template-columns:minmax(0,1fr);gap:12px}
+  .quran-feature-pair > .tasmee-quick-card {min-height:0;padding:17px !important;flex-direction:row;align-items:center !important}
+  .tasmee-quick-copy {gap:6px}
+}
