@@ -530,7 +530,32 @@
                 <div class="adhan-settings-card glass-card">
                     <h3>إعدادات الأذان والتنبيه</h3>
                     <label class="adhan-switch-row" for="adhanAutoToggle"><span><b>تشغيل الأذان عند دخول الوقت</b><small>يعمل عندما يكون التطبيق مفتوحاً.</small></span><input type="checkbox" id="adhanAutoToggle"></label>
-                    <label class="adhan-switch-row" for="adhanNotifyToggle"><span><b>إشعار عند دخول وقت الصلاة</b><small>يتطلب السماح بإشعارات المتصفح.</small></span><input type="checkbox" id="adhanNotifyToggle"></label>
+                    <input type="checkbox" id="adhanNotifyToggle" hidden>
+                    <div class="adhan-notify-card" id="adhanNotifyCard">
+                        <div class="adhan-notify-icon" aria-hidden="true">
+                            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M24 7a11 11 0 0 0-11 11v6c0 3-1.5 5.5-4 8h30c-2.5-2.5-4-5-4-8v-6A11 11 0 0 0 24 7Z"/>
+                                <path d="M19 37a5 5 0 0 0 10 0"/>
+                                <path d="M20 5h8"/>
+                            </svg>
+                        </div>
+                        <div class="adhan-notify-copy">
+                            <span class="adhan-notify-kicker">ابقَ قريباً من مواقيت الصلاة</span>
+                            <h3 id="adhanNotifyTitle">فعّل إشعارات الأذان</h3>
+                            <p id="adhanNotifyDescription">سيصلك تنبيه عند دخول وقت الصلاة حتى عندما لا يكون التطبيق مفتوحاً.</p>
+                            <div class="adhan-notify-state" id="adhanNotifyState"><span class="adhan-state-dot"></span> الإشعارات غير مفعّلة على هذا الجهاز</div>
+                        </div>
+                        <button class="adhan-notify-action" id="btnEnableAdhanNotifications" type="button">
+                            <span id="adhanNotifyButtonText">تفعيل الآن</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+                        </button>
+                    </div>
+                    <div class="adhan-notify-success" id="adhanNotifySuccess" role="status" aria-live="polite" hidden>
+                        <span class="adhan-success-check" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>
+                        </span>
+                        <div><b>تم تفعيل إشعارات الأذان بنجاح</b><small>هذا الجهاز جاهز لاستقبال تنبيهات الصلوات التي اخترتها.</small></div>
+                    </div>
                     <div class="adhan-prayers-title">اختر الصلوات التي تريد التنبيه لها</div>
                     <div class="adhan-prayer-options">
                         <label><input type="checkbox" data-adhan-prayer="Fajr" checked> الفجر</label>
@@ -539,8 +564,7 @@
                         <label><input type="checkbox" data-adhan-prayer="Maghrib" checked> المغرب</label>
                         <label><input type="checkbox" data-adhan-prayer="Isha" checked> العشاء</label>
                     </div>
-                    <button class="btn-secondary" id="btnEnableAdhanNotifications" type="button">تفعيل إشعارات الأذان على هذا الجهاز</button>
-                    <p class="adhan-notice">تشغيل ملف الأذان تلقائياً يعتمد على سماح المتصفح بالصوت. إشعارات الأذان في الخلفية تتطلب تفعيل الاشتراك لهذا الجهاز والسماح بإشعارات المتصفح.</p>
+                    <p class="adhan-notice">يمكنك إيقاف الإشعارات من زر الحالة أعلاه أو من إعدادات المتصفح. تأكد من تحميل مواقيت الصلاة وتحديد موقعك لربط التنبيهات بمواقيتك المحلية.</p>
                 </div>
             </section>
 
