@@ -7033,3 +7033,70 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
     .prayer-agenda-time-name { font-size: .56rem; }
     .prayer-agenda-time strong { font-size: .68rem; }
 }
+
+
+/* Compact prayer hero cards: date, next prayer and live clock */
+.prayer-hero-unified {
+    gap: .75rem !important;
+    padding: 1rem !important;
+    margin-bottom: 1.15rem !important;
+}
+.prayer-hero-unified .prayer-date-card {
+    flex-basis: 235px;
+    min-width: 205px;
+    padding: .8rem .95rem;
+    border-radius: 17px;
+}
+.prayer-date-card-title {
+    font-size: .76rem;
+    margin-bottom: .5rem;
+}
+.prayer-date-card .prayer-date-info { gap: .45rem; }
+.prayer-date-card .prayer-date-hijri { font-size: .94rem; line-height: 1.45; }
+.prayer-date-card .prayer-date-gregorian { font-size: .82rem; line-height: 1.4; }
+.prayer-date-card svg { width: 16px; height: 16px; }
+.prayer-hero-unified .prayer-countdown-info,
+.prayer-hero-unified .prayer-live-clock {
+    min-height: 112px;
+    padding: .75rem .8rem;
+    gap: .3rem;
+    border-radius: 17px;
+}
+.prayer-hero-unified .countdown-label,
+.prayer-hero-unified .prayer-live-clock-label { font-size: .82rem; }
+.prayer-hero-unified .countdown-prayer-name { font-size: 1.55rem; }
+.prayer-hero-unified .countdown-timer,
+.prayer-hero-unified .prayer-live-clock-time { font-size: 1.75rem; line-height: 1.2; }
+.prayer-hero-unified .prayer-live-clock-date { font-size: .72rem; }
+.prayer-hero-unified .prayer-live-clock-icon { width: 28px; height: 28px; border-radius: 9px; }
+@media (max-width: 768px) {
+    .prayer-hero-unified { padding: .8rem !important; gap: .6rem !important; }
+    .prayer-hero-unified .prayer-date-card {
+        width: 100%;
+        flex: 1 1 100%;
+        min-width: 0;
+        padding: .7rem .85rem;
+    }
+    .prayer-hero-unified .prayer-date-card .prayer-date-info {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: .35rem .8rem;
+    }
+    .prayer-date-card-title { margin-bottom: .35rem; }
+    .prayer-date-card .prayer-date-hijri { font-size: .86rem; }
+    .prayer-date-card .prayer-date-gregorian { font-size: .76rem; }
+    .prayer-hero-unified .prayer-countdown-info,
+    .prayer-hero-unified .prayer-live-clock {
+        min-height: 98px;
+        padding: .6rem .4rem;
+        gap: .25rem;
+    }
+    .prayer-hero-unified .countdown-label,
+    .prayer-hero-unified .prayer-live-clock-label { font-size: .72rem; }
+    .prayer-hero-unified .countdown-prayer-name { font-size: 1.28rem; }
+    .prayer-hero-unified .countdown-timer,
+    .prayer-hero-unified .prayer-live-clock-time { font-size: clamp(1.15rem, 5vw, 1.5rem); }
+    .prayer-hero-unified .prayer-live-clock-icon { width: 24px; height: 24px; }
+}
