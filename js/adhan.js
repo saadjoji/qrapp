@@ -151,17 +151,18 @@
     const alertKey='noor-adhan-alert:'+dayKey+':'+prayerId;
     try{
       if(localStorage.getItem(alertKey)==='1')return;
-      let delivered=false;
+      let attempted=false;
       if(localStorage.getItem(KEYS.auto)==='1'&&!document.hidden){
+        attempted=true;
         try{
           audio.currentTime=0;
           await audio.play();
-          delivered=true;
         }catch(error){
           status('حان وقت صلاة '+prayerName+'؛ لم يسمح المتصفح بالتشغيل التلقائي. اضغط استمع للأذان مرة واحدة.');
         }
       }
       if(localStorage.getItem(KEYS.notify)==='1'&&'Notification' in window&&Notification.permission==='granted'){
+        attempted=true;
         try{
           const options={body:'حيّ على الصلاة، حيّ على الفلاح',icon:'./icons/icon-192.png',tag:alertKey};
           if('serviceWorker' in navigator){
@@ -170,12 +171,11 @@
           }else{
             new Notification('حان وقت صلاة '+prayerName,options);
           }
-          delivered=true;
         }catch(error){
           console.warn('[نور القرآن] تعذر إرسال إشعار الصلاة:',error);
         }
       }
-      if(delivered)localStorage.setItem(alertKey,'1');
+      if(attempted)localStorage.setItem(alertKey,'1');
     }finally{
       alertBusy=false;
     }
