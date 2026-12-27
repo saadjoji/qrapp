@@ -971,7 +971,7 @@
                     <div class="ayah-wallpaper-controls">
                         <label>السورة<select id="wallpaperSurah"><option value="">جاري تحميل السور...</option></select></label>
                         <label>الآية<select id="wallpaperAyah" disabled><option value="">اختر السورة أولاً</option></select></label>
-                        <label>الزخرفة الإسلامية<select id="wallpaperTheme"><option value="midnight">١. نجوم هندسية بنفسجية</option><option value="dawn">٢. أقواس أندلسية</option><option value="emerald">٣. أرابيسك زمردي</option><option value="sand">٤. نقوش مغربية رملية</option><option value="royal">٥. زخرفة عثمانية</option><option value="teal">٦. فسيفساء فيروزية</option><option value="rose">٧. ورود إسلامية</option><option value="navy">٨. هندسة زرقاء</option><option value="gold">٩. إطار مشربية ذهبي</option><option value="ivory">١٠. زخرفة عاجية هادئة</option></select></label>
+                        <label>الزخرفة الإسلامية<select id="wallpaperTheme"><option value="midnight">١. محراب إسلامي مزخرف</option><option value="dawn">٢. رجل يدعو على سجادة</option><option value="emerald">٣. شباب يقرؤون القرآن في حديقة</option><option value="sand">٤. عصافير وأغصان مزهرة</option><option value="royal">٥. مسجد وقت الغروب</option><option value="teal">٦. طفل يقرأ القرآن</option><option value="rose">٧. سجادة ومصحف ومسبحة</option><option value="navy">٨. هلال وفوانيس ونجوم</option><option value="gold">٩. فناء أندلسي ونافورة</option><option value="ivory">١٠. فجر هادئ وطيور</option></select></label>
                     </div>
                     <div id="ayahWallpaperPreview" class="ayah-wallpaper-preview" aria-live="polite">
                         <div class="ayah-wallpaper-preview-inner"><span class="ayah-wallpaper-preview-surah">نور القرآن</span><p>اختر آية لتظهر هنا</p><span class="ayah-wallpaper-preview-ref">خلفية من آيات القرآن الكريم</span></div>
@@ -1758,19 +1758,25 @@ document.addEventListener('DOMContentLoaded', () => {
     if(line) lines.push(line);
     return lines;
   }
-  function drawIslamicPattern(ctx, style, color) {
-    ctx.save(); ctx.strokeStyle=color; ctx.fillStyle=color; ctx.globalAlpha=.22; ctx.lineWidth=3;
-    const star=(cx,cy,r,points=8)=>{ctx.beginPath();for(let k=0;k<points*2;k++){const a=-Math.PI/2+k*Math.PI/points,rr=k%2?r*.72:r;const x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;k?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.closePath();ctx.stroke();};
-    for(let y=110;y<1920;y+=190) for(let x=90;x<1080;x+=190){
-      const cx=x+(Math.floor(y/190)%2)*75, cy=y;
-      ctx.beginPath();
-      if(style===0||style===5||style===7){star(cx,cy,58,8);star(cx,cy,34,8);ctx.arc(cx,cy,15,0,Math.PI*2);ctx.stroke();}
-      else if(style===1||style===4){ctx.moveTo(cx-55,cy+55);ctx.quadraticCurveTo(cx-55,cy-55,cx,cy-65);ctx.quadraticCurveTo(cx+55,cy-55,cx+55,cy+55);ctx.stroke();ctx.beginPath();ctx.arc(cx,cy,35,Math.PI,0);ctx.stroke();}
-      else if(style===2||style===6){for(let k=0;k<8;k++){const a=k*Math.PI/4;ctx.beginPath();ctx.ellipse(cx+Math.cos(a)*22,cy+Math.sin(a)*22,17,34,a,0,Math.PI*2);ctx.stroke();}ctx.beginPath();ctx.arc(cx,cy,12,0,Math.PI*2);ctx.stroke();}
-      else if(style===3||style===8){ctx.rect(cx-48,cy-48,96,96);ctx.moveTo(cx-48,cy);ctx.lineTo(cx+48,cy);ctx.moveTo(cx,cy-48);ctx.lineTo(cx,cy+48);ctx.moveTo(cx-48,cy-48);ctx.lineTo(cx+48,cy+48);ctx.moveTo(cx+48,cy-48);ctx.lineTo(cx-48,cy+48);ctx.stroke();}
-      else {star(cx,cy,62,8);ctx.beginPath();ctx.arc(cx,cy,48,0,Math.PI*2);ctx.arc(cx,cy,25,0,Math.PI*2);ctx.stroke();}
-    }
-    ctx.globalAlpha=.5;ctx.lineWidth=5;roundedRect(ctx,34,34,1012,1852,44);ctx.restore();
+  function drawScene(ctx, style, color) {
+    ctx.save(); ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=5; ctx.lineCap='round'; ctx.lineJoin='round';
+    ctx.globalAlpha=.62;
+    const line=(x1,y1,x2,y2)=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();};
+    const arch=(x,y,w,h)=>{ctx.beginPath();ctx.moveTo(x,y+h);ctx.lineTo(x,y+h*.38);ctx.quadraticCurveTo(x,y,x+w/2,y);ctx.quadraticCurveTo(x+w,y,x+w,y+h*.38);ctx.lineTo(x+w,y+h);ctx.stroke();};
+    const bird=(x,y,z=1)=>{ctx.beginPath();ctx.moveTo(x-24*z,y);ctx.quadraticCurveTo(x-12*z,y-17*z,x,z);ctx.quadraticCurveTo(x+12*z,y-17*z,x+24*z,y);ctx.stroke();};
+    const plant=(x,y,z=1)=>{line(x,y,x,y-100*z);for(let k=0;k<4;k++){const yy=y-22*z-k*20*z;ctx.beginPath();ctx.ellipse(x-17*z,yy,11*z,5*z,-.55,0,Math.PI*2);ctx.ellipse(x+17*z,yy-8*z,11*z,5*z,.55,0,Math.PI*2);ctx.stroke();}};
+    const person=(x,y,z=1)=>{ctx.beginPath();ctx.arc(x,y-70*z,17*z,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(x,y-52*z);ctx.quadraticCurveTo(x-25*z,y-20*z,x-32*z,y);ctx.moveTo(x,y-52*z);ctx.quadraticCurveTo(x+25*z,y-20*z,x+32*z,y);ctx.stroke();};
+    if(style===0){arch(260,190,560,1280);arch(315,250,450,1160);for(let x=360;x<760;x+=100){bird(x,500,1.1);}ctx.beginPath();ctx.arc(540,780,180,Math.PI,0);ctx.stroke();}
+    else if(style===1){ctx.beginPath();ctx.ellipse(540,1510,270,90,0,0,Math.PI*2);ctx.stroke();person(540,1370,1.8);line(500,1310,430,1240);line(580,1310,650,1240);for(let x=280;x<800;x+=130)bird(x,480+(x%3)*35,1.1);}
+    else if(style===2){person(360,1450,1.25);person(540,1450,1.25);person(720,1450,1.25);ctx.beginPath();ctx.ellipse(540,1510,330,75,0,0,Math.PI*2);ctx.stroke();plant(170,1450,.9);plant(900,1450,.9);for(let x=280;x<850;x+=140)bird(x,420+(x%4)*25,1);}
+    else if(style===3){line(180,1380,900,850);for(let x=300;x<850;x+=170){bird(x,520+(x%3)*35,1.5);}plant(230,1500,1.2);plant(850,1500,1.2);for(let x=340;x<760;x+=100){ctx.beginPath();ctx.arc(x,1180,24,0,Math.PI*2);ctx.stroke();}}
+    else if(style===4){ctx.beginPath();ctx.moveTo(170,1150);ctx.lineTo(170,620);ctx.quadraticCurveTo(170,500,290,500);ctx.lineTo(790,500);ctx.quadraticCurveTo(910,500,910,620);ctx.lineTo(910,1150);ctx.stroke();ctx.fillRect(490,330,100,170);ctx.beginPath();ctx.arc(540,330,50,Math.PI,0);ctx.stroke();ctx.fillRect(410,440,260,35);for(let x=300;x<=780;x+=240){ctx.beginPath();ctx.arc(x,650,65,Math.PI,0);ctx.stroke();}bird(780,270,1.4);}
+    else if(style===5){arch(300,240,480,1120);person(540,1390,1.5);ctx.beginPath();ctx.ellipse(540,1480,210,55,0,0,Math.PI*2);ctx.stroke();for(let x=390;x<700;x+=100)bird(x,480,1);}
+    else if(style===6){ctx.beginPath();ctx.moveTo(280,1420);ctx.lineTo(800,1420);ctx.lineTo(730,1050);ctx.lineTo(350,1050);ctx.closePath();ctx.stroke();arch(390,1080,300,300);ctx.beginPath();ctx.rect(430,780,220,65);ctx.stroke();ctx.beginPath();ctx.arc(730,1330,42,0,Math.PI*2);ctx.stroke();for(let k=0;k<9;k++){const a=k*Math.PI/4;ctx.beginPath();ctx.arc(730+Math.cos(a)*42,1330+Math.sin(a)*42,7,0,Math.PI*2);ctx.stroke();}}
+    else if(style===7){ctx.beginPath();ctx.arc(760,470,125,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(810,420,112,0,Math.PI*2);ctx.stroke();for(let x=300;x<=780;x+=160){line(x,620,x,850);ctx.beginPath();ctx.moveTo(x-30,690);ctx.lineTo(x,650);ctx.lineTo(x+30,690);ctx.stroke();}for(let x=350;x<800;x+=150)bird(x,1030,1.2);}
+    else if(style===8){arch(180,250,720,1250);arch(260,330,560,1170);ctx.beginPath();ctx.ellipse(540,1260,180,48,0,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.ellipse(540,1245,125,30,0,0,Math.PI*2);ctx.stroke();line(540,1100,540,1220);plant(250,1450,.8);plant(830,1450,.8);}
+    else {ctx.beginPath();ctx.arc(760,430,115,0,Math.PI*2);ctx.stroke();for(let x=250;x<850;x+=150)bird(x,580+(x%3)*35,1.35);plant(180,1500,1.25);plant(900,1500,1.25);ctx.beginPath();ctx.moveTo(200,1510);ctx.quadraticCurveTo(540,1400,880,1510);ctx.stroke();}
+    ctx.globalAlpha=.35;ctx.lineWidth=3;arch(80,90,920,1720);ctx.restore();
   }
   async function makeWallpaper() {
     if (!current) return;
@@ -1781,7 +1787,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const gradient=ctx.createLinearGradient(0,0,1080,1920);
     gradient.addColorStop(0,theme.bg[0]); gradient.addColorStop(.54,theme.bg[1]); gradient.addColorStop(1,theme.bg[2]);
     ctx.fillStyle=gradient; ctx.fillRect(0,0,1080,1920);
-    drawIslamicPattern(ctx,theme.pattern,theme.accent);
+    drawScene(ctx,theme.pattern,theme.accent);
     const glow=ctx.createRadialGradient(540,760,40,540,760,850);
     glow.addColorStop(0,theme.soft); glow.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle=glow; ctx.fillRect(0,0,1080,1920);
