@@ -495,7 +495,8 @@
       window.noorOneSignalReady.then(registerPushSubscription).catch(()=>{});
     }
   });
-  window.addEventListener('online',()=>{if(currentVoice)loadVoiceSource(currentVoice);});\n  window.addEventListener('noor-android-resumed',syncNativeAdhanSchedule);
+  window.addEventListener('online',()=>{if(currentVoice)loadVoiceSource(currentVoice);});
+  window.addEventListener('noor-android-resumed',syncNativeAdhanSchedule);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkPrayerTimes();});
   watchOneSignal();
   setVoice(localStorage.getItem(KEYS.voice)||'mansour',false);
