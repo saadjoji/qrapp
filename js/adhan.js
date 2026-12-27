@@ -1,0 +1,480 @@
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const audio = $('adhanAudio');
+  if (!audio) return;
+
+  const AUDIO_CHOICES = [
+    {id:'mansour',name:'منصور الزهراني',url:'https://heq-cdn.b-cdn.net/heq_cdn_assets/adhan/adhan_mansour_zahrani.mp3'},
+    {id:'ahmad',name:'أحمد النفيس',url:'https://heq-cdn.b-cdn.net/heq_cdn_assets/adhan/adhan_ahmad_nafees.mp3'},
+    {id:'hafiz',name:'حافظ مصطفى أوزجان',url:'https://heq-cdn.b-cdn.net/heq_cdn_assets/adhan/adhan_mustafa_ozcan.mp3'},
+    {id:'mishary',name:'مشاري راشد العفاسي',url:'https://heq-cdn.b-cdn.net/heq_cdn_assets/adhan/adhan_alafasy_standard.mp3'}
+  ];
+  const CACHE_NAME='noor-adhan-audio-v1';
+  const KEYS={
+    voice:'noor-adhan-voice-v1',
+    auto:'noor-adhan-auto-v1',
+    notify:'noor-adhan-notify-v1',
+    prayers:'noor-adhan-prayers-v1'
+  };
+  const DEFAULT_PRAYERS=['Fajr','Dhuhr','Asr','Maghrib','Isha'];
+  let currentVoice=null;
+  let objectUrl=null;
+  let alertBusy=false;
+
+  const PUSH_WORKER_URL='https://noor-quran-prayer-push.saadjojidz.workers.dev';
+  let pushSyncBusy=false;
+  let pushListenerReady=false;
+
+  function countryCode(){
+    const value=(localStorage.getItem('prayer_country')||'').trim();
+    if(/^DZ$/i.test(value)||/algeria|الجزائر/i.test(value))return 'DZ';
+    return /^[A-Z]{2}$/i.test(value)?value.toUpperCase():'';
+  }
+  async function registerPushSubscription(OneSignal){
+    if(pushSyncBusy||localStorage.getItem(KEYS.notify)!=='1')return false;
+    const subscription=OneSignal?.User?.PushSubscription;
+    const subscriptionId=subscription?.id;
+    if(!subscriptionId||subscription.optedIn!==true)return false;
+    const latitude=Number(localStorage.getItem('prayer_lat'));
+    const longitude=Number(localStorage.getItem('prayer_lon'));
+    const grid=$('prayerGrid');
+    const timezone=grid?.dataset?.timezone;
+    if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||!timezone){
+      status('تم الاشتراك، لكن يلزم تحميل مواقيت الصلاة وتحديد الموقع أولاً لإكمال ربط الأذان.');
+      return false;
+    }
+    pushSyncBusy=true;
+    try{
+      const response=await fetch(PUSH_WORKER_URL+'/register',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          subscriptionId,
+          latitude,
+          longitude,
+          timezone,
+          countryCode:countryCode(),
+          enabled:true,
+          prayers:selectedPrayers()
+        })
+      });
+      if(!response.ok)throw new Error('Cloudflare registration HTTP '+response.status);
+      status('تم تفعيل إشعارات الأذان لهذا الجهاز بنجاح.');
+      return true;
+    }catch(error){
+      console.error('[نور القرآن] تعذر تسجيل اشتراك الأذان:',error);
+      status('تم الاشتراك في الإشعارات، لكن تعذر ربط الجهاز بخدمة مواقيت الأذان. أعد المحاولة.');
+      return false;
+    }finally{
+      pushSyncBusy=false;
+    }
+  }
+  async function unregisterPushSubscription(OneSignal){
+    const subscriptionId=OneSignal?.User?.PushSubscription?.id;
+    if(subscriptionId){
+      try{
+        await fetch(PUSH_WORKER_URL+'/unregister',{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({subscriptionId})
+        });
+      }catch(error){
+        console.warn('[نور القرآن] تعذر إلغاء تسجيل الجهاز من خدمة الأذان:',error);
+      }
+    }
+    try{await OneSignal?.User?.PushSubscription?.optOut();}catch(error){
+      console.warn('[نور القرآن] تعذر إيقاف اشتراك OneSignal:',error);
+    }
+  }
+  async function waitForSubscriptionId(OneSignal){
+    for(let attempt=0;attempt<20;attempt++){
+      const subscription=OneSignal?.User?.PushSubscription;
+      if(subscription?.id&&subscription.optedIn===true)return subscription.id;
+      await new Promise(resolve=>setTimeout(resolve,500));
+    }
+    return null;
+  }
+  function watchOneSignal(){
+    if(pushListenerReady||!window.noorOneSignalReady)return;
+    pushListenerReady=true;
+    window.noorOneSignalReady.then(async OneSignal=>{
+      const subscription=OneSignal.User.PushSubscription;
+      subscription.addEventListener('change',event=>{
+        if(event?.current?.optedIn&&localStorage.getItem(KEYS.notify)==='1'){
+          registerPushSubscription(OneSignal);
+        }
+      });
+      if(subscription.optedIn===true&&localStorage.getItem(KEYS.notify)==='1'){
+        await registerPushSubscription(OneSignal);
+      }
+    }).catch(error=>{
+      console.error('[نور القرآن] OneSignal غير جاهز:',error);
+    });
+  }
+
+  function status(message){
+    const el=$('adhanAudioStatus');
+    if(el)el.textContent=message;
+  }
+  function getVoice(id){
+    return AUDIO_CHOICES.find(x=>x.id===id)||AUDIO_CHOICES[0];
+  }
+  function selectedPrayers(){
+    try{
+      const saved=JSON.parse(localStorage.getItem(KEYS.prayers)||'null');
+      return Array.isArray(saved)?saved:DEFAULT_PRAYERS;
+    }catch{return DEFAULT_PRAYERS;}
+  }
+  function savePrayers(){
+    const values=[...document.querySelectorAll('[data-adhan-prayer]:checked')].map(el=>el.dataset.adhanPrayer);
+    localStorage.setItem(KEYS.prayers,JSON.stringify(values));
+    if(localStorage.getItem(KEYS.notify)==='1'&&window.noorOneSignalReady){
+      window.noorOneSignalReady.then(registerPushSubscription).catch(()=>{});
+    }
+  }
+  async function loadVoiceSource(voice){
+    try{
+      const cache=await caches.open(CACHE_NAME);
+      const cached=await cache.match(voice.url);
+      if(cached){
+        const blob=await cached.blob();
+        if(objectUrl)URL.revokeObjectURL(objectUrl);
+        objectUrl=URL.createObjectURL(blob);
+        audio.src=objectUrl;
+        audio.load();
+        status('أذان '+voice.name+' محفوظ ويعمل دون إنترنت.');
+        return;
+      }
+    }catch(error){console.warn('[نور القرآن] تعذر قراءة الأذان المحفوظ:',error);}
+    if(audio.getAttribute('src')!==voice.url){
+      audio.src=voice.url;
+      audio.load();
+    }
+    status(navigator.onLine?'جاهز للاستماع. يمكنك تحميله للعمل دون إنترنت.':'الصوت غير محفوظ؛ اتصل بالإنترنت لتحميله.');
+  }
+  function setVoice(id,save=true){
+    currentVoice=getVoice(id);
+    syncNativeAdhanAudio();
+    const select=$('adhanVoiceSelect');
+    if(select)select.value=currentVoice.id;
+    const name=$('adhanSelectedName');
+    if(name)name.textContent=currentVoice.name;
+    if(save)localStorage.setItem(KEYS.voice,currentVoice.id);
+    loadVoiceSource(currentVoice);
+  }
+  async function downloadVoice(){
+    const voice=currentVoice||AUDIO_CHOICES[0];
+    const button=$('btnDownloadAdhan');
+    if(!navigator.onLine){
+      status('يلزم الاتصال بالإنترنت لتحميل الأذان لأول مرة.');
+      return;
+    }
+    if(button){button.disabled=true;button.textContent='جارٍ التحميل…';}
+    status('جارٍ تحميل أذان '+voice.name+' وحفظه في ذاكرة التطبيق…');
+    if(window.NoorAndroid && typeof window.NoorAndroid.cacheAdhanAudio==='function'){
+      try{
+        if(!window.NoorAndroid.isAdhanAudioCached(voice.id)){
+          window.NoorAndroid.cacheAdhanAudio(voice.id,voice.url);
+          let ready=false;
+          for(let i=0;i<120;i++){
+            await new Promise(resolve=>setTimeout(resolve,500));
+            if(window.NoorAndroid.isAdhanAudioCached(voice.id)){ready=true;break;}
+          }
+          if(!ready)throw new Error('Native audio download timed out');
+        }
+        syncNativeAdhanAudio();
+        status('تم حفظ أذان '+voice.name+' داخل ذاكرة التطبيق ويمكن تشغيله دون إنترنت.');
+      }catch(error){
+        console.error('[نور القرآن] فشل حفظ الأذان في ذاكرة الهاتف:',error);
+        status('تعذر حفظ الأذان في ذاكرة الهاتف. أعد المحاولة مع اتصال الإنترنت.');
+      }finally{
+        if(button){button.disabled=false;button.textContent='تحميل للعمل دون إنترنت';}
+      }
+      return;
+    }
+    try{
+      const cache=await caches.open(CACHE_NAME);
+      if(await cache.match(voice.url)){
+        status('أذان '+voice.name+' محفوظ ويعمل دون إنترنت.');
+        return;
+      }
+      const response=await fetch(voice.url,{mode:'cors',cache:'no-store'});
+      if(!response.ok)throw new Error('HTTP '+response.status);
+      const blob=await response.blob();
+      if(!blob.size)throw new Error('Empty audio file');
+      await cache.put(voice.url,new Response(blob,{headers:{'Content-Type':response.headers.get('Content-Type')||'audio/mpeg'}}));
+      await loadVoiceSource(voice);
+      status('تم تحميل أذان '+voice.name+' وحفظه للعمل دون إنترنت.');
+    }catch(error){
+      console.error('[نور القرآن] فشل تحميل الأذان:',error);
+      status('تعذر تحميل الملف من المصدر حالياً. يمكنك الاستماع إليه عبر الإنترنت.');
+    }finally{
+      if(button){button.disabled=false;button.textContent='تحميل للعمل دون إنترنت';}
+    }
+  }
+  async function playAdhan(){
+    try{
+      audio.currentTime=0;
+      await audio.play();
+      status('يتم الآن تشغيل أذان '+(currentVoice?currentVoice.name:'المؤذن المختار')+'.');
+    }catch(error){
+      status('تعذر تشغيل الصوت. تحقق من الإنترنت أو اضغط تحميل أولاً.');
+    }
+  }
+  function renderNotificationState(showSuccess=false){
+    const enabled=localStorage.getItem(KEYS.notify)==='1';
+    const card=$('adhanNotifyCard');
+    const title=$('adhanNotifyTitle');
+    const description=$('adhanNotifyDescription');
+    const state=$('adhanNotifyState');
+    const buttonText=$('adhanNotifyButtonText');
+    const success=$('adhanNotifySuccess');
+    if(card)card.classList.toggle('is-enabled',enabled);
+    if(title)title.textContent=enabled?'إشعارات الأذان مفعّلة':'فعّل إشعارات الأذان';
+    if(description)description.textContent=enabled?'ستصلك تنبيهات الصلوات التي اخترتها على هذا الجهاز.':'سيصلك تنبيه عند دخول وقت الصلاة حتى عندما لا يكون التطبيق مفتوحاً.';
+    if(state)state.innerHTML=enabled?'<span class="adhan-state-dot"></span> الإشعارات مفعّلة على هذا الجهاز':'<span class="adhan-state-dot"></span> الإشعارات غير مفعّلة على هذا الجهاز';
+    if(buttonText)buttonText.textContent=enabled?'إيقاف الإشعارات':'تفعيل الآن';
+    if(success)success.hidden=!(enabled&&showSuccess);
+  }
+  function syncControls(){
+    $('adhanAutoToggle').checked=localStorage.getItem(KEYS.auto)==='1';
+    $('adhanNotifyToggle').checked=localStorage.getItem(KEYS.notify)==='1';
+    renderNotificationState(false);
+    const selected=selectedPrayers();
+    document.querySelectorAll('[data-adhan-prayer]').forEach(el=>{
+      el.checked=selected.includes(el.dataset.adhanPrayer);
+    });
+  }
+  async function enableNotifications(){
+    if(window.NoorAndroid?.requestNotificationPermission){
+      try{
+        if(window.NoorAndroid.hasNotificationPermission()){
+          localStorage.setItem(KEYS.notify,'1');
+          $('adhanNotifyToggle').checked=true;
+          renderNotificationState(true);
+          status('إذن إشعارات أندرويد مفعّل على هذا الجهاز.');
+          return true;
+        }
+        const granted=await new Promise(resolve=>{
+          let finished=false;
+          const done=value=>{if(finished)return;finished=true;window.removeEventListener('noor-android-notification-permission',handler);resolve(value);};
+          const handler=event=>done(event?.detail?.granted===true);
+          window.addEventListener('noor-android-notification-permission',handler,{once:true});
+          window.NoorAndroid.requestNotificationPermission();
+          setTimeout(()=>done(false),30000);
+        });
+        if(!granted){
+          localStorage.setItem(KEYS.notify,'0');
+          $('adhanNotifyToggle').checked=false;
+          renderNotificationState(false);
+          status('إذن الإشعارات غير ممنوح. فعّله من إعدادات تطبيق نور القرآن في الهاتف.');
+          return false;
+        }
+        localStorage.setItem(KEYS.notify,'1');
+        $('adhanNotifyToggle').checked=true;
+        renderNotificationState(true);
+        status('تم تفعيل إذن إشعارات الأذان على هذا الهاتف.');
+        return true;
+      }catch(error){
+        console.error('[نور القرآن] تعذر طلب إذن إشعارات أندرويد:',error);
+        status('تعذر طلب إذن الإشعارات من أندرويد.');
+        return false;
+      }
+    }
+    if(!window.noorOneSignalReady){
+      status('خدمة الإشعارات لم تجهز بعد. أعد المحاولة بعد لحظات.');
+      return false;
+    }
+    try{
+      const OneSignal=await window.noorOneSignalReady;
+      if(!OneSignal.Notifications.isPushSupported()){
+        status('إشعارات Push غير مدعومة في هذا المتصفح أو هذا الوضع.');
+        return false;
+      }
+      await OneSignal.Notifications.requestPermission();
+      if(!OneSignal.Notifications.permission){
+        status('لم يتم منح إذن الإشعارات. يمكنك تفعيله من إعدادات المتصفح.');
+        return false;
+      }
+      await OneSignal.User.PushSubscription.optIn();
+      const subscriptionId=await waitForSubscriptionId(OneSignal);
+      if(!subscriptionId){
+        status('تم السماح بالإشعارات، لكن لم يصل اشتراك الجهاز من OneSignal بعد. أعد المحاولة.');
+        return false;
+      }
+      $('adhanNotifyToggle').checked=true;
+      localStorage.setItem(KEYS.notify,'1');
+      const registered=await registerPushSubscription(OneSignal);
+      if(!registered){
+        localStorage.setItem(KEYS.notify,'0');
+        $('adhanNotifyToggle').checked=false;
+        renderNotificationState(false);
+        return false;
+      }
+      renderNotificationState(true);
+      status('تم تفعيل إشعارات الأذان بنجاح على هذا الجهاز.');
+      return true;
+    }catch(error){
+      console.error('[نور القرآن] فشل تفعيل إشعارات Push:',error);
+      status('تعذر تفعيل إشعارات الأذان. تحقق من الاتصال ثم أعد المحاولة.');
+      return false;
+    }
+  }
+  function getTimeParts(timeZone){
+    const parts=new Intl.DateTimeFormat('en-GB',{
+      timeZone:timeZone||undefined,year:'numeric',month:'2-digit',day:'2-digit',
+      hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'
+    }).formatToParts(new Date());
+    const out={};
+    parts.forEach(p=>{if(p.type!=='literal')out[p.type]=p.value;});
+    return out;
+  }
+  async function deliverPrayerAlert(prayerId,prayerName,dayKey){
+    if(alertBusy)return;
+    alertBusy=true;
+    const alertKey='noor-adhan-alert:'+dayKey+':'+prayerId;
+    try{
+      if(localStorage.getItem(alertKey)==='1')return;
+      let attempted=false;
+      if(localStorage.getItem(KEYS.auto)==='1'&&!document.hidden){
+        attempted=true;
+        try{
+          audio.currentTime=0;
+          await audio.play();
+        }catch(error){
+          status('حان وقت صلاة '+prayerName+'؛ لم يسمح المتصفح بالتشغيل التلقائي. اضغط استمع للأذان مرة واحدة.');
+        }
+      }
+      if(localStorage.getItem(KEYS.notify)==='1'&&'Notification' in window&&Notification.permission==='granted'){
+        attempted=true;
+        try{
+          const options={body:'حيّ على الصلاة، حيّ على الفلاح',icon:'./icons/icon-192.png',tag:alertKey};
+          if('serviceWorker' in navigator){
+            const registration=await navigator.serviceWorker.ready;
+            await registration.showNotification('حان وقت صلاة '+prayerName,options);
+          }else{
+            new Notification('حان وقت صلاة '+prayerName,options);
+          }
+        }catch(error){
+          console.warn('[نور القرآن] تعذر إرسال إشعار الصلاة:',error);
+        }
+      }
+      if(attempted)localStorage.setItem(alertKey,'1');
+    }finally{
+      alertBusy=false;
+    }
+  }
+  function zonedPrayerTimestamp(year,month,day,hour,minute,timeZone){
+    const utc=Date.UTC(year,month-1,day,hour,minute,0);
+    const parts=new Intl.DateTimeFormat('en-GB',{
+      timeZone,year:'numeric',month:'2-digit',day:'2-digit',
+      hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'
+    }).formatToParts(new Date(utc));
+    const p={};parts.forEach(x=>{if(x.type!=='literal')p[x.type]=Number(x.value);});
+    const represented=Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second);
+    return utc-(represented-utc);
+  }
+  function syncNativeAdhanAudio(){
+    if(!window.NoorAndroid?.setAdhanAudio||!currentVoice)return;
+    try{window.NoorAndroid.setAdhanAudio(currentVoice.id,currentVoice.url);}catch(error){
+      console.warn('[نور القرآن] تعذر مزامنة صوت الأذان مع Android:',error);
+    }
+  }
+  function syncNativeAdhanSchedule(){
+    if(!window.NoorAndroid?.schedulePrayerAlarms)return;
+    const grid=$('prayerGrid');
+    if(!grid||!grid.dataset.timezone)return;
+    const items=[];
+    if(localStorage.getItem(KEYS.auto)==='1'){
+      let today;
+      try{today=getTimeParts(grid.dataset.timezone);}catch{return;}
+      const selected=new Set(selectedPrayers());
+      const cards=[...grid.querySelectorAll('.prayer-card[data-prayer-id][data-prayer-time]')];
+      for(let offset=0;offset<30;offset++){
+        const date=new Date(Date.UTC(Number(today.year),Number(today.month)-1,Number(today.day)+offset));
+        const y=date.getUTCFullYear(),m=date.getUTCMonth()+1,d=date.getUTCDate();
+        for(const card of cards){
+          const id=card.dataset.prayerId;
+          const time=card.dataset.prayerTime;
+          if(!selected.has(id)||id==='Sunrise'||!/^\\d{1,2}:\\d{2}$/.test(time))continue;
+          const [hour,minute]=time.split(':').map(Number);
+          const timestamp=zonedPrayerTimestamp(y,m,d,hour,minute,grid.dataset.timezone);
+          if(timestamp>Date.now()+5000){
+            items.push({timestamp,prayerId:id,prayerName:card.querySelector('.prayer-card-name')?.textContent||id});
+          }
+        }
+      }
+    }
+    try{window.NoorAndroid.schedulePrayerAlarms(JSON.stringify(items));}catch(error){
+      console.warn('[نور القرآن] تعذر مزامنة مواقيت الأذان مع Android:',error);
+    }
+  }
+
+  function checkPrayerTimes(){
+    const grid=$('prayerGrid');
+    if(!grid||!grid.dataset.timezone)return;
+    let now;
+    try{now=getTimeParts(grid.dataset.timezone);}catch{return;}
+    const current=now.hour+':'+now.minute;
+    const selected=new Set(selectedPrayers());
+    const cards=[...grid.querySelectorAll('.prayer-card[data-prayer-id][data-prayer-time]')];
+    for(const card of cards){
+      const id=card.dataset.prayerId;
+      if(!selected.has(id)||id==='Sunrise'||card.dataset.prayerTime!==current)continue;
+      deliverPrayerAlert(id,card.querySelector('.prayer-card-name')?.textContent||id,now.year+'-'+now.month+'-'+now.day);
+    }
+  }
+
+  $('btnPlayAdhan').addEventListener('click',playAdhan);
+  $('btnStopAdhan').addEventListener('click',()=>{
+    try{window.NoorAndroid?.stopAdhan?.();}catch(error){}
+    audio.pause();
+    audio.currentTime=0;
+    status('تم إيقاف الأذان.');
+  });
+  $('btnDownloadAdhan').addEventListener('click',downloadVoice);
+  $('adhanVoiceSelect').addEventListener('change',event=>setVoice(event.target.value));
+  $('adhanAutoToggle').addEventListener('change',event=>{
+    localStorage.setItem(KEYS.auto,event.target.checked?'1':'0');
+    if(event.target.checked){try{window.NoorAndroid?.requestExactAlarmPermission?.();}catch(error){}}
+    syncNativeAdhanSchedule();
+  });
+  $('adhanNotifyToggle').addEventListener('change',async event=>{
+    if(event.target.checked){
+      await enableNotifications();
+    }else{
+      localStorage.setItem(KEYS.notify,'0');
+      if(window.noorOneSignalReady){
+        window.noorOneSignalReady.then(unregisterPushSubscription).catch(()=>{});
+      }
+    }
+  });
+  document.querySelectorAll('[data-adhan-prayer]').forEach(el=>el.addEventListener('change',()=>{savePrayers();syncNativeAdhanSchedule();}));
+  $('btnEnableAdhanNotifications').addEventListener('click',async()=>{
+    if(localStorage.getItem(KEYS.notify)==='1'){
+      localStorage.setItem(KEYS.notify,'0');
+      $('adhanNotifyToggle').checked=false;
+      renderNotificationState(false);
+      if(window.noorOneSignalReady)window.noorOneSignalReady.then(unregisterPushSubscription).catch(()=>{});
+      status('تم إيقاف إشعارات الأذان على هذا الجهاز.');
+      return;
+    }
+    await enableNotifications();
+  });
+  window.addEventListener('noor-prayer-times-updated',()=>{
+    checkPrayerTimes();
+    syncNativeAdhanSchedule();
+    if(localStorage.getItem(KEYS.notify)==='1'&&window.noorOneSignalReady){
+      window.noorOneSignalReady.then(registerPushSubscription).catch(()=>{});
+    }
+  });
+  window.addEventListener('online',()=>{if(currentVoice)loadVoiceSource(currentVoice);});\n  window.addEventListener('noor-android-resumed',syncNativeAdhanSchedule);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkPrayerTimes();});
+  watchOneSignal();
+  setVoice(localStorage.getItem(KEYS.voice)||'mansour',false);
+  syncControls();
+  syncNativeAdhanSchedule();
+  setInterval(checkPrayerTimes,5000);
+  checkPrayerTimes();
+})();
