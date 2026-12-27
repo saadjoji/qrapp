@@ -5830,3 +5830,198 @@ select, textarea {
         box-shadow: var(--shadow-sm);
     }
 }
+
+
+/* =========================================================
+   DASHBOARD POLISH — home, navigation and feature cards
+   ========================================================= */
+.main-content {
+    padding: clamp(1rem, 2.2vw, 2.25rem) clamp(1rem, 2.8vw, 2.75rem);
+}
+.view-section {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+}
+.section-header {
+    margin-bottom: 1.35rem;
+    padding-bottom: .85rem;
+    border-bottom: 1px solid var(--border-color);
+}
+.section-header h2 {
+    font-size: clamp(1.45rem, 2vw, 1.85rem);
+    font-weight: 800;
+    letter-spacing: -.025em;
+}
+.sidebar {
+    width: 270px;
+    padding: 1.6rem 1.15rem;
+    box-shadow: 8px 0 30px rgba(34,67,112,.035);
+}
+.brand {
+    justify-content: flex-start;
+    padding: .35rem .65rem 1.1rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border-color);
+}
+.brand h1 { font-size: 2rem; }
+.brand-icon,
+.mobile-brand-icon {
+    filter: drop-shadow(0 3px 7px rgba(37,99,235,.20)) !important;
+}
+.nav-links { gap: .38rem; }
+.nav-btn {
+    padding: .82rem 1rem;
+    gap: .85rem;
+    font-size: 1rem;
+    border-radius: .9rem;
+}
+.nav-btn svg { width: 21px; height: 21px; flex-shrink: 0; }
+.nav-btn.active {
+    color: #fff;
+    background: linear-gradient(115deg, #3478ED, #245BD0);
+    box-shadow: 0 7px 18px rgba(37,99,235,.20);
+}
+.nav-btn.active svg { color: #fff; }
+.prayer-hero {
+    border: 1px solid rgba(255,255,255,.20);
+    border-radius: 1.5rem;
+    background: linear-gradient(118deg, #2563EB 0%, #347FEA 55%, #60A5FA 100%);
+    color: #fff;
+    box-shadow: 0 16px 34px rgba(37,99,235,.17);
+    overflow: hidden;
+    position: relative;
+}
+.prayer-hero::after {
+    content: "";
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    left: -90px;
+    top: -150px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.15);
+    box-shadow: 0 0 0 28px rgba(255,255,255,.035), 0 0 0 58px rgba(255,255,255,.025);
+    pointer-events: none;
+}
+.prayer-hero :is(h1,h2,h3,p,span,svg,div) { position: relative; z-index: 1; }
+.prayer-hero :is(.countdown-label,.prayer-date-hijri,.prayer-date-gregorian) {
+    color: rgba(255,255,255,.83);
+}
+.prayer-hero .countdown-prayer-name,
+.prayer-hero .countdown-timer { color: #fff; }
+.prayer-hero .countdown-timer {
+    font-weight: 800;
+    letter-spacing: .035em;
+    text-shadow: 0 2px 10px rgba(0,0,0,.10);
+}
+.prayer-grid {
+    gap: 1rem;
+    margin-block: 1.25rem 1.5rem;
+}
+.prayer-grid > * {
+    border-radius: 1.15rem;
+    border: 1px solid var(--border-color);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-sm);
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+.prayer-grid > *:hover {
+    transform: translateY(-3px);
+    border-color: rgba(96,165,250,.55);
+    box-shadow: var(--shadow-md);
+}
+.nearby-mosque-card,
+.prayer-location-settings,
+.qibla-intro-card,
+.qibla-compass-card,
+.adhan-player-card,
+.adhan-settings-card,
+.adhan-notify-card,
+.hadith-featured,
+.settings-group,
+.zekr-card,
+.plan-card,
+.quote-card,
+.badge-card {
+    border: 1px solid var(--border-color);
+    border-radius: 1.25rem;
+    box-shadow: var(--shadow-sm);
+}
+.nearby-mosque-card,
+.prayer-location-settings { padding: 1.35rem; }
+.nearby-mosque-icon,
+.qibla-kaaba-icon {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 1rem;
+    background: var(--primary-light);
+    color: var(--primary);
+}
+.prayer-location-row { gap: .85rem; }
+.prayer-input-group input,
+.prayer-input-group select {
+    min-height: 46px;
+    border-radius: .8rem;
+}
+.adhan-notify-card {
+    background: linear-gradient(120deg, var(--bg-surface), var(--primary-light));
+    border-color: rgba(96,165,250,.28);
+}
+.adhan-notify-action {
+    border-radius: .85rem;
+}
+.adhan-notify-success {
+    border-radius: 1rem;
+}
+.adhan-player-card,
+.adhan-settings-card { padding: 1.35rem; }
+.qibla-compass-card { padding: 1.5rem; }
+.azkar-tabs {
+    padding: .4rem;
+    border-radius: 1rem;
+    box-shadow: var(--shadow-sm);
+}
+.azkar-tab {
+    border-radius: .8rem;
+    padding: .65rem 1.15rem;
+}
+.azkar-tab.active {
+    background: linear-gradient(120deg, #3478ED, #245BD0);
+    box-shadow: 0 5px 14px rgba(37,99,235,.18);
+}
+.zekr-card {
+    background: var(--bg-surface);
+    border-inline-start: 4px solid var(--primary);
+    padding: 1.6rem;
+}
+.zekr-card:hover { box-shadow: var(--shadow-md); }
+.zekr-virtue { color: var(--primary); }
+.quote-card { background: linear-gradient(135deg, var(--bg-surface), var(--bg-elevated)); }
+.settings-group { background: var(--bg-surface); }
+.global-player {
+    background: var(--glass-bg);
+    border-top-color: var(--border-color);
+    box-shadow: 0 -8px 28px rgba(32,64,108,.07);
+}
+@media (min-width: 1100px) {
+    .prayer-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+    .main-content { padding: 1rem 1rem 1.5rem; }
+    .section-header { margin-bottom: 1rem; }
+}
+@media (max-width: 600px) {
+    .prayer-hero { border-radius: 1.15rem; }
+    .prayer-grid { gap: .7rem; }
+    .nearby-mosque-card,
+    .prayer-location-settings,
+    .adhan-player-card,
+    .adhan-settings-card,
+    .qibla-compass-card { padding: 1rem; }
+    .dashboard-grid { gap: .75rem; }
+    .stat-card { padding: 1rem .7rem; }
+    .stat-value { font-size: 2rem; }
+}
