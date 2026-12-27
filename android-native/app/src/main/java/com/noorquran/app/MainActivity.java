@@ -57,7 +57,7 @@ public class MainActivity extends Activity {
                 AlarmManager alarms = (AlarmManager) getSystemService(ALARM_SERVICE);
                 if (alarms != null && !alarms.canScheduleExactAlarms()) {
                     try {
-                        Intent intent = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse(\"package:\" + getPackageName()));
+                        Intent intent = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName()));
                         startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                     } catch (Exception ignored) { }
                 }
@@ -74,7 +74,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
-        if (webView != null) webView.evaluateJavascript(\"window.dispatchEvent(new Event('noor-android-resumed'));\", null);
+        if (webView != null) webView.evaluateJavascript("window.dispatchEvent(new Event('noor-android-resumed'));", null);
     }
 
     @Override public void onBackPressed() {
