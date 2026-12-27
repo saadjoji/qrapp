@@ -113,6 +113,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const views = document.querySelectorAll('.view-section');
 
     function switchView(targetId) {
+        // Show the persistent audio controls only inside the Quran listening section.
+        document.documentElement.setAttribute('data-active-view', targetId);
         // Sync all buttons containing this target
         allNavBtns.forEach(btn => {
             if (btn.dataset.target === targetId) btn.classList.add('active');
