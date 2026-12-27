@@ -159,11 +159,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-
-        });
-    });
-    renderDailyJourney();
-
     // ==========================================
     // 2b. Mobile "More" Drawer
     // ==========================================
