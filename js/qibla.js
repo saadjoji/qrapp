@@ -36,15 +36,11 @@
     function renderCompass() {
         if (bearing === null) return;
         $('qiblaBearing').textContent = Math.round(bearing) + '°';
-        const needle = $('qiblaNeedle');
-        if (heading === null) {
-            needle.style.transform = 'translate(-50%,-50%) rotate(' + bearing + 'deg)';
-            return;
-        }
-        // Bearing is clockwise from true north; heading is clockwise from the
-        // sensor's north reference. Their difference is the phone-relative angle.
-        const relativeBearing = normalize(bearing - heading);
-        needle.style.transform = 'translate(-50%,-50%) rotate(' + relativeBearing + 'deg)';
+        const ring = $('qiblaCompassRing');
+        const orbit = $('qiblaTargetOrbit');
+        if (ring) ring.style.transform = 'rotate(' + (heading === null ? 0 : -heading) + 'deg)';
+        if (orbit) orbit.style.transform = 'rotate(' + bearing + 'deg)';
+        const relativeBearing = heading === null ? bearing : normalize(bearing - heading);
         updateAlignmentStatus(relativeBearing);
     }
 
