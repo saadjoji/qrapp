@@ -1244,15 +1244,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
         function fetchPrayerAPI(url, requestId = ++prayerRequestSequence) {
             document.getElementById('prayerGrid').innerHTML = '<div class="loading-state">جاري تحميل المواقيت...</div>';
+            const cacheKey = 'noor-prayer-times-v1:' +
+                (localStorage.getItem('prayer_lat') || '') + ':' +
+                (localStorage.getItem('prayer_lon') || '');
+            let usedOfflinePrayerCache = false;
             return fetch(url, { cache: 'no-store' })
                 .then(res => {
                     if (!res.ok) throw new Error('Prayer API HTTP ' + res.status);
                     return res.json();
                 })
+                .catch(networkError => {
+                    const saved = localStorage.getItem(cacheKey);
+                    if (!saved) throw networkError;
+                    usedOfflinePrayerCache = true;
+                    console.warn('[نور القرآن] لا يوجد اتصال؛ سيتم استخدام آخر مواقيت محفوظة.', networkError);
+                    return JSON.parse(saved);
+                })
                 .then(data => {
                     if (requestId !== prayerRequestSequence) return;
                     if (!data || data.code !== 200 || !data.data || !data.data.timings || !data.data.date || !data.data.meta) {
                         throw new Error((data && data.status) || 'Invalid prayer API response');
+                    }
+                    if (!usedOfflinePrayerCache) {
+                        try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch (cacheError) {
+                            console.warn('[نور القرآن] تعذر حفظ المواقيت محلياً:', cacheError);
+                        }
+                    } else if (locationStatus) {
+                        locationStatus.textContent = 'تعرض مواقيت آخر تحديث محفوظة؛ قد تحتاج للاتصال لتحديثها.';
                     }
                     const t = data.data.timings;
                     const d = data.data.date;
