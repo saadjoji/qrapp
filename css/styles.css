@@ -7569,3 +7569,75 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
         font-size: .55rem !important;
     }
 }
+
+
+/* Weekly prayer agenda: one compact seven-day timetable */
+.prayer-agenda-section {
+    margin: .65rem 0 1rem !important;
+    padding: .75rem !important;
+    border: 1px solid rgba(143,116,209,.16);
+    border-radius: 16px;
+    background: rgba(255,255,255,.34);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+.prayer-agenda-heading {
+    align-items: center;
+    margin: 0 0 .55rem !important;
+    gap: .5rem !important;
+}
+.prayer-agenda-eyebrow { display: none !important; }
+.prayer-agenda-heading h3 { font-size: .96rem !important; margin: 0 !important; }
+.prayer-agenda-heading p { font-size: .68rem !important; margin: .1rem 0 0 !important; }
+.prayer-agenda-heading-icon { width: 30px !important; height: 30px !important; font-size: 1rem !important; }
+.prayer-agenda-list { display: block !important; gap: 0 !important; }
+.prayer-agenda-table {
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid rgba(143,116,209,.17);
+    border-radius: 11px;
+    background: rgba(255,255,255,.42);
+}
+.prayer-agenda-row {
+    display: grid;
+    grid-template-columns: minmax(54px, 1.12fr) repeat(5, minmax(0, 1fr));
+    align-items: center;
+    min-height: 34px;
+    border-bottom: 1px solid rgba(110,91,160,.10);
+}
+.prayer-agenda-row:last-child { border-bottom: 0; }
+.prayer-agenda-header-row {
+    min-height: 29px;
+    background: rgba(96,51,210,.09);
+}
+.prayer-agenda-day-cell,
+.prayer-agenda-time-cell {
+    min-width: 0;
+    padding: .28rem .08rem;
+    text-align: center;
+    white-space: nowrap;
+}
+.prayer-agenda-day-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+}
+.prayer-agenda-day-cell strong { font-size: .68rem; line-height: 1.2; }
+.prayer-agenda-day-cell small { color: var(--text-muted); font-size: .58rem; line-height: 1.2; }
+.prayer-agenda-time-cell { font-size: .65rem; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
+.prayer-agenda-column-head { color: var(--primary); font-size: .62rem; font-weight: 800; direction: rtl; }
+.prayer-agenda-loading { padding: .55rem !important; font-size: .75rem; }
+[data-theme="dark"] .prayer-agenda-section,
+[data-theme="amoled"] .prayer-agenda-section { background: rgba(28,24,43,.55); }
+[data-theme="dark"] .prayer-agenda-table,
+[data-theme="amoled"] .prayer-agenda-table { background: rgba(255,255,255,.035); }
+@media (max-width: 380px) {
+    .prayer-agenda-section { padding: .55rem !important; }
+    .prayer-agenda-row { grid-template-columns: minmax(46px, .95fr) repeat(5, minmax(0, 1fr)); min-height: 32px; }
+    .prayer-agenda-day-cell strong { font-size: .62rem; }
+    .prayer-agenda-day-cell small { font-size: .54rem; }
+    .prayer-agenda-time-cell { font-size: .58rem; }
+    .prayer-agenda-column-head { font-size: .55rem; }
+}
