@@ -1502,6 +1502,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (navigator.geolocation && !localStorage.getItem('prayer_city_manual')) {
             navigator.geolocation.getCurrentPosition(
                 async (pos) => {
+                    // Save GPS coordinates before loading timings so Adhan Push
+                    // can register this device with the same precise location.
+                    localStorage.setItem('prayer_lat', String(pos.coords.latitude));
+                    localStorage.setItem('prayer_lon', String(pos.coords.longitude));
                     await updateCityName(pos.coords.latitude, pos.coords.longitude);
                     fetchPrayerAPI(`https://api.aladhan.com/v1/timings?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&method=19`);
                 },
