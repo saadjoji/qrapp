@@ -6025,3 +6025,61 @@ select, textarea {
     .stat-card { padding: 1rem .7rem; }
     .stat-value { font-size: 2rem; }
 }
+
+
+/* HOME DASHBOARD — welcome panel and daily shortcuts */
+.home-dashboard { margin: 0 0 1.55rem; }
+.home-welcome-card {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
+    min-height: 176px; padding: clamp(1.35rem, 3vw, 2.25rem);
+    border: 1px solid rgba(255,255,255,.22); border-radius: 1.5rem;
+    color: #fff; background: linear-gradient(112deg,#1D4ED8 0%,#3478ED 58%,#60A5FA 100%);
+    box-shadow: 0 15px 34px rgba(37,99,235,.15);
+}
+.home-welcome-card::before,.home-welcome-card::after {
+    content: ""; position: absolute; z-index: -1; border: 1px solid rgba(255,255,255,.14);
+    border-radius: 50%; pointer-events: none;
+}
+.home-welcome-card::before { width: 260px; height: 260px; inset-inline-end: -85px; top: -145px; box-shadow: 0 0 0 26px rgba(255,255,255,.035),0 0 0 55px rgba(255,255,255,.025); }
+.home-welcome-card::after { width: 150px; height: 150px; inset-inline-end: 115px; bottom: -115px; }
+.home-welcome-copy { max-width: 720px; }
+.home-welcome-eyebrow { display:inline-flex; margin-bottom:.65rem; color:rgba(255,255,255,.78); font-size:.82rem; font-weight:700; letter-spacing:.02em; }
+.home-welcome-copy h2 { margin:0 0 .55rem; color:#fff; font-size:clamp(1.35rem,2.5vw,2rem); font-weight:800; line-height:1.45; }
+.home-welcome-copy p { max-width:650px; margin:0; color:rgba(255,255,255,.86); font-size:.96rem; line-height:1.9; }
+.home-welcome-mark { flex:0 0 94px; width:94px; height:94px; display:grid; place-items:center; border:1px solid rgba(255,255,255,.22); border-radius:28px; background:rgba(255,255,255,.12); color:#fff; }
+.home-welcome-mark svg { width:66px; height:66px; }
+.home-quick-heading { display:flex; align-items:end; justify-content:space-between; gap:1rem; margin:1.5rem 0 .85rem; }
+.home-quick-heading span { color:var(--primary); font-size:.8rem; font-weight:800; }
+.home-quick-heading h3 { margin:.15rem 0 0; color:var(--text-main); font-size:1.2rem; font-weight:800; }
+.home-quick-heading p { margin:0; color:var(--text-muted); font-size:.84rem; }
+.home-quick-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.85rem; }
+.home-quick-card.nav-btn { width:100%; min-width:0; display:flex; align-items:center; gap:.75rem; padding:1rem; text-align:start; color:var(--text-main); background:var(--bg-surface); border:1px solid var(--border-color); border-radius:1.1rem; box-shadow:var(--shadow-sm); transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease; }
+.home-quick-card.nav-btn:hover { transform:translateY(-3px); border-color:rgba(96,165,250,.6); box-shadow:var(--shadow-md); }
+.home-quick-card.nav-btn.active { color:var(--text-main); background:var(--bg-surface); border-color:var(--border-color); box-shadow:var(--shadow-sm); }
+.home-quick-icon { flex:0 0 46px; width:46px; height:46px; display:grid; place-items:center; border-radius:15px; font-size:1.65rem; font-weight:800; }
+.home-icon-quran { color:#2563EB; background:#DBEAFE; }
+.home-icon-azkar { color:#3976C9; background:#E7F0FC; }
+.home-icon-mushaf { color:#4F72B8; background:#E9EDFA; }
+.home-icon-adhan { color:#2563EB; background:#E5F0FF; }
+.home-quick-text { display:flex; flex:1; min-width:0; flex-direction:column; gap:.2rem; }
+.home-quick-text b { overflow:hidden; color:var(--text-main); font-size:.91rem; font-weight:800; text-overflow:ellipsis; white-space:nowrap; }
+.home-quick-text small { overflow:hidden; color:var(--text-muted); font-size:.73rem; text-overflow:ellipsis; white-space:nowrap; }
+.home-quick-arrow { color:var(--primary); font-size:1.15rem; font-weight:800; }
+[data-theme="dark"] .home-quick-icon,[data-theme="amoled"] .home-quick-icon { color:#93C5FD; background:rgba(59,130,246,.17); }
+@media(max-width:1100px) { .home-quick-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:600px) {
+    .home-welcome-card { min-height:0; padding:1.2rem; border-radius:1.2rem; }
+    .home-welcome-copy h2 { font-size:1.25rem; }
+    .home-welcome-copy p { font-size:.83rem; line-height:1.75; }
+    .home-welcome-mark { flex-basis:58px; width:58px; height:58px; border-radius:18px; }
+    .home-welcome-mark svg { width:43px; height:43px; }
+    .home-quick-heading { align-items:start; flex-direction:column; gap:.25rem; margin-top:1.2rem; }
+    .home-quick-grid { grid-template-columns:1fr 1fr; gap:.6rem; }
+    .home-quick-card.nav-btn { flex-wrap:wrap; gap:.55rem; padding:.8rem; }
+    .home-quick-icon { flex-basis:40px; width:40px; height:40px; border-radius:13px; }
+    .home-quick-text { flex-basis:calc(100% - 48px); }
+    .home-quick-text b { font-size:.8rem; }
+    .home-quick-text small { font-size:.67rem; }
+    .home-quick-arrow { display:none; }
+}
