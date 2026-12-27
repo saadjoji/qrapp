@@ -9391,3 +9391,14 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
     }
     .qibla-compass { width: min(76vw, 286px); }
 }
+
+
+/* Qibla mihrab: remove the dark filled backdrop; keep the arch and live compass */
+#view-qibla .qibla-compass-card {
+    background: transparent !important;
+    box-shadow: none !important;
+    border-color: transparent !important;
+}
+#view-qibla .qibla-mihrab-frame {
+    background: transparent !important;
+}
