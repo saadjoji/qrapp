@@ -16,6 +16,7 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 
 import org.json.JSONArray;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private WebView webView;
@@ -34,6 +35,17 @@ public class MainActivity extends Activity {
     }
 
     public class NoorBridge {
+        private android.content.SharedPreferences nativeStore() {
+            return getSharedPreferences("noor_web_storage", MODE_PRIVATE);
+        }
+        @JavascriptInterface public String getStorageItem(String key) { return nativeStore().getString("item:" + key, null); }
+        @JavascriptInterface public void setStorageItem(String key, String value) { nativeStore().edit().putString("item:" + key, value).apply(); }
+        @JavascriptInterface public void removeStorageItem(String key) { nativeStore().edit().remove("item:" + key).apply(); }
+        @JavascriptInterface public String getStorageDump() {
+            JSONObject data = new JSONObject();
+            try { for (java.util.Map.Entry<String, ?> e : nativeStore().getAll().entrySet()) if (e.getKey().startsWith("item:")) data.put(e.getKey().substring(5), String.valueOf(e.getValue())); } catch (Exception ignored) { }
+            return data.toString();
+        }
         @JavascriptInterface public boolean hasNotificationPermission() {
             return Build.VERSION.SDK_INT < 33 ||
                 checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
