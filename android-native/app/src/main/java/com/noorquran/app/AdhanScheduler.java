@@ -13,9 +13,31 @@ public final class AdhanScheduler {
     private AdhanScheduler() {}
 
     public static void schedule(Context context, JSONArray items) {
+        String previous = context.getSharedPreferences("noor_adhan", Context.MODE_PRIVATE)
+            .getString("schedule_json", "[]");
+        cancelPrevious(context, previous);
         context.getSharedPreferences("noor_adhan", Context.MODE_PRIVATE)
             .edit().putString("schedule_json", items.toString()).apply();
         scheduleSaved(context, items);
+    }
+
+
+    private static void cancelPrevious(Context context, String raw) {
+        try {
+            JSONArray oldItems = new JSONArray(raw);
+            AlarmManager manager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+            if (manager == null) return;
+            for (int i = 0; i < oldItems.length(); i++) {
+                JSONObject item = oldItems.getJSONObject(i);
+                String id = item.optString("prayerId", "prayer" + i);
+                long at = item.optLong("timestamp", 0L);
+                Intent intent = new Intent(context, AdhanAlarmReceiver.class);
+                PendingIntent pending = PendingIntent.getBroadcast(context,
+                    (id + "_" + at).hashCode(), intent,
+                    PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+                if (pending != null) { manager.cancel(pending); pending.cancel(); }
+            }
+        } catch (Exception ignored) { }
     }
 
     public static void scheduleSaved(Context context) {
