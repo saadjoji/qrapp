@@ -9641,3 +9641,87 @@ html[data-active-view="view-player"] .global-player { display: block !important;
     #view-qibla .qibla-status,
     #view-qibla .qibla-help { padding: 9px 10px; }
 }
+
+
+/* Noor Quran — gentle motion system across the whole app */
+@keyframes noorSectionEnter {
+    from { opacity: 0; transform: translate3d(0, 12px, 0); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes noorCardEnter {
+    from { opacity: 0; transform: translate3d(0, 9px, 0) scale(.992); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.view-section:not(.hidden) > * {
+    animation: noorSectionEnter .42s cubic-bezier(.2,.7,.25,1) both;
+}
+.view-section:not(.hidden) > *:nth-child(2) { animation-delay: .045s; }
+.view-section:not(.hidden) > *:nth-child(3) { animation-delay: .09s; }
+.view-section:not(.hidden) > *:nth-child(4) { animation-delay: .135s; }
+.view-section:not(.hidden) > *:nth-child(n+5) { animation-delay: .17s; }
+
+/* Reusable card motion; keep transforms subtle and avoid changing layout. */
+.glass-card,
+[class*="-card"],
+[class*="_card"] {
+    transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease, background-color .24s ease;
+}
+.glass-card:active,
+[class*="-card"]:active,
+[class*="_card"]:active {
+    transform: scale(.992);
+}
+button,
+.nav-btn,
+a[role="button"] {
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .18s ease, filter .2s ease, box-shadow .22s ease, background-color .22s ease, color .22s ease;
+}
+button:active,
+.nav-btn:active,
+a[role="button"]:active {
+    transform: scale(.965);
+}
+button svg,
+.nav-btn svg,
+button .icon,
+.nav-btn .icon {
+    transition: transform .24s cubic-bezier(.2,.7,.25,1), opacity .2s ease;
+}
+button:active svg,
+.nav-btn:active svg {
+    transform: scale(.9);
+}
+.nav-btn.active svg {
+    transform: translateY(-1px);
+}
+.view-section .glass-card,
+.view-section [class*="-card"],
+.view-section [class*="_card"] {
+    will-change: auto;
+}
+@media (hover: hover) and (pointer: fine) {
+    .glass-card:hover,
+    [class*="-card"]:hover,
+    [class*="_card"]:hover {
+        transform: translateY(-2px);
+    }
+    button:hover,
+    .nav-btn:hover {
+        filter: brightness(1.045);
+    }
+    button:hover svg,
+    .nav-btn:hover svg {
+        transform: translateY(-1px);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
