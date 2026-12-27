@@ -1249,6 +1249,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         return timeStr ? timeStr.replace(/\s*\(.*\)\s*$/, '').trim() : '00:00';
                     }
 
+                    // Initialize the city timezone before the agenda uses it.
+                    const cityTimezone = data.data.meta.timezone || 'Africa/Algiers';
+
                     // Load the next seven days as a calendar-based prayer agenda.
                     // The current city coordinates and timezone are reused so the
                     // agenda always follows the same location as today's timings.
@@ -1403,7 +1406,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     // then use performance.now() (monotonic, immune to clock
                     // changes) to track elapsed time. The countdown NEVER
                     // reads the device clock again after syncing.
-                    const cityTimezone = data.data.meta.timezone;
                     const prayerGridElement = document.getElementById('prayerGrid');
                     if (prayerGridElement) prayerGridElement.dataset.timezone = cityTimezone;
 
