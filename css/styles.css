@@ -9430,3 +9430,16 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 #view-qibla .qibla-mark-n,#view-qibla .qibla-mark-e,#view-qibla .qibla-mark-s,#view-qibla .qibla-mark-w { color:#cbbcf7 !important; }
 #view-qibla .qibla-bearing-value { color:#cbbcf7 !important; text-shadow:0 0 18px rgba(183,162,242,.22) !important; }
 #view-qibla .qibla-status { color:#e6defb !important; }
+
+/* Qibla alignment cue: faint Kaaba becomes clear only on precise alignment */
+#view-qibla .qibla-alignment-kaaba {
+    width:42px;height:42px;margin:7px auto 13px;display:grid;place-items:center;
+    color:#b7a2f2;opacity:.14;transform:scale(.88);
+    transition:opacity .28s ease,transform .28s ease,filter .28s ease;
+    filter:grayscale(.35);
+}
+#view-qibla .qibla-alignment-kaaba svg {width:100%;height:100%;display:block}
+#view-qibla .qibla-alignment-kaaba.is-aligned {
+    opacity:1;transform:scale(1);filter:none;
+    filter:drop-shadow(0 3px 10px rgba(143,116,209,.38));
+}
