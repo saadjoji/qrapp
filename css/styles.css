@@ -5415,3 +5415,25 @@ select, textarea {
     .nearby-mosque-actions button,
     .nearby-mosque-directions { width: 100%; }
 }
+
+
+/* Prayer-time card icons */
+.prayer-card { position: relative; overflow: hidden; }
+.prayer-card-icon {
+    width: 46px; height: 46px; margin: 0 auto 10px;
+    display: grid; place-items: center;
+    border-radius: 15px;
+    color: #16845b;
+    background: #eaf5ee;
+}
+.prayer-card-icon svg { width: 25px; height: 25px; display: block; }
+.prayer-card--active .prayer-card-icon { color: #fff; background: #16845b; }
+.prayer-card-name { margin-bottom: 7px; }
+@media (max-width: 600px) {
+    .prayer-card-icon { width: 42px; height: 42px; border-radius: 13px; margin-bottom: 8px; }
+    .prayer-card-icon svg { width: 23px; height: 23px; }
+}
+[data-theme="dark"] .prayer-card-icon,
+[data-theme="amoled"] .prayer-card-icon { color: #65d5a3; background: rgba(52,184,135,.14); }
+[data-theme="dark"] .prayer-card--active .prayer-card-icon,
+[data-theme="amoled"] .prayer-card--active .prayer-card-icon { color: #fff; background: #16845b; }
