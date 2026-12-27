@@ -363,10 +363,38 @@
                     </div>
                 </div>
 
-                <!-- Prayer Cards Grid -->
-                <div class="prayer-grid" id="prayerGrid">
-                    <!-- Injected via JS -->
-                    <div class="loading-state">جاري تحميل المواقيت...</div>
+                <!-- Prayer Times + Location in one unified card -->
+                <div class="prayer-times-location-panel glass-card">
+                    <div class="prayer-location-settings">
+                        <div class="prayer-location-heading">
+                            <span class="prayer-location-heading-icon" aria-hidden="true">⌖</span>
+                            <div>
+                                <h3>مواقيت الصلاة حسب موقعك</h3>
+                                <p>المدينة والدولة المعتمدتان لحساب المواقيت</p>
+                            </div>
+                        </div>
+                        <div class="prayer-location-row">
+                            <div class="prayer-input-group">
+                                <label for="prayerCity">المدينة</label>
+                                <input type="text" id="prayerCity" placeholder="عين الملح" value="">
+                            </div>
+                            <div class="prayer-input-group">
+                                <label for="prayerCountry">الدولة</label>
+                                <input type="text" id="prayerCountry" placeholder="الجزائر" value="">
+                            </div>
+                            <button class="btn-primary" id="btnSaveLocation" type="button">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                    <circle cx="12" cy="10" r="3"></circle>
+                                </svg>
+                                حفظ الموقع
+                            </button>
+                        </div>
+                        <p class="prayer-location-hint text-muted" id="locationStatus">سيتم تحديد الموقع تلقائياً عبر GPS</p>
+                    </div>
+                    <div class="prayer-grid" id="prayerGrid">
+                        <div class="loading-state">جاري تحميل المواقيت...</div>
+                    </div>
                 </div>
 
                 <!-- Upcoming Prayer Agenda -->
@@ -413,30 +441,7 @@
                     <p class="nearby-mosque-note">يعتمد البحث على GPS وبيانات OpenStreetMap، وقد تختلف النتائج حسب اكتمال بيانات المنطقة.</p>
                 </div>
 
-                <!-- Location Settings -->
-                <div class="prayer-location-settings glass-card">
-                    <h3 class="settings-group-title">إعدادات الموقع</h3>
-                    <div class="prayer-location-row">
-                        <div class="prayer-input-group">
-                            <label for="prayerCity">المدينة</label>
-                            <input type="text" id="prayerCity" placeholder="عين الملح" value="">
-                        </div>
-                        <div class="prayer-input-group">
-                            <label for="prayerCountry">الدولة</label>
-                            <input type="text" id="prayerCountry" placeholder="الجزائر" value="">
-                        </div>
-                        <button class="btn-primary" id="btnSaveLocation">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18"
-                                height="18">
-                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                                <circle cx="12" cy="10" r="3"></circle>
-                            </svg>
-                            حفظ
-                        </button>
-                    </div>
-                    <p class="prayer-location-hint text-muted" id="locationStatus">سيتم تحديد الموقع تلقائياً عبر GPS
-                    </p>
-                </div>
+
             </section>
 
             <!-- View: Qibla Direction -->
