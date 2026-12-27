@@ -9224,3 +9224,32 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
     .mushaf-continue-modal .mushaf-continue-card { padding: 1.6rem 1.2rem; }
 }
 
+
+
+/* Swap the accent colors of the Today's Date and Next Prayer cards */
+.prayer-hero-unified .prayer-date-card {
+    background: linear-gradient(135deg, #F5CE74 0%, #E9B94F 58%, #DDA83D 100%) !important;
+    border: 1px solid rgba(255,255,255,.62) !important;
+    box-shadow: 0 8px 22px rgba(184,137,43,.20), inset 0 1px 0 rgba(255,255,255,.42) !important;
+    color: #382B55 !important;
+}
+.prayer-hero-unified .prayer-date-card-title,
+.prayer-hero-unified .prayer-date-card .prayer-date-hijri,
+.prayer-hero-unified .prayer-date-card .prayer-date-gregorian {
+    color: #382B55 !important;
+}
+.prayer-hero-unified .prayer-date-card svg {
+    color: #6033D2 !important;
+}
+.prayer-hero-unified .prayer-countdown-info {
+    background: linear-gradient(145deg, #6033D2 0%, #7653C8 58%, #8F74D1 100%) !important;
+    border: 1px solid rgba(194,174,255,.48) !important;
+    box-shadow: 0 8px 22px rgba(96,51,210,.22), inset 0 1px 0 rgba(255,255,255,.18) !important;
+}
+.prayer-hero-unified .countdown-label {
+    color: rgba(255,255,255,.82) !important;
+}
+.prayer-hero-unified .countdown-prayer-name,
+.prayer-hero-unified .countdown-timer {
+    color: #FFFFFF !important;
+}
