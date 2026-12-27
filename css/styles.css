@@ -6083,3 +6083,208 @@ select, textarea {
     .home-quick-text small { font-size:.67rem; }
     .home-quick-arrow { display:none; }
 }
+
+/* =========================================================
+   NOOR QURAN — ORIGINAL FREELANCER PALETTE + GLASS UI
+   Visual-only layer. Keeps existing layout and interactions.
+   ========================================================= */
+:root {
+    --primary: #6033D2;
+    --primary-hover: #4D27B5;
+    --primary-light: rgba(143,116,209,.14);
+    --accent: #F5CE74;
+    --accent-hover: #E8B94F;
+    --bg-base: #F2F0F9;
+    --bg-surface: rgba(255,255,255,.58);
+    --bg-elevated: rgba(187,194,220,.22);
+    --text-main: #1E1D1E;
+    --text-muted: #6E6A7B;
+    --text-inverse: #FFFFFF;
+    --border-color: rgba(143,116,209,.19);
+    --border-color-light: rgba(255,255,255,.58);
+    --glass-bg: rgba(255,255,255,.48);
+    --glass-border: rgba(255,255,255,.72);
+    --shadow-sm: 0 5px 18px rgba(55,38,105,.055), inset 0 1px 0 rgba(255,255,255,.72);
+    --shadow-md: 0 12px 30px rgba(55,38,105,.09), inset 0 1px 0 rgba(255,255,255,.75);
+    --shadow-lg: 0 22px 48px rgba(55,38,105,.13), inset 0 1px 0 rgba(255,255,255,.8);
+}
+[data-theme="dark"] {
+    --primary: #B6A0F1;
+    --primary-hover: #D0C1FA;
+    --primary-light: rgba(143,116,209,.18);
+    --accent: #F5CE74;
+    --accent-hover: #FFDF91;
+    --bg-base: #171421;
+    --bg-surface: rgba(39,34,54,.68);
+    --bg-elevated: rgba(75,65,99,.28);
+    --text-main: #F4F0FC;
+    --text-muted: #B8B0C9;
+    --text-inverse: #171421;
+    --border-color: rgba(187,162,241,.17);
+    --border-color-light: rgba(255,255,255,.09);
+    --glass-bg: rgba(38,33,53,.58);
+    --glass-border: rgba(255,255,255,.13);
+    --shadow-sm: 0 6px 20px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.055);
+    --shadow-md: 0 14px 34px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.06);
+    --shadow-lg: 0 24px 52px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.07);
+}
+[data-theme="amoled"] {
+    --primary: #C2AEFF;
+    --primary-hover: #DFD4FF;
+    --primary-light: rgba(143,116,209,.17);
+    --accent: #F5CE74;
+    --accent-hover: #FFDF91;
+    --bg-base: #000000;
+    --bg-surface: rgba(18,16,24,.82);
+    --bg-elevated: rgba(40,34,52,.42);
+    --text-main: #F7F4FC;
+    --text-muted: #A9A2B7;
+    --text-inverse: #000000;
+    --border-color: rgba(194,174,255,.16);
+    --border-color-light: rgba(255,255,255,.07);
+    --glass-bg: rgba(12,10,17,.78);
+    --glass-border: rgba(255,255,255,.11);
+    --shadow-sm: 0 5px 18px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.035);
+    --shadow-md: 0 12px 28px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.04);
+    --shadow-lg: 0 22px 44px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.045);
+}
+
+/* Soft lavender atmosphere behind translucent surfaces */
+body { background-color: var(--bg-base); color: var(--text-main); }
+.bg-pattern {
+    background:
+      radial-gradient(circle at 8% 2%, rgba(143,116,209,.17), transparent 39%),
+      radial-gradient(circle at 94% 88%, rgba(245,206,116,.12), transparent 34%),
+      radial-gradient(circle at 52% 48%, rgba(187,194,220,.13), transparent 52%);
+}
+[data-theme="dark"] .bg-pattern {
+    background:
+      radial-gradient(circle at 8% 2%, rgba(143,116,209,.16), transparent 40%),
+      radial-gradient(circle at 94% 88%, rgba(245,206,116,.055), transparent 34%);
+}
+[data-theme="amoled"] .bg-pattern {
+    display: block;
+    background:
+      radial-gradient(circle at 8% 2%, rgba(96,60,170,.13), transparent 38%),
+      radial-gradient(circle at 94% 88%, rgba(245,206,116,.035), transparent 32%);
+}
+
+/* Glass surfaces: translucent fill, blur, fine highlight and soft depth */
+.glass-card,
+.prayer-card, .prayer-location-settings, .qibla-intro-card,
+.qibla-compass-card, .adhan-player-card, .adhan-settings-card,
+.adhan-notify-card, .hadith-featured, .settings-card, .settings-group,
+.feature-card, .stat-card, .dashboard-card, .nearby-mosque-card,
+.zekr-card, .plan-card, .quote-card, .badge-card,
+.home-quick-card.nav-btn, .prayer-grid > * {
+    background: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border) !important;
+    box-shadow: var(--shadow-sm);
+    -webkit-backdrop-filter: blur(22px) saturate(145%);
+    backdrop-filter: blur(22px) saturate(145%);
+}
+.glass-card, .prayer-card, .prayer-location-settings,
+.qibla-intro-card, .qibla-compass-card, .adhan-player-card,
+.adhan-settings-card, .adhan-notify-card, .hadith-featured,
+.settings-card, .settings-group, .feature-card, .stat-card,
+.dashboard-card, .nearby-mosque-card, .zekr-card, .plan-card,
+.quote-card, .badge-card, .home-quick-card.nav-btn, .prayer-grid > * {
+    border-radius: 1.25rem;
+}
+.glass-card:hover, .prayer-card:hover, .feature-card:hover,
+.stat-card:hover, .dashboard-card:hover, .home-quick-card.nav-btn:hover {
+    border-color: rgba(143,116,209,.48) !important;
+    box-shadow: var(--shadow-md);
+}
+.sidebar, .mobile-header, .mobile-bottom-nav, .bottom-nav {
+    background: var(--glass-bg);
+    border-color: var(--glass-border);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    backdrop-filter: blur(24px) saturate(150%);
+}
+.global-player {
+    background: var(--glass-bg);
+    border-color: var(--glass-border);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    backdrop-filter: blur(24px) saturate(150%);
+}
+.nav-btn.active, .azkar-tab.active {
+    color: #fff;
+    background: linear-gradient(135deg, #6033D2, #8F74D1);
+    box-shadow: 0 8px 22px rgba(96,51,210,.24);
+}
+.btn-primary, .adhan-notify-action, .mushaf-nav-btn,
+.nearby-mosque-directions {
+    color: #fff;
+    background: linear-gradient(135deg, #6033D2, #8F74D1);
+    border-color: rgba(255,255,255,.35);
+    box-shadow: 0 7px 18px rgba(96,51,210,.22);
+}
+.btn-primary:hover, .adhan-notify-action:hover, .mushaf-nav-btn:hover {
+    background: linear-gradient(135deg, #4D27B5, #7658C5);
+}
+.prayer-hero, .home-welcome-card {
+    background: linear-gradient(118deg, #6033D2 0%, #7653C8 56%, #8F74D1 100%);
+    border: 1px solid rgba(255,255,255,.28);
+    box-shadow: 0 16px 36px rgba(96,51,210,.20);
+}
+.home-welcome-mark {
+    background: rgba(255,255,255,.15);
+    border-color: rgba(255,255,255,.3);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+.home-quick-card.nav-btn.active {
+    color: var(--text-main);
+    background: var(--glass-bg) !important;
+}
+.home-icon-quran, .home-icon-azkar, .home-icon-mushaf, .home-icon-adhan {
+    color: #6033D2;
+    background: rgba(143,116,209,.15);
+    border: 1px solid rgba(143,116,209,.16);
+}
+.home-quick-arrow, .home-quick-heading span,
+.prayer-card-icon, .qibla-kaaba-icon, .adhan-sound-icon,
+.nearby-mosque-icon { color: var(--primary); }
+.adhan-notify-icon {
+    color: #6033D2;
+    background: linear-gradient(145deg, rgba(245,206,116,.38), rgba(143,116,209,.20));
+    border: 1px solid rgba(255,255,255,.55);
+}
+[data-theme="dark"] .home-icon-quran,
+[data-theme="dark"] .home-icon-azkar,
+[data-theme="dark"] .home-icon-mushaf,
+[data-theme="dark"] .home-icon-adhan,
+[data-theme="amoled"] .home-icon-quran,
+[data-theme="amoled"] .home-icon-azkar,
+[data-theme="amoled"] .home-icon-mushaf,
+[data-theme="amoled"] .home-icon-adhan {
+    color: #D0C1FA;
+    background: rgba(143,116,209,.2);
+    border-color: rgba(194,174,255,.16);
+}
+input:focus, select:focus, textarea:focus,
+.search-box input:focus, .adhan-voice-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
+}
+input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color: var(--primary); }
+
+@media (max-width: 768px) {
+    .glass-card, .prayer-card, .feature-card, .stat-card,
+    .dashboard-card, .qibla-compass-card, .adhan-player-card,
+    .adhan-settings-card, .adhan-notify-card, .home-quick-card.nav-btn {
+        border-radius: 1.1rem;
+        -webkit-backdrop-filter: blur(18px) saturate(140%);
+        backdrop-filter: blur(18px) saturate(140%);
+    }
+}
+@supports not ((backdrop-filter: blur(1px))) {
+    .glass-card, .prayer-card, .prayer-location-settings,
+    .qibla-intro-card, .qibla-compass-card, .adhan-player-card,
+    .adhan-settings-card, .adhan-notify-card, .settings-group,
+    .feature-card, .stat-card, .dashboard-card, .nearby-mosque-card,
+    .home-quick-card.nav-btn {
+        background: var(--bg-surface) !important;
+    }
+}
