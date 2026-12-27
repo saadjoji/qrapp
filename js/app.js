@@ -1328,14 +1328,26 @@ document.addEventListener('DOMContentLoaded', () => {
                                 ))];
                                 const monthResults = await Promise.all(monthKeys.map(async key => {
                                     const [year, month] = key.split('-');
+                                    const monthCacheKey = 'noor-prayer-calendar-v1:' +
+                                        latitude + ':' + longitude + ':' + year + '-' + month;
                                     const url = `https://api.aladhan.com/v1/calendar/${year}/${month}?latitude=${encodeURIComponent(latitude)}&longitude=${encodeURIComponent(longitude)}&method=19`;
-                                    const response = await fetch(url, { cache: 'no-store' });
-                                    if (!response.ok) throw new Error('Calendar endpoint HTTP ' + response.status);
-                                    const result = await response.json();
-                                    if (!result || result.code !== 200 || !Array.isArray(result.data)) {
-                                        throw new Error('Invalid calendar response');
+                                    try {
+                                        const response = await fetch(url, { cache: 'no-store' });
+                                        if (!response.ok) throw new Error('Calendar endpoint HTTP ' + response.status);
+                                        const result = await response.json();
+                                        if (!result || result.code !== 200 || !Array.isArray(result.data)) {
+                                            throw new Error('Invalid calendar response');
+                                        }
+                                        try { localStorage.setItem(monthCacheKey, JSON.stringify(result.data)); } catch (cacheError) {
+                                            console.warn('[نور القرآن] تعذر حفظ تقويم الشهر محلياً:', cacheError);
+                                        }
+                                        return result.data;
+                                    } catch (networkError) {
+                                        const savedMonth = localStorage.getItem(monthCacheKey);
+                                        if (!savedMonth) throw networkError;
+                                        console.warn('[نور القرآن] استخدام تقويم الشهر المحفوظ دون إنترنت:', year, month);
+                                        return JSON.parse(savedMonth);
                                     }
-                                    return result.data;
                                 }));
                                 entries = monthResults.flat();
                             } catch (calendarError) {
@@ -1345,14 +1357,26 @@ document.addEventListener('DOMContentLoaded', () => {
                                     const month = String(date.getUTCMonth() + 1).padStart(2, '0');
                                     const year = date.getUTCFullYear();
                                     const dateString = day + '-' + month + '-' + year;
+                                    const dayCacheKey = 'noor-prayer-day-v1:' +
+                                        latitude + ':' + longitude + ':' + year + '-' + month + '-' + day;
                                     const url = `https://api.aladhan.com/v1/timings/${dateString}?latitude=${encodeURIComponent(latitude)}&longitude=${encodeURIComponent(longitude)}&method=19`;
-                                    const response = await fetch(url, { cache: 'no-store' });
-                                    if (!response.ok) throw new Error('Daily timings HTTP ' + response.status);
-                                    const result = await response.json();
-                                    if (!result || result.code !== 200 || !result.data || !result.data.timings) {
-                                        throw new Error('Invalid daily timings response for ' + dateString);
+                                    try {
+                                        const response = await fetch(url, { cache: 'no-store' });
+                                        if (!response.ok) throw new Error('Daily timings HTTP ' + response.status);
+                                        const result = await response.json();
+                                        if (!result || result.code !== 200 || !result.data || !result.data.timings) {
+                                            throw new Error('Invalid daily timings response for ' + dateString);
+                                        }
+                                        try { localStorage.setItem(dayCacheKey, JSON.stringify(result.data)); } catch (cacheError) {
+                                            console.warn('[نور القرآن] تعذر حفظ مواقيت اليوم محلياً:', cacheError);
+                                        }
+                                        return result.data;
+                                    } catch (networkError) {
+                                        const savedDay = localStorage.getItem(dayCacheKey);
+                                        if (!savedDay) throw networkError;
+                                        console.warn('[نور القرآن] استخدام مواقيت اليوم المحفوظة دون إنترنت:', dateString);
+                                        return JSON.parse(savedDay);
                                     }
-                                    return result.data;
                                 }));
                             }
 
