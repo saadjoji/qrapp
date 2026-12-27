@@ -5305,3 +5305,113 @@ select, textarea {
     .qibla-intro-card { padding:15px; }
     .qibla-compass-card { padding:22px 14px; }
 }
+
+
+/* Nearby mosque card in Prayer Times */
+.nearby-mosque-card {
+    margin: 18px 0;
+    padding: 20px;
+    border: 1px solid var(--border-color, #e5ece7);
+    border-radius: 20px;
+    background: var(--card-bg, #fff);
+    box-shadow: 0 8px 24px rgba(25, 75, 48, .06);
+}
+.nearby-mosque-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 14px;
+}
+.nearby-mosque-icon {
+    width: 52px;
+    height: 52px;
+    flex: 0 0 52px;
+    display: grid;
+    place-items: center;
+    border-radius: 16px;
+    background: rgba(22, 132, 91, .10);
+    font-size: 27px;
+}
+.nearby-mosque-heading h3 {
+    margin: 0 0 5px;
+    color: var(--text-main);
+    font-size: 1.05rem;
+    font-weight: 850;
+}
+.nearby-mosque-heading p,
+.nearby-mosque-note {
+    margin: 0;
+    color: var(--text-muted, #78877f);
+    font-size: .84rem;
+    line-height: 1.7;
+}
+.nearby-mosque-status {
+    margin: 10px 0 14px;
+    color: var(--text-muted, #78877f);
+    font-size: .9rem;
+    line-height: 1.7;
+}
+.nearby-mosque-status[data-state="success"] { color: #16845b; font-weight: 750; }
+.nearby-mosque-status[data-state="error"] { color: #c34c4c; }
+.nearby-mosque-status[data-state="loading"] { color: var(--primary, #16845b); }
+.nearby-mosque-result {
+    padding: 14px 16px;
+    margin: 8px 0 14px;
+    border-radius: 14px;
+    background: rgba(22, 132, 91, .07);
+    border: 1px solid rgba(22, 132, 91, .14);
+}
+.nearby-mosque-result-name {
+    color: var(--text-main);
+    font-size: 1rem;
+    font-weight: 850;
+}
+.nearby-mosque-distance {
+    margin-top: 5px;
+    color: #16845b;
+    font-size: .9rem;
+    font-weight: 750;
+}
+.nearby-mosque-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+.nearby-mosque-actions button,
+.nearby-mosque-directions {
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font: inherit;
+    font-weight: 750;
+}
+.nearby-mosque-actions button:disabled { opacity: .65; cursor: wait; }
+.nearby-mosque-directions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: #fff;
+    background: #16845b;
+    text-decoration: none;
+}
+.nearby-mosque-directions[hidden],
+.nearby-mosque-result[hidden] { display: none !important; }
+.nearby-mosque-note { margin-top: 13px; font-size: .77rem; }
+[data-theme="dark"] .nearby-mosque-card,
+[data-theme="amoled"] .nearby-mosque-card {
+    background: var(--card-bg, #17231b);
+    border-color: var(--border-color, #34483b);
+}
+[data-theme="dark"] .nearby-mosque-result,
+[data-theme="amoled"] .nearby-mosque-result {
+    background: rgba(80, 170, 120, .10);
+    border-color: rgba(100, 190, 140, .2);
+}
+@media (max-width: 600px) {
+    .nearby-mosque-card { padding: 16px; border-radius: 17px; }
+    .nearby-mosque-actions { flex-direction: column; align-items: stretch; }
+    .nearby-mosque-actions button,
+    .nearby-mosque-directions { width: 100%; }
+}
