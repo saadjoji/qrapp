@@ -1274,24 +1274,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 date.setUTCDate(date.getUTCDate() + index + 1);
                                 return date;
                             });
-                            const monthKeys = [...new Set(upcomingDates.map(date =>
-                                date.getUTCFullYear() + '-' + (date.getUTCMonth() + 1)
-                            ))];
 
-                            const monthResults = await Promise.all(monthKeys.map(async key => {
-                                const [year, month] = key.split('-');
-                                const url = `https://api.aladhan.com/v1/calendar/${year}/${month}?latitude=${encodeURIComponent(latitude)}&longitude=${encodeURIComponent(longitude)}&method=19`;
-                                const response = await fetch(url, { cache: 'no-store' });
-                                if (!response.ok) throw new Error('Prayer calendar HTTP ' + response.status);
-                                const result = await response.json();
-                                if (!result || result.code !== 200 || !Array.isArray(result.data)) {
-                                    throw new Error('Invalid prayer calendar response');
-                                }
-                                return result.data;
-                            }));
-
-                            const entries = monthResults.flat();
-                            const byDate = new Map(entries.map(entry => [entry.date?.gregorian?.date, entry]));
                             const prayerNames = [
                                 ['Fajr', 'الفجر'],
                                 ['Dhuhr', 'الظهر'],
@@ -1299,8 +1282,54 @@ document.addEventListener('DOMContentLoaded', () => {
                                 ['Maghrib', 'المغرب'],
                                 ['Isha', 'العشاء']
                             ];
-                            const fragment = document.createDocumentFragment();
 
+                            // Prefer the monthly calendar endpoint; if it is unavailable,
+                            // fall back to the same daily timings endpoint used by today.
+                            let entries = [];
+                            try {
+                                const monthKeys = [...new Set(upcomingDates.map(date =>
+                                    date.getUTCFullYear() + '-' + (date.getUTCMonth() + 1)
+                                ))];
+                                const monthResults = await Promise.all(monthKeys.map(async key => {
+                                    const [year, month] = key.split('-');
+                                    const url = `https://api.aladhan.com/v1/calendar/${year}/${month}?latitude=${encodeURIComponent(latitude)}&longitude=${encodeURIComponent(longitude)}&method=19`;
+                                    const response = await fetch(url, { cache: 'no-store' });
+                                    if (!response.ok) throw new Error('Calendar endpoint HTTP ' + response.status);
+                                    const result = await response.json();
+                                    if (!result || result.code !== 200 || !Array.isArray(result.data)) {
+                                        throw new Error('Invalid calendar response');
+                                    }
+                                    return result.data;
+                                }));
+                                entries = monthResults.flat();
+                            } catch (calendarError) {
+                                console.warn('[نور القرآن] التقويم الشهري غير متاح، سيتم استخدام مواقيت كل يوم:', calendarError);
+                                entries = await Promise.all(upcomingDates.map(async date => {
+                                    const day = String(date.getUTCDate()).padStart(2, '0');
+                                    const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+                                    const year = date.getUTCFullYear();
+                                    const dateString = day + '-' + month + '-' + year;
+                                    const url = `https://api.aladhan.com/v1/timings/${dateString}?latitude=${encodeURIComponent(latitude)}&longitude=${encodeURIComponent(longitude)}&method=19`;
+                                    const response = await fetch(url, { cache: 'no-store' });
+                                    if (!response.ok) throw new Error('Daily timings HTTP ' + response.status);
+                                    const result = await response.json();
+                                    if (!result || result.code !== 200 || !result.data || !result.data.timings) {
+                                        throw new Error('Invalid daily timings response for ' + dateString);
+                                    }
+                                    return result.data;
+                                }));
+                            }
+
+                            const byDate = new Map();
+                            entries.forEach(entry => {
+                                const g = entry.date?.gregorian;
+                                if (!g) return;
+                                const key = String(g.day).padStart(2, '0') + '-' +
+                                    String(g.month?.number || g.month).padStart(2, '0') + '-' + g.year;
+                                byDate.set(key, entry);
+                            });
+
+                            const fragment = document.createDocumentFragment();
                             upcomingDates.forEach(date => {
                                 const day = String(date.getUTCDate()).padStart(2, '0');
                                 const month = String(date.getUTCMonth() + 1).padStart(2, '0');
@@ -1350,7 +1379,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             }
                         } catch (error) {
                             console.warn('[نور القرآن] تعذر تحميل أجندة الصلاة:', error);
-                            agenda.innerHTML = '<div class="prayer-agenda-loading">تعذر تحميل مواقيت الأيام القادمة. حاول تحديث الصفحة لاحقاً.</div>';
+                            agenda.innerHTML = '<div class="prayer-agenda-loading">تعذر تحميل مواقيت الأيام القادمة. تحقق من الاتصال وحاول مجدداً.</div>';
                         }
                     }
                     loadPrayerAgenda();
