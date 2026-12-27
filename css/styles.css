@@ -8911,3 +8911,20 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
     color: #6033D2 !important;
     filter: drop-shadow(0 3px 8px rgba(96, 51, 210, 0.22)) !important;
 }
+
+
+/* Prayer cards follow the purple brand palette (all five prayer labels and times). */
+.prayer-card-name,
+.prayer-card-time,
+.prayer-card--active .prayer-card-name,
+.prayer-card--active .prayer-card-time {
+    color: #6033D2 !important;
+}
+.prayer-card-icon {
+    color: #6033D2 !important;
+    background: rgba(96, 51, 210, 0.10) !important;
+}
+.prayer-card--active .prayer-card-icon {
+    color: #fff !important;
+    background: #6033D2 !important;
+}
