@@ -9085,3 +9085,120 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
     color: #f4efff;
     border-color: rgba(155,130,232,.24);
 }
+
+
+/* FIX: keep the compact audio player and floating bottom navigation
+   in separate safe-area-aware layers on every phone width. */
+@media (max-width: 900px) {
+    .bottom-nav {
+        bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+        min-height: 76px;
+        box-sizing: border-box;
+    }
+    .global-player {
+        position: fixed !important;
+        left: 12px !important;
+        right: 12px !important;
+        bottom: calc(94px + env(safe-area-inset-bottom, 0px)) !important;
+        width: auto !important;
+        margin: 0 !important;
+        z-index: 1100 !important;
+        box-sizing: border-box;
+    }
+    body {
+        padding-bottom: calc(190px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    .global-player .player-content {
+        display: flex;
+        flex-wrap: nowrap !important;
+        align-items: center;
+        min-height: 70px;
+        padding: .55rem .7rem;
+        gap: .45rem;
+        margin: 0;
+        overflow: hidden;
+    }
+    .global-player .track-info {
+        flex: 1 1 0;
+        width: auto !important;
+        min-width: 0;
+        gap: .4rem;
+        margin: 0;
+    }
+    .global-player .track-text {
+        min-width: 0;
+        overflow: hidden;
+    }
+    .global-player .controls-main {
+        flex: 0 0 auto;
+        width: auto !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(.08rem, 1vw, .35rem);
+    }
+    .global-player .extra-controls { display: none !important; }
+}
+@media (max-width: 600px) {
+    .global-player {
+        left: 8px !important;
+        right: 8px !important;
+        bottom: calc(91px + env(safe-area-inset-bottom, 0px)) !important;
+        border-radius: 17px;
+    }
+    .global-player .player-content {
+        min-height: 62px;
+        padding: .4rem .5rem;
+        gap: .2rem;
+    }
+    .global-player .track-info { flex-basis: 34%; }
+    .global-player .track-text h3,
+    .global-player #nowPlayingTitle {
+        font-size: .82rem;
+        line-height: 1.3;
+    }
+    .global-player #nowPlayingReciter { font-size: .64rem; }
+    .global-player .controls-main { gap: 0; }
+    .global-player .ctrl-btn {
+        width: 30px;
+        height: 32px;
+        padding: .2rem;
+    }
+    .global-player .ctrl-btn svg { width: 16px; height: 16px; }
+    .global-player .play-btn {
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
+    }
+    .bottom-nav {
+        min-height: 70px;
+        height: 70px;
+        padding: 6px 7px;
+        gap: 3px;
+    }
+    .bottom-nav > .nav-btn {
+        flex: 0 0 60px;
+        width: 60px;
+        min-width: 60px;
+        max-width: 60px;
+        min-height: 54px;
+        height: 54px;
+    }
+    body { padding-bottom: calc(178px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+@media (max-width: 360px) {
+    .global-player .track-info { flex-basis: 30%; }
+    .global-player .track-text h3,
+    .global-player #nowPlayingTitle { font-size: .75rem; }
+    .global-player .ctrl-btn { width: 27px; }
+    .global-player .play-btn { width: 35px; height: 35px; flex-basis: 35px; }
+    .bottom-nav > .nav-btn {
+        flex-basis: 56px;
+        width: 56px;
+        min-width: 56px;
+        max-width: 56px;
+    }
+}
+@media (min-width: 901px) {
+    .global-player { bottom: 12px; }
+}
