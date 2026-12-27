@@ -7339,3 +7339,59 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
     .prayer-times-location-panel .prayer-card-name { font-size: .57rem; }
     .prayer-times-location-panel .prayer-card-time { font-size: .68rem; }
 }
+
+
+/* Prayer layout: one wide next-prayer card + five compact prayer tiles */
+.prayer-hero-unified {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: .75rem;
+}
+.prayer-hero-unified .prayer-countdown-info {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-height: 105px;
+    padding: .85rem 1.1rem;
+    border-radius: 17px;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    justify-items: start;
+    column-gap: 1.2rem;
+}
+.prayer-hero-unified .countdown-label {
+    grid-column: 1;
+    font-size: .82rem;
+}
+.prayer-hero-unified .countdown-prayer-name {
+    grid-column: 1;
+    font-size: 1.45rem;
+}
+.prayer-hero-unified .countdown-timer {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    font-size: clamp(1.45rem, 3vw, 2rem);
+    white-space: nowrap;
+}
+.prayer-hero-unified .countdown-dot-active {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+}
+.prayer-times-location-panel .prayer-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+@media (max-width: 600px) {
+    .prayer-hero-unified {
+        grid-template-columns: 1fr 1fr;
+        gap: .45rem;
+    }
+    .prayer-hero-unified .prayer-countdown-info {
+        min-height: 86px;
+        padding: .65rem .75rem;
+        column-gap: .5rem;
+    }
+    .prayer-hero-unified .countdown-label { font-size: .7rem; }
+    .prayer-hero-unified .countdown-prayer-name { font-size: 1.15rem; }
+    .prayer-hero-unified .countdown-timer { font-size: clamp(1.05rem, 5vw, 1.45rem); }
+}
