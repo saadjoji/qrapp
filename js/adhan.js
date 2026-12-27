@@ -154,7 +154,8 @@
     status(navigator.onLine?'جاهز للاستماع. يمكنك تحميله للعمل دون إنترنت.':'الصوت غير محفوظ؛ اتصل بالإنترنت لتحميله.');
   }
   function setVoice(id,save=true){
-    currentVoice=getVoice(id);\n    syncNativeAdhanAudio();
+    currentVoice=getVoice(id);
+    syncNativeAdhanAudio();
     const select=$('adhanVoiceSelect');
     if(select)select.value=currentVoice.id;
     const name=$('adhanSelectedName');
@@ -380,6 +381,8 @@
   $('adhanVoiceSelect').addEventListener('change',event=>setVoice(event.target.value));
   $('adhanAutoToggle').addEventListener('change',event=>{
     localStorage.setItem(KEYS.auto,event.target.checked?'1':'0');
+    if(event.target.checked){try{window.NoorAndroid?.requestExactAlarmPermission?.();}catch(error){}}
+    syncNativeAdhanSchedule();
   });
   $('adhanNotifyToggle').addEventListener('change',async event=>{
     if(event.target.checked){
@@ -405,6 +408,7 @@
   });
   window.addEventListener('noor-prayer-times-updated',()=>{
     checkPrayerTimes();
+    syncNativeAdhanSchedule();
     if(localStorage.getItem(KEYS.notify)==='1'&&window.noorOneSignalReady){
       window.noorOneSignalReady.then(registerPushSubscription).catch(()=>{});
     }
@@ -414,6 +418,7 @@
   watchOneSignal();
   setVoice(localStorage.getItem(KEYS.voice)||'mansour',false);
   syncControls();
+  syncNativeAdhanSchedule();
   setInterval(checkPrayerTimes,5000);
   checkPrayerTimes();
 })();
