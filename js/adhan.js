@@ -387,21 +387,33 @@
     if(!grid||!grid.dataset.timezone)return;
     const items=[];
     if(localStorage.getItem(KEYS.auto)==='1'){
-      let today;
-      try{today=getTimeParts(grid.dataset.timezone);}catch{return;}
-      const selected=new Set(selectedPrayers());
-      const cards=[...grid.querySelectorAll('.prayer-card[data-prayer-id][data-prayer-time]')];
-      for(let offset=0;offset<30;offset++){
-        const date=new Date(Date.UTC(Number(today.year),Number(today.month)-1,Number(today.day)+offset));
-        const y=date.getUTCFullYear(),m=date.getUTCMonth()+1,d=date.getUTCDate();
-        for(const card of cards){
-          const id=card.dataset.prayerId;
-          const time=card.dataset.prayerTime;
-          if(!selected.has(id)||id==='Sunrise'||!/^\\d{1,2}:\\d{2}$/.test(time))continue;
-          const [hour,minute]=time.split(':').map(Number);
-          const timestamp=zonedPrayerTimestamp(y,m,d,hour,minute,grid.dataset.timezone);
-          if(timestamp>Date.now()+5000){
-            items.push({timestamp,prayerId:id,prayerName:card.querySelector('.prayer-card-name')?.textContent||id});
+      const entries=window.noorPrayerCalendarData;
+      const timeZone=window.noorPrayerCalendarTimezone||grid.dataset.timezone;
+      if(Array.isArray(entries)&&entries.length){
+        let today;
+        try{today=getTimeParts(timeZone);}catch{return;}
+        const selected=new Set(selectedPrayers());
+        const byDate=new Map();
+        entries.forEach(entry=>{
+          const g=entry?.date?.gregorian;
+          if(!g||!entry.timings)return;
+          const key=String(g.year)+'-'+String(g.month?.number||g.month).padStart(2,'0')+'-'+String(g.day).padStart(2,'0');
+          byDate.set(key,entry);
+        });
+        for(let offset=0;offset<30;offset++){
+          const date=new Date(Date.UTC(Number(today.year),Number(today.month)-1,Number(today.day)+offset));
+          const y=date.getUTCFullYear(),m=date.getUTCMonth()+1,d=date.getUTCDate();
+          const entry=byDate.get(y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'));
+          if(!entry)continue;
+          for(const id of ['Fajr','Dhuhr','Asr','Maghrib','Isha']){
+            if(!selected.has(id))continue;
+            const raw=entry.timings[id];
+            const match=String(raw||'').match(/^(\\d{1,2}):(\\d{2})/);
+            if(!match)continue;
+            const timestamp=zonedPrayerTimestamp(y,m,d,Number(match[1]),Number(match[2]),timeZone);
+            if(timestamp>Date.now()+5000){
+              items.push({timestamp,prayerId:id,prayerName:({Fajr:'الفجر',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء'})[id]});
+            }
           }
         }
       }
@@ -410,7 +422,6 @@
       console.warn('[نور القرآن] تعذر مزامنة مواقيت الأذان مع Android:',error);
     }
   }
-
   function checkPrayerTimes(){
     const grid=$('prayerGrid');
     if(!grid||!grid.dataset.timezone)return;
@@ -476,6 +487,7 @@
     }
     await enableNotifications();
   });
+  window.addEventListener('noor-prayer-calendar-updated',syncNativeAdhanSchedule);
   window.addEventListener('noor-prayer-times-updated',()=>{
     checkPrayerTimes();
     syncNativeAdhanSchedule();
