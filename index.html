@@ -59,7 +59,7 @@
                 try {
                     await OneSignal.init({
                         appId: "2a2bae42-de7f-4ec6-bd6c-618120c97eeb",
-                        serviceWorkerPath: "push/onesignal/OneSignalSDKWorker.js",
+                        serviceWorkerPath: "/qrapp/push/onesignal/OneSignalSDKWorker.js",
                         serviceWorkerParam: { scope: "/qrapp/push/onesignal/" }
                     });
                     resolve(OneSignal);
