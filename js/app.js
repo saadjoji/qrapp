@@ -1437,6 +1437,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
                         document.getElementById('prayerCountdown').textContent = `${hrs}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
 
+                        // Live city clock, kept in sync with the prayer-time clock source
+                        const clockEl = document.getElementById('prayerCurrentClock');
+                        if (clockEl) {
+                            clockEl.textContent = `${String(cityTime.hours).padStart(2, '0')}:${String(cityTime.minutes).padStart(2, '0')}:${String(cityTime.seconds).padStart(2, '0')}`;
+                            const periodEl = document.getElementById('prayerCurrentPeriod');
+                            if (periodEl) periodEl.textContent = cityTime.hours >= 12 ? 'مساءً · بالتوقيت المحلي' : 'صباحاً · بالتوقيت المحلي';
+                        }
+
                         // Auto-refresh when countdown reaches zero
                         if (diffSec <= 1) {
                             clearInterval(window.prayerInterval);
