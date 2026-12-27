@@ -9764,6 +9764,9 @@ button:active svg,
 .tasmee-word.is-error { color:#c94755; background:rgba(220,75,90,.10); }
 .tasmee-ayah-number { color:var(--primary, #7783c8); font-size:.9em; white-space:nowrap; margin:0 5px; }
 .tasmee-transcript p { min-height:42px; margin:10px 0 0; line-height:1.9; color:var(--text-muted, #777); }
+.tasmee-spoken-word { display:inline-block; margin:2px 1px; padding:1px 4px; border-radius:5px; }
+.tasmee-spoken-word.is-correct { color:#16845e; background:rgba(36,166,119,.10); }
+.tasmee-spoken-word.is-error { color:#c94755; background:rgba(220,75,90,.10); }
 .tasmee-disclaimer { margin:0 4px 18px; color:var(--text-muted, #85899a); font-size:.8rem; line-height:1.8; }
 @media(max-width:600px) {
     .tasmee-ayahs { font-size:1.32rem; line-height:2.2; }
