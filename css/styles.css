@@ -8899,3 +8899,15 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 [data-theme="amoled"] .bottom-nav > .nav-btn.active svg,
 [data-theme="dark"] .bottom-nav > .nav-btn.active span,
 [data-theme="amoled"] .bottom-nav > .nav-btn.active span { color: #d8c8ff; }
+
+
+/* Noor Quran brand: align logo with the purple glass visual identity */
+.brand h1,
+.mobile-brand h1 {
+    color: #6033D2 !important;
+}
+.brand-icon,
+.mobile-brand-icon {
+    color: #6033D2 !important;
+    filter: drop-shadow(0 3px 8px rgba(96, 51, 210, 0.22)) !important;
+}
