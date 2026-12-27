@@ -9834,3 +9834,106 @@ button:active svg,
 .ayah-wallpaper-preview[data-pattern="7"] {background-image:radial-gradient(circle at 78% 20%,var(--wallpaper-accent) 0 3%,transparent 3.5%),radial-gradient(ellipse at 50% 20%,var(--wallpaper-soft),transparent 38%),linear-gradient(155deg,#13284b,#29476d,#101a34) !important}
 .ayah-wallpaper-preview[data-pattern="8"] {background-image:radial-gradient(ellipse at 50% 72%,var(--wallpaper-soft),transparent 35%),linear-gradient(155deg,#61492f,#92704a,#30271f) !important}
 .ayah-wallpaper-preview[data-pattern="9"] {background-image:radial-gradient(circle at 50% 20%,var(--wallpaper-soft),transparent 28%),linear-gradient(155deg,#d6c5a6,#b59b76,#74634f) !important}
+
+
+
+/* Noor Quran unified light glass cards — Qibla + verse wallpaper */
+#view-qibla .qibla-intro-card,
+#view-qibla .qibla-compass-card,
+#view-qibla .qibla-location-line,
+#view-qibla .qibla-status,
+#view-qibla .qibla-help,
+#view-qibla .qibla-mihrab-frame,
+.ayah-wallpaper-tool {
+  color:var(--text-main) !important;
+  background:var(--glass-bg,rgba(255,255,255,.76)) !important;
+  border:1px solid var(--border-color,rgba(130,145,190,.18)) !important;
+  border-radius:20px !important;
+  box-shadow:var(--shadow-sm,0 6px 20px rgba(30,50,80,.06)) !important;
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+}
+#view-qibla .qibla-intro-card { padding:16px 18px !important; }
+#view-qibla .qibla-intro-card p,
+#view-qibla .qibla-bearing-caption,
+#view-qibla .qibla-location-line,
+#view-qibla .qibla-help { color:var(--text-muted) !important; }
+#view-qibla .qibla-kaaba-icon,
+#view-qibla .qibla-mihrab-emblem {
+  background:var(--primary-light,rgba(100,130,190,.10)) !important;
+  border:1px solid var(--border-color) !important;
+  border-radius:15px !important;
+}
+#view-qibla .qibla-mihrab-heading { color:var(--text-main) !important; }
+#view-qibla .qibla-mihrab-heading small { color:var(--text-muted) !important; }
+#view-qibla .qibla-mihrab-frame {
+  border-radius:24px !important; padding:16px 12px !important;
+  background:var(--glass-bg,rgba(255,255,255,.58)) !important;
+  box-shadow:var(--shadow-sm) !important;
+}
+#view-qibla .qibla-mihrab-frame::before { border-color:var(--border-color) !important; border-radius:18px !important; }
+#view-qibla .qibla-compass {
+  background:transparent !important; border-radius:50% !important;
+  box-shadow:inset 0 0 0 1px var(--border-color),0 8px 22px rgba(60,80,110,.07) !important;
+}
+#view-qibla .qibla-compass-ring {
+  background:repeating-conic-gradient(from 0deg,rgba(100,125,170,.14) 0deg 1deg,transparent 1deg 15deg),rgba(255,255,255,.34) !important;
+  border-color:var(--border-color) !important;
+}
+#view-qibla .qibla-mark,
+#view-qibla .qibla-mark-e,
+#view-qibla .qibla-mark-s,
+#view-qibla .qibla-mark-w { color:var(--text-muted) !important; }
+#view-qibla .qibla-mark-n,
+#view-qibla .qibla-bearing-value { color:var(--primary) !important; text-shadow:none !important; }
+#view-qibla .qibla-compass-center {
+  background:var(--bg-surface,#fff) !important;
+  border:2px solid var(--primary) !important;
+  box-shadow:0 2px 9px rgba(50,70,100,.12) !important;
+}
+#view-qibla .qibla-start-btn {
+  color:var(--text-inverse,#fff) !important;
+  background:var(--primary) !important;
+  border:1px solid var(--primary) !important;
+  box-shadow:var(--shadow-sm) !important;
+}
+#view-qibla .qibla-status { color:var(--text-main) !important; }
+
+.ayah-wallpaper-tool {
+  padding:18px !important;
+  background:var(--glass-bg,rgba(255,255,255,.76)) !important;
+  color:var(--text-main) !important;
+}
+.ayah-wallpaper-heading h3 { color:var(--text-main) !important; }
+.ayah-wallpaper-heading p,
+.ayah-wallpaper-note,
+.ayah-wallpaper-controls label { color:var(--text-muted) !important; }
+.ayah-wallpaper-kicker { color:var(--primary) !important; }
+.ayah-wallpaper-icon {
+  color:var(--primary) !important;
+  background:var(--primary-light,rgba(100,130,190,.10)) !important;
+  border:1px solid var(--border-color) !important;
+  border-radius:14px !important;
+}
+.ayah-wallpaper-controls select {
+  color:var(--text-main) !important;
+  background:var(--bg-surface,#fff) !important;
+  border:1px solid var(--border-color) !important;
+  border-radius:13px !important;
+}
+.ayah-wallpaper-preview {
+  border:1px solid var(--border-color) !important;
+  border-radius:22px !important;
+  box-shadow:var(--shadow-md,0 8px 24px rgba(0,0,0,.06)) !important;
+}
+.ayah-wallpaper-preview-inner {
+  border-radius:17px !important;
+  background:rgba(12,22,38,.18) !important;
+}
+.ayah-wallpaper-save {
+  border-radius:14px !important;
+}
+@media(max-width:600px) {
+  .ayah-wallpaper-tool { padding:14px !important; border-radius:18px !important; }
+  #view-qibla .qibla-intro-card { border-radius:17px !important; }
+}
