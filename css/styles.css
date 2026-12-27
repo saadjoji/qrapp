@@ -6478,3 +6478,41 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
     color: #D0C1FA;
     background: rgba(143,116,209,.2);
 }
+
+
+/* PRAYER COUNTDOWN + CLOCK — stronger card contrast for clear white text */
+.prayer-hero-unified .prayer-countdown-info {
+    background: linear-gradient(135deg, #4D27B5 0%, #6033D2 55%, #7653C8 100%) !important;
+    border: 1px solid rgba(255,255,255,.30) !important;
+    box-shadow: 0 10px 26px rgba(77,39,181,.24), inset 0 1px 0 rgba(255,255,255,.20);
+}
+.prayer-hero-unified .prayer-live-clock {
+    background: linear-gradient(135deg, #34306F 0%, #51459B 55%, #6958B5 100%) !important;
+    border: 1px solid rgba(255,255,255,.28) !important;
+    box-shadow: 0 10px 26px rgba(52,48,111,.22), inset 0 1px 0 rgba(255,255,255,.18);
+}
+.prayer-hero-unified .countdown-label,
+.prayer-hero-unified .countdown-prayer-name,
+.prayer-hero-unified .countdown-timer,
+.prayer-hero-unified .prayer-live-clock-label,
+.prayer-hero-unified .prayer-live-clock-time,
+.prayer-hero-unified .prayer-live-clock-date {
+    color: #FFFFFF !important;
+    opacity: 1 !important;
+    text-shadow: 0 1px 3px rgba(20,12,45,.24);
+}
+.prayer-hero-unified .countdown-prayer-name { font-weight: 800; }
+.prayer-hero-unified .countdown-timer { font-weight: 900; }
+.prayer-hero-unified .prayer-live-clock-icon {
+    color: #4D27B5 !important;
+    background: #FFFFFF !important;
+    box-shadow: 0 3px 10px rgba(20,12,45,.16);
+}
+[data-theme="dark"] .prayer-hero-unified .prayer-countdown-info,
+[data-theme="amoled"] .prayer-hero-unified .prayer-countdown-info {
+    background: linear-gradient(135deg, #392078, #5630A8 60%, #6849B5) !important;
+}
+[data-theme="dark"] .prayer-hero-unified .prayer-live-clock,
+[data-theme="amoled"] .prayer-hero-unified .prayer-live-clock {
+    background: linear-gradient(135deg, #242044, #39316D 60%, #4C4089) !important;
+}
