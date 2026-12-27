@@ -331,6 +331,14 @@
                     <h2>مواقيت الصلاة</h2>
                 </header>
 
+                <!-- Five daily prayer times at the top of the prayer page -->
+                <div class="prayer-five-top glass-card">
+                    <div class="prayer-five-top-heading">مواقيت الصلوات اليوم</div>
+                    <div class="prayer-grid" id="prayerGrid">
+                        <div class="loading-state">جاري تحميل المواقيت...</div>
+                    </div>
+                </div>
+
                 <!-- Date & Countdown -->
                 <div class="prayer-hero glass-card prayer-hero-unified">
                     <div class="prayer-date-card" aria-label="التاريخ الهجري والميلادي">
@@ -390,9 +398,7 @@
                         </div>
                         <p class="prayer-location-hint text-muted" id="locationStatus">سيتم تحديد الموقع تلقائياً عبر GPS</p>
                     </div>
-                    <div class="prayer-grid" id="prayerGrid">
-                        <div class="loading-state">جاري تحميل المواقيت...</div>
-                    </div>
+
                 </div>
 
                 <!-- Upcoming Prayer Agenda -->
