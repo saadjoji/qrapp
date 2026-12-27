@@ -1380,6 +1380,11 @@ document.addEventListener('DOMContentLoaded', () => {
                                 }));
                             }
 
+                            // Keep the full fetched month data available to the native alarm scheduler.
+                            window.noorPrayerCalendarData = entries;
+                            window.noorPrayerCalendarTimezone = cityTimezone;
+                            window.dispatchEvent(new Event('noor-prayer-calendar-updated'));
+
                             const byDate = new Map();
                             entries.forEach(entry => {
                                 const g = entry.date?.gregorian;
