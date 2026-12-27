@@ -5501,3 +5501,169 @@ select, textarea {
 [data-theme="dark"] .adhan-notify-copy p,[data-theme="amoled"] .adhan-notify-copy p{color:var(--text-muted)}
 [data-theme="dark"] .adhan-notify-success,[data-theme="amoled"] .adhan-notify-success{background:var(--bg-surface);border-color:var(--border-color);color:#7bd49b}
 @media(max-width:650px){.adhan-notify-card{grid-template-columns:64px minmax(0,1fr);gap:.8rem;padding:1rem;border-radius:20px}.adhan-notify-icon{width:62px;height:62px;border-radius:20px}.adhan-notify-icon svg{width:39px;height:39px}.adhan-notify-copy h3{font-size:1.02rem}.adhan-notify-copy p{font-size:.82rem}.adhan-notify-action{grid-column:1/-1;width:100%;min-height:47px}.adhan-notify-state{font-size:.73rem}}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   NOOR QURAN — Unified Emerald Theme
+   Shared visual identity inspired by the Adhan notification card.
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+    --primary: #16834b;
+    --primary-hover: #0e6b3b;
+    --primary-light: #effaf3;
+    --accent: #d6a94b;
+    --accent-hover: #bd8e2e;
+    --bg-base: #f5faf6;
+    --bg-surface: #ffffff;
+    --bg-elevated: #edf5ef;
+    --text-main: #173d29;
+    --text-muted: #668071;
+    --text-inverse: #ffffff;
+    --border-color: #dcebe1;
+    --border-color-light: #eff5f0;
+    --glass-bg: rgba(255,255,255,.88);
+    --glass-border: rgba(207,232,216,.82);
+    --shadow-sm: 0 3px 12px rgba(28,112,66,.055);
+    --shadow-md: 0 9px 25px rgba(28,112,66,.085);
+    --shadow-lg: 0 18px 42px rgba(28,112,66,.12);
+}
+[data-theme="dark"] {
+    --primary: #45bd7b;
+    --primary-hover: #68d494;
+    --primary-light: rgba(69,189,123,.14);
+    --accent: #e3bd68;
+    --accent-hover: #f0d28b;
+    --bg-base: #101a14;
+    --bg-surface: #18251d;
+    --bg-elevated: #223329;
+    --text-main: #edf7ef;
+    --text-muted: #a4b9aa;
+    --text-inverse: #102017;
+    --border-color: #304638;
+    --border-color-light: #25382c;
+    --glass-bg: rgba(24,37,29,.92);
+    --glass-border: rgba(119,166,133,.18);
+    --shadow-sm: 0 3px 12px rgba(0,0,0,.18);
+    --shadow-md: 0 9px 25px rgba(0,0,0,.24);
+    --shadow-lg: 0 18px 42px rgba(0,0,0,.32);
+}
+[data-theme="amoled"] {
+    --primary: #4bd18a;
+    --primary-hover: #72e3a6;
+    --primary-light: rgba(75,209,138,.14);
+    --accent: #e7c16d;
+    --accent-hover: #f3d995;
+    --bg-base: #000;
+    --bg-surface: #080e0a;
+    --bg-elevated: #111b14;
+    --text-main: #eff8f1;
+    --text-muted: #94a99a;
+    --text-inverse: #000;
+    --border-color: #1d3024;
+    --border-color-light: #111d15;
+    --glass-bg: rgba(5,12,7,.94);
+    --glass-border: rgba(75,209,138,.14);
+    --shadow-sm: 0 2px 8px rgba(0,0,0,.3);
+    --shadow-md: 0 8px 22px rgba(0,0,0,.4);
+    --shadow-lg: 0 16px 38px rgba(0,0,0,.5);
+}
+
+/* Bring older feature-specific components into the same palette. */
+body { background-color: var(--bg-base); color: var(--text-main); }
+.bg-pattern {
+    background:
+      radial-gradient(circle at 0% 0%, var(--primary-light) 0%, transparent 58%),
+      radial-gradient(circle at 100% 100%, rgba(214,169,75,.035) 0%, transparent 58%);
+}
+.nav-btn:hover, .mushaf-footer-btn:hover, .fp-icon-btn:hover {
+    color: var(--primary); background-color: var(--primary-light);
+}
+.nav-btn.active { background: var(--primary); color: #fff; }
+.btn-primary, .fp-ctrl-play, .nearby-mosque-directions {
+    background: linear-gradient(135deg,var(--primary),var(--primary-hover));
+}
+.btn-primary { box-shadow: 0 5px 15px rgba(22,131,75,.19); }
+.radio-btn:hover, .mushaf-mode-btn.active, .mushaf-delay-btn.active,
+.mushaf-delay-btn:hover, .prayer-card--active .prayer-card-icon {
+    background: var(--primary); border-color: var(--primary); color: #fff;
+}
+.radio-card--featured, .surah-card.playing, .plan-card.active {
+    background: linear-gradient(135deg,var(--primary-light),var(--bg-surface));
+}
+.prayer-card, .settings-group, .glass-card, .surah-card, .radio-card,
+.quote-card, .plan-card, .badge-card, .adhan-player-card, .adhan-settings-card,
+.nearby-mosque-card {
+    border-color: var(--border-color);
+}
+.prayer-card-icon, .qibla-kaaba-icon, .adhan-sound-icon,
+.nearby-mosque-icon {
+    color: var(--primary); background: var(--primary-light);
+}
+.qibla-intro-card {
+    background: linear-gradient(120deg,var(--primary-light),var(--bg-surface) 72%,var(--bg-elevated));
+    border-color: var(--border-color);
+}
+.qibla-mark-n, .qibla-bearing-value, .qibla-status,
+.nearby-mosque-distance, .nearby-mosque-status[data-state="success"] {
+    color: var(--primary);
+}
+.qibla-target-marker, .qibla-needle-head { background-color: var(--primary); }
+.qibla-needle-head { border-bottom-color: var(--primary); }
+.qibla-compass {
+    background: linear-gradient(145deg,var(--bg-surface),var(--bg-elevated));
+    box-shadow: inset 0 0 0 1px var(--border-color),0 12px 30px rgba(24,70,45,.07);
+}
+.qibla-compass-ring {
+    border-color: var(--border-color);
+    background: repeating-conic-gradient(from 0deg,rgba(22,131,75,.13) 0deg 1deg,transparent 1deg 15deg),var(--bg-surface);
+}
+.qibla-compass-center { border-color: var(--primary); }
+.nearby-mosque-result {
+    background: var(--primary-light); border-color: var(--border-color);
+}
+.nearby-mosque-directions { color:#fff; }
+.adhan-hero {
+    background: linear-gradient(120deg,var(--primary-light),var(--bg-surface) 72%);
+    border-color: var(--border-color);
+}
+.adhan-hero-icon { background: var(--primary-light); color: var(--primary); }
+.adhan-notify-card {
+    background: linear-gradient(120deg,var(--primary-light),var(--bg-surface) 68%);
+    border-color: var(--border-color);
+}
+.adhan-notify-card.is-enabled {
+    background: linear-gradient(120deg,var(--primary-light),var(--bg-surface) 68%);
+    border-color: var(--border-color);
+}
+.adhan-notify-card.is-enabled .adhan-notify-icon {
+    color: var(--primary); background: linear-gradient(145deg,var(--primary-light),var(--bg-elevated));
+}
+.adhan-notify-card.is-enabled .adhan-notify-kicker { color: var(--primary); }
+.adhan-notify-card.is-enabled .adhan-notify-action,
+.adhan-notify-action {
+    background: linear-gradient(135deg,var(--primary),var(--primary-hover));
+}
+.adhan-notify-copy h3 { color: var(--text-main); }
+.adhan-notify-copy p, .adhan-notify-state { color: var(--text-muted); }
+input:focus, select:focus, textarea:focus,
+.search-box input:focus, .adhan-voice-select:focus {
+    border-color: var(--primary);
+    outline-color: var(--primary-light);
+}
+input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color: var(--primary); }
+.mushaf-surah-badge, .fp-sync-badge.sync-tier1 {
+    color: var(--primary); background: var(--primary-light); border-color: var(--border-color);
+}
+[data-theme="dark"] .qibla-compass-ring,
+[data-theme="amoled"] .qibla-compass-ring {
+    background: repeating-conic-gradient(from 0deg,rgba(100,190,135,.14) 0deg 1deg,transparent 1deg 15deg),var(--bg-surface);
+    border-color: var(--border-color);
+}
+[data-theme="dark"] .qibla-compass,
+[data-theme="amoled"] .qibla-compass {
+    background: linear-gradient(145deg,var(--bg-surface),var(--bg-elevated));
+}
+[data-theme="dark"] .adhan-notify-success,
+[data-theme="amoled"] .adhan-notify-success {
+    background: var(--primary-light); border-color: var(--border-color); color: var(--primary);
+}
