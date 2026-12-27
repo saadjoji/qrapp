@@ -1323,7 +1323,14 @@ document.addEventListener('DOMContentLoaded', () => {
                             // fall back to the same daily timings endpoint used by today.
                             let entries = [];
                             try {
-                                const monthKeys = [...new Set(upcomingDates.map(date =>
+                                // Fetch every month needed by the next 30 days so Android
+                                // can schedule real daily prayer times, not repeat today's times.
+                                const scheduleDates = Array.from({ length: 30 }, (_, index) => {
+                                    const date = new Date(baseDate);
+                                    date.setUTCDate(date.getUTCDate() + index);
+                                    return date;
+                                });
+                                const monthKeys = [...new Set(scheduleDates.map(date =>
                                     date.getUTCFullYear() + '-' + (date.getUTCMonth() + 1)
                                 ))];
                                 const monthResults = await Promise.all(monthKeys.map(async key => {
