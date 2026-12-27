@@ -159,6 +159,44 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    // Daily journey checklist — progress is user-marked and resets by local date.
+    const dailyTaskButtons = document.querySelectorAll('[data-daily-task]');
+    const dailyProgressCount = document.getElementById('dailyProgressCount');
+    const dailyProgressFill = document.getElementById('dailyProgressFill');
+    const dailyProgressCaption = document.getElementById('dailyProgressCaption');
+    const dailyDateKey = new Date().toLocaleDateString('en-CA');
+    const dailyStorageKey = 'noor_daily_journey_' + dailyDateKey;
+    let dailyCompleted = {};
+    try { dailyCompleted = JSON.parse(localStorage.getItem(dailyStorageKey) || '{}') || {}; }
+    catch (error) { dailyCompleted = {}; }
+
+    function renderDailyJourney() {
+        const completedCount = dailyTaskButtons.length
+            ? Array.from(dailyTaskButtons).filter(button => dailyCompleted[button.dataset.dailyTask]).length : 0;
+        dailyTaskButtons.forEach(button => {
+            const done = !!dailyCompleted[button.dataset.dailyTask];
+            button.classList.toggle('is-complete', done);
+            button.setAttribute('aria-pressed', done ? 'true' : 'false');
+        });
+        if (dailyProgressCount) dailyProgressCount.textContent = completedCount + ' / ' + dailyTaskButtons.length;
+        if (dailyProgressFill) dailyProgressFill.style.width = (dailyTaskButtons.length ? completedCount / dailyTaskButtons.length * 100 : 0) + '%';
+        if (dailyProgressCaption) {
+            dailyProgressCaption.textContent = completedCount === dailyTaskButtons.length
+                ? 'ما شاء الله، أتممت مهامك اليومية. تقبّل الله منك.'
+                : completedCount ? 'أحسنت، واصل يومك بالخير.' : 'كل عمل صالح، ولو كان قليلاً، يصنع فرقاً.';
+        }
+    }
+    dailyTaskButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            const task = button.dataset.dailyTask;
+            dailyCompleted[task] = !dailyCompleted[task];
+            if (!dailyCompleted[task]) delete dailyCompleted[task];
+            try { localStorage.setItem(dailyStorageKey, JSON.stringify(dailyCompleted)); } catch (error) {}
+            renderDailyJourney();
+        });
+    });
+    renderDailyJourney();
+
     // ==========================================
     // 2b. Mobile "More" Drawer
     // ==========================================
