@@ -1079,7 +1079,7 @@
                 <div class="tasmee-progress glass-card">
                     <div class="tasmee-progress-head"><strong id="tasmeeStatus">جاهز للتسميع</strong><span id="tasmeeCount">0 / 0 كلمة</span></div>
                     <div class="tasmee-progress-track"><span id="tasmeeProgressBar"></span></div>
-                    <div class="tasmee-legend"><span class="is-correct">مطابق</span><span class="is-pending">لم يُسمع بعد / غير مؤكد</span><span class="is-error">غير مطابق في التفريغ</span></div>
+                    <div class="tasmee-legend"><span class="is-correct">كلمة تطابق النص</span><span class="is-pending">لم تُسمع / غير مؤكدة</span><span class="is-error">كلمة لم يطابقها التفريغ</span></div>
                 </div>
                 <div class="tasmee-text-card glass-card">
                     <div class="tasmee-text-heading"><h3>نص الآيات</h3><span>مصحف ورش</span></div>
@@ -1559,6 +1559,7 @@
             recognized = [];
             transcriptEl.textContent = 'سيظهر هنا النص الذي يتعرف عليه الهاتف أثناء قراءتك.';
             updateComparison();
+            startBtn.disabled = !SpeechRecognition || !selectedWords.length || listening;
         }
         function fillAyahRange() {
             const surah = surahs.find(s => String(s.id) === surahSelect.value);
@@ -1587,6 +1588,16 @@
                 el.classList.remove('is-correct','is-pending','is-error');
                 el.classList.add(marks[i]);
             });
+            const spokenMarks = spoken.map(word => {
+                let found = -1;
+                for (let j = 0; j < selectedWords.length; j++) {
+                    if (selectedWords[j].normalized === word && marks[j] === 'is-correct') { found = j; break; }
+                }
+                return found >= 0 ? 'is-correct' : 'is-error';
+            });
+            transcriptEl.innerHTML = spoken.length
+                ? spoken.map((word, i) => '<span class="tasmee-spoken-word ' + spokenMarks[i] + '">' + word.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</span>').join(' ')
+                : 'سيظهر هنا النص الذي يتعرف عليه الهاتف أثناء قراءتك.';
             const total = selectedWords.length;
             countEl.textContent = matches + ' / ' + total + ' كلمة مطابقة';
             progressEl.style.width = (total ? Math.round(matches / total * 100) : 0) + '%';
