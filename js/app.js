@@ -1230,10 +1230,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         function fetchPrayerAPI(url) {
             document.getElementById('prayerGrid').innerHTML = '<div class="loading-state">جاري تحميل المواقيت...</div>';
-            fetch(url)
-                .then(res => res.json())
+            return fetch(url, { cache: 'no-store' })
+                .then(res => {
+                    if (!res.ok) throw new Error('Prayer API HTTP ' + res.status);
+                    return res.json();
+                })
                 .then(data => {
-                    if (data.code !== 200) throw new Error('API Error');
+                    if (!data || data.code !== 200 || !data.data || !data.data.timings || !data.data.date || !data.data.meta) {
+                        throw new Error((data && data.status) || 'Invalid prayer API response');
+                    }
                     const t = data.data.timings;
                     const d = data.data.date;
                     document.getElementById('hijriDate').textContent = d.hijri.date;
@@ -1245,12 +1250,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
 
                     const prayersList = [
-                        { id: 'Fajr', name: 'الفجر', time: cleanTime(t.Fajr) },
-                        { id: 'Sunrise', name: 'الشروق', time: cleanTime(t.Sunrise) },
-                        { id: 'Dhuhr', name: 'الظهر', time: cleanTime(t.Dhuhr) },
-                        { id: 'Asr', name: 'العصر', time: cleanTime(t.Asr) },
-                        { id: 'Maghrib', name: 'المغرب', time: cleanTime(t.Maghrib) },
-                        { id: 'Isha', name: 'العشاء', time: cleanTime(t.Isha) }
+                        { id: 'Fajr', name: 'الفجر', icon: '<path d="M3 18h18M5 14a7 7 0 0 1 14 0M12 2v3M4.9 5l2.1 2.1M19.1 5 17 7.1"/>', time: cleanTime(t.Fajr) },
+                        { id: 'Sunrise', name: 'الشروق', icon: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/>', time: cleanTime(t.Sunrise) },
+                        { id: 'Dhuhr', name: 'الظهر', icon: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2"/>', time: cleanTime(t.Dhuhr) },
+                        { id: 'Asr', name: 'العصر', icon: '<path d="M3 18h18M5 14a7 7 0 0 1 14 0M12 2v3M4.9 5l2.1 2.1M19.1 5 17 7.1M12 9v4l3 2"/>', time: cleanTime(t.Asr) },
+                        { id: 'Maghrib', name: 'المغرب', icon: '<path d="M3 18h18M5 14a7 7 0 0 1 14 0M12 2v3M4.9 5l2.1 2.1M19.1 5 17 7.1M2 12h2M20 12h2"/>', time: cleanTime(t.Maghrib) },
+                        { id: 'Isha', name: 'العشاء', icon: '<path d="M20.9 13A9 9 0 1 1 11 3.1 7 7 0 0 0 20.9 13Z"/><path d="m17 3 1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2Z"/>', time: cleanTime(t.Isha) }
                     ];
 
                     document.getElementById('prayerGrid').innerHTML = '';
@@ -1389,6 +1394,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         const card = document.createElement('div');
                         card.className = `prayer-card glass-card ${idx === nextPrayerIdx ? 'prayer-card--active' : ''}`;
                         card.innerHTML = `
+                        <div class="prayer-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p.icon}</svg></div>
                         <div class="prayer-card-name">${p.name}</div>
                         <div class="prayer-card-time">${format12HourTime(p.time)}</div>
                     `;
@@ -1433,8 +1439,29 @@ document.addEventListener('DOMContentLoaded', () => {
                     }, 1000);
                 })
                 .catch(err => {
-                    document.getElementById('prayerGrid').innerHTML = '<div class="loading-state text-error">خطأ في جلب المواقيت.</div>';
+                    console.error('[نور القرآن] تعذر جلب مواقيت الصلاة:', err);
+                    document.getElementById('prayerGrid').innerHTML = '<div class="loading-state text-error">تعذر جلب مواقيت الصلاة. تحقق من الاتصال ثم أعد المحاولة.</div>';
+                    if (locationStatus) locationStatus.textContent = 'تعذر تحميل المواقيت من الخدمة حالياً.';
                 });
+        }
+
+        async function fetchPrayerForCity(city, country) {
+            document.getElementById('prayerGrid').innerHTML = '<div class="loading-state">جارٍ تحديد المدينة وجلب المواقيت...</div>';
+            try {
+                const query = encodeURIComponent([city, country].filter(Boolean).join(', '));
+                const geoResponse = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=${query}&limit=1`, { cache: 'no-store' });
+                if (!geoResponse.ok) throw new Error('Geocoding HTTP ' + geoResponse.status);
+                const places = await geoResponse.json();
+                if (!Array.isArray(places) || !places.length) throw new Error('City not found');
+                const place = places[0];
+                localStorage.setItem('prayer_lat', place.lat);
+                localStorage.setItem('prayer_lon', place.lon);
+                return fetchPrayerAPI(`https://api.aladhan.com/v1/timings?latitude=${encodeURIComponent(place.lat)}&longitude=${encodeURIComponent(place.lon)}&method=19`);
+            } catch (error) {
+                console.error('[نور القرآن] تعذر تحديد إحداثيات المدينة:', error);
+                document.getElementById('prayerGrid').innerHTML = '<div class="loading-state text-error">تعذر تحديد المدينة. تحقق من كتابة اسمها واتصال الإنترنت.</div>';
+                if (locationStatus) locationStatus.textContent = 'لم نتمكن من تحديد إحداثيات المدينة المختارة.';
+            }
         }
 
         const locationStatus = document.getElementById('locationStatus');
@@ -1473,7 +1500,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 },
                 (err) => {
                     if (locationStatus) locationStatus.textContent = 'تعذر تحديد الموقع تلقائياً. نعرض مواقيت المدينة المحفوظة.';
-                    fetchPrayerAPI(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(sCity)}&country=${encodeURIComponent(sCountry)}&method=5`);
+                    fetchPrayerForCity(sCity, sCountry);
                 },
                 { enableHighAccuracy: true, timeout: 12000, maximumAge: 300000 }
             );
@@ -1481,7 +1508,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (locationStatus && localStorage.getItem('prayer_city_manual')) {
                 locationStatus.textContent = 'الموقع مضبوط يدوياً: ' + sCity + '، ' + sCountry;
             }
-            fetchPrayerAPI(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(sCity)}&country=${encodeURIComponent(sCountry)}&method=5`);
+            fetchPrayerForCity(sCity, sCountry);
         }
 
         // Keep the prayer location in sync if the user travels to another city.
@@ -1517,7 +1544,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.prayerLocationWatchId = null;
             }
             if (locationStatus) locationStatus.textContent = 'الموقع مضبوط يدوياً: ' + c + '، ' + cnt;
-            fetchPrayerAPI(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(c)}&country=${encodeURIComponent(cnt)}&method=5`);
+            fetchPrayerForCity(c, cnt);
         });
     }
 
