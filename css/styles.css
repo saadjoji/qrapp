@@ -5667,3 +5667,166 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 [data-theme="amoled"] .adhan-notify-success {
     background: var(--primary-light); border-color: var(--border-color); color: var(--primary);
 }
+
+
+/* =========================================================
+   NOOR QURAN — COOL BLUE CARD DESIGN SYSTEM
+   Inspired by modern freelancer dashboard layouts.
+   Visual-only overrides: preserve existing app behavior.
+   ========================================================= */
+:root {
+    --primary: #2563EB;
+    --primary-hover: #1D4ED8;
+    --primary-light: #DBEAFE;
+    --accent: #60A5FA;
+    --accent-hover: #3B82F6;
+    --bg-base: #F3F7FC;
+    --bg-surface: #FFFFFF;
+    --bg-elevated: #EAF1FA;
+    --text-main: #24334B;
+    --text-muted: #718096;
+    --text-inverse: #FFFFFF;
+    --border-color: #E2EAF4;
+    --border-color-light: #F5F8FC;
+    --glass-bg: rgba(255,255,255,.92);
+    --glass-border: rgba(219,231,246,.9);
+    --shadow-sm: 0 3px 12px rgba(35,65,110,.045);
+    --shadow-md: 0 10px 28px rgba(35,65,110,.075);
+    --shadow-lg: 0 20px 44px rgba(35,65,110,.10);
+    --radius-sm: .75rem;
+    --radius-md: 1rem;
+    --radius-lg: 1.35rem;
+}
+[data-theme="dark"] {
+    --primary: #60A5FA;
+    --primary-hover: #93C5FD;
+    --primary-light: rgba(59,130,246,.16);
+    --accent: #93C5FD;
+    --accent-hover: #BFDBFE;
+    --bg-base: #101827;
+    --bg-surface: #172235;
+    --bg-elevated: #202F46;
+    --text-main: #E8F0FC;
+    --text-muted: #A5B4C8;
+    --text-inverse: #101827;
+    --border-color: #2B3B53;
+    --border-color-light: #202F46;
+    --glass-bg: rgba(23,34,53,.94);
+    --glass-border: rgba(148,177,218,.12);
+    --shadow-sm: 0 4px 14px rgba(0,0,0,.16);
+    --shadow-md: 0 12px 30px rgba(0,0,0,.22);
+    --shadow-lg: 0 24px 48px rgba(0,0,0,.28);
+}
+[data-theme="amoled"] {
+    --primary: #60A5FA;
+    --primary-hover: #93C5FD;
+    --primary-light: rgba(59,130,246,.15);
+    --accent: #93C5FD;
+    --accent-hover: #BFDBFE;
+    --bg-base: #000000;
+    --bg-surface: #080D16;
+    --bg-elevated: #111B2A;
+    --text-main: #F0F5FC;
+    --text-muted: #9BAAC0;
+    --text-inverse: #000000;
+    --border-color: #1D2A3D;
+    --border-color-light: #111B2A;
+    --glass-bg: rgba(8,13,22,.96);
+    --glass-border: rgba(148,177,218,.12);
+    --shadow-sm: 0 2px 8px rgba(0,0,0,.35);
+    --shadow-md: 0 8px 22px rgba(0,0,0,.42);
+    --shadow-lg: 0 18px 38px rgba(0,0,0,.5);
+}
+body { background-color: var(--bg-base); color: var(--text-main); }
+.bg-pattern {
+    background:
+      radial-gradient(circle at 4% 0%, rgba(96,165,250,.13), transparent 42%),
+      radial-gradient(circle at 100% 92%, rgba(37,99,235,.055), transparent 42%);
+}
+[data-theme="dark"] .bg-pattern {
+    background:
+      radial-gradient(circle at 4% 0%, rgba(59,130,246,.11), transparent 42%),
+      radial-gradient(circle at 100% 92%, rgba(96,165,250,.045), transparent 42%);
+}
+.sidebar, .mobile-header, .mobile-bottom-nav, .bottom-nav {
+    background-color: var(--bg-surface);
+    border-color: var(--border-color);
+}
+.glass-card,
+.prayer-card,
+.prayer-location-settings,
+.qibla-intro-card,
+.qibla-compass-card,
+.adhan-player-card,
+.adhan-settings-card,
+.adhan-notify-card,
+.hadith-featured,
+.settings-card,
+.settings-group,
+.feature-card,
+.stat-card,
+.dashboard-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+.glass-card { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.glass-card:hover,
+.prayer-card:hover,
+.feature-card:hover,
+.stat-card:hover,
+.dashboard-card:hover {
+    border-color: rgba(96,165,250,.48);
+    box-shadow: var(--shadow-md);
+}
+.btn-primary, .adhan-notify-action, .mushaf-nav-btn {
+    background: linear-gradient(135deg, #3B82F6, #2563EB);
+    border-color: #2563EB;
+    box-shadow: 0 5px 14px rgba(37,99,235,.20);
+}
+.btn-primary:hover, .adhan-notify-action:hover, .mushaf-nav-btn:hover {
+    background: linear-gradient(135deg, #2563EB, #1D4ED8);
+}
+.btn-secondary, .icon-btn, .mobile-settings-btn, .mushaf-icon-btn {
+    border-color: var(--border-color);
+    background: var(--bg-elevated);
+    color: var(--text-main);
+}
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 3px solid rgba(96,165,250,.45);
+    outline-offset: 2px;
+}
+.section-header { border-color: var(--border-color); }
+.section-header h2, .settings-group-title { color: var(--text-main); }
+.quran-text, .mushaf-surah-name, .mushaf-dropdown-header,
+.mushaf-bm-page, .mushaf-surah-badge { color: var(--primary); }
+.mushaf-surah-badge, .mushaf-bookmark-item:hover,
+.mushaf-bm-label-btn:hover { background: var(--primary-light); }
+.adhan-notify-icon, .adhan-sound-icon {
+    background: linear-gradient(145deg, #DBEAFE, #EFF6FF);
+    color: #2563EB;
+}
+[data-theme="dark"] .adhan-notify-icon,
+[data-theme="dark"] .adhan-sound-icon,
+[data-theme="amoled"] .adhan-notify-icon,
+[data-theme="amoled"] .adhan-sound-icon {
+    background: rgba(59,130,246,.18);
+    color: #93C5FD;
+}
+input, select, textarea {
+    border-color: var(--border-color);
+}
+input:not([type="checkbox"]):not([type="radio"]),
+select, textarea {
+    background-color: var(--bg-surface);
+    color: var(--text-main);
+}
+@media (max-width: 768px) {
+    .glass-card, .prayer-card, .feature-card, .stat-card,
+    .dashboard-card, .qibla-compass-card, .adhan-player-card,
+    .adhan-settings-card, .adhan-notify-card {
+        border-radius: 1.1rem;
+        box-shadow: var(--shadow-sm);
+    }
+}
