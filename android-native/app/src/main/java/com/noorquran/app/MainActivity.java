@@ -108,8 +108,12 @@ public class MainActivity extends Activity {
             }
         }
         @JavascriptInterface public void setAdhanAudio(String voiceId, String audioUrl) {
-            getSharedPreferences("noor_adhan", MODE_PRIVATE).edit()
-                .putString("voice_id", voiceId).putString("audio_url", audioUrl).apply();
+            java.io.File cached = new java.io.File(getFilesDir(), "adhan-" + voiceId + ".mp3");
+            android.content.SharedPreferences.Editor editor = getSharedPreferences("noor_adhan", MODE_PRIVATE).edit()
+                .putString("voice_id", voiceId).putString("audio_url", audioUrl);
+            if (cached.isFile()) editor.putString("audio_file", cached.getAbsolutePath());
+            else editor.remove("audio_file");
+            editor.apply();
         }
         @JavascriptInterface public void stopAdhan() {
             stopService(new android.content.Intent(MainActivity.this, AdhanPlaybackService.class));
