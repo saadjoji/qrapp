@@ -300,32 +300,22 @@
                             </svg>
                         </div>
                     </div>
-                    <div class="home-quick-heading">
-                        <div><span>ابدأ يومك</span><h3>وصول سريع</h3></div>
-                        <p>أقسامك اليومية في مكان واحد</p>
-                    </div>
-                    <div class="home-quick-grid">
-                        <button class="home-quick-card nav-btn" type="button" data-target="view-werd">
-                            <span class="home-quick-icon home-icon-quran" aria-hidden="true">۞</span>
-                            <span class="home-quick-text"><b>الورد القرآني</b><small>تابع قراءتك وإنجازك</small></span>
-                            <span class="home-quick-arrow" aria-hidden="true">←</span>
-                        </button>
-                        <button class="home-quick-card nav-btn" type="button" data-target="view-azkar">
-                            <span class="home-quick-icon home-icon-azkar" aria-hidden="true">✦</span>
-                            <span class="home-quick-text"><b>الأذكار</b><small>حصّن يومك بالذكر</small></span>
-                            <span class="home-quick-arrow" aria-hidden="true">←</span>
-                        </button>
-                        <button class="home-quick-card nav-btn" type="button" data-target="view-tafsir">
-                            <span class="home-quick-icon home-icon-mushaf" aria-hidden="true">▤</span>
-                            <span class="home-quick-text"><b>المصحف والتفسير</b><small>افتح وردك من القرآن</small></span>
-                            <span class="home-quick-arrow" aria-hidden="true">←</span>
-                        </button>
-                        <button class="home-quick-card nav-btn" type="button" data-target="view-adhan">
-                            <span class="home-quick-icon home-icon-adhan" aria-hidden="true">◖</span>
-                            <span class="home-quick-text"><b>إعداد الأذان</b><small>اضبط تنبيهات الصلاة</small></span>
-                            <span class="home-quick-arrow" aria-hidden="true">←</span>
-                        </button>
-                    </div>
+                    <section class="daily-journey-card" aria-label="متابعة أعمالك اليومية">
+                        <div class="daily-journey-head">
+                            <div><span class="daily-eyebrow">ابدأ يومك بخطوة</span><h3>رحلتك اليوم</h3></div>
+                            <span class="daily-progress-count" id="dailyProgressCount">0 / 6</span>
+                        </div>
+                        <div class="daily-progress-track"><span id="dailyProgressFill"></span></div>
+                        <p class="daily-progress-caption" id="dailyProgressCaption">كل عمل صالح، ولو كان قليلاً، يصنع فرقاً.</p>
+                        <div class="daily-journey-list">
+                            <div class="daily-journey-row"><button class="daily-journey-link nav-btn" type="button" data-target="view-prayer"><span class="daily-journey-icon">🕌</span><span><b>الصلوات</b><small>حافظ على صلواتك في وقتها</small></span><span class="daily-open-arrow">←</span></button><button class="daily-task-toggle" type="button" data-daily-task="prayer" aria-label="تحديد الصلوات كمنجزة" aria-pressed="false"><span></span></button></div>
+                            <div class="daily-journey-row"><button class="daily-journey-link nav-btn" type="button" data-target="view-werd"><span class="daily-journey-icon">📖</span><span><b>الورد القرآني</b><small>اقرأ نصيبك من القرآن</small></span><span class="daily-open-arrow">←</span></button><button class="daily-task-toggle" type="button" data-daily-task="quran" aria-label="تحديد الورد القرآني كمنجز" aria-pressed="false"><span></span></button></div>
+                            <div class="daily-journey-row"><button class="daily-journey-link nav-btn" type="button" data-target="view-azkar"><span class="daily-journey-icon">🤲</span><span><b>الأذكار</b><small>أذكار الصباح والمساء</small></span><span class="daily-open-arrow">←</span></button><button class="daily-task-toggle" type="button" data-daily-task="azkar" aria-label="تحديد الأذكار كمنجزة" aria-pressed="false"><span></span></button></div>
+                            <div class="daily-journey-row"><button class="daily-journey-link nav-btn" type="button" data-target="view-tafsir"><span class="daily-journey-icon">📚</span><span><b>المصحف والتفسير</b><small>تدبّر آية وتعلّم معناها</small></span><span class="daily-open-arrow">←</span></button><button class="daily-task-toggle" type="button" data-daily-task="mushaf" aria-label="تحديد المصحف والتفسير كمنجز" aria-pressed="false"><span></span></button></div>
+                            <div class="daily-journey-row"><button class="daily-journey-link nav-btn" type="button" data-target="view-player"><span class="daily-journey-icon">🎧</span><span><b>الاستماع للقرآن</b><small>استمع لما تيسّر لك</small></span><span class="daily-open-arrow">←</span></button><button class="daily-task-toggle" type="button" data-daily-task="listening" aria-label="تحديد الاستماع للقرآن كمنجز" aria-pressed="false"><span></span></button></div>
+                            <div class="daily-journey-row"><button class="daily-journey-link nav-btn" type="button" data-target="view-werd"><span class="daily-journey-icon">🌙</span><span><b>محاسبة النفس</b><small>راجع يومك بقلب صادق</small></span><span class="daily-open-arrow">←</span></button><button class="daily-task-toggle" type="button" data-daily-task="reflection" aria-label="تحديد محاسبة النفس كمنجزة" aria-pressed="false"><span></span></button></div>
+                        </div>
+                    </section>
                 </div>
                 <header class="section-header">
                     <h2>مواقيت الصلاة</h2>
