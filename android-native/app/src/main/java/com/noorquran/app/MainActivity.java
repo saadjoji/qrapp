@@ -72,7 +72,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    @Override public void onBackPressed() {
+    @Override protected void onResume() {\n        super.onResume();\n        if (webView != null) webView.evaluateJavascript(\"window.dispatchEvent(new Event('noor-android-resumed'));\", null);\n    }\n\n    @Override public void onBackPressed() {
         if (webView != null && webView.canGoBack()) webView.goBack();
         else super.onBackPressed();
     }
