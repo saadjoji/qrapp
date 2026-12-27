@@ -408,7 +408,7 @@
           for(const id of ['Fajr','Dhuhr','Asr','Maghrib','Isha']){
             if(!selected.has(id))continue;
             const raw=entry.timings[id];
-            const match=String(raw||'').match(/^(\\d{1,2}):(\\d{2})/);
+            const match=String(raw||'').match(/^(\d{1,2}):(\d{2})/);
             if(!match)continue;
             const timestamp=zonedPrayerTimestamp(y,m,d,Number(match[1]),Number(match[2]),timeZone);
             if(timestamp>Date.now()+5000){
