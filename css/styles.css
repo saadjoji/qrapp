@@ -9343,14 +9343,14 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 }
 
 
-/* Qibla scene: upright Kaaba with a prayer rug, while the live compass stays interactive */
+/* Qibla scene: upright Kaaba alone, while the live compass stays interactive */
 .qibla-mihrab-frame {
-    height: min(112vw, 430px);
+    height: min(92vw, 350px);
     min-height: 340px;
     padding: 0;
     overflow: hidden;
     border-radius: 48% 48% 18px 18px / 25% 25% 18px 18px;
-    background: #0b1a30;
+    background: transparent;
 }
 .qibla-kaaba-scene {
     position: absolute;
@@ -9385,8 +9385,8 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 @media (max-width: 600px) {
     .qibla-mihrab-frame {
         width: min(88vw, 340px);
-        height: min(112vw, 405px);
-        min-height: 330px;
+        height: min(92vw, 330px);
+        min-height: 270px;
         padding: 0;
     }
     .qibla-compass { width: min(76vw, 286px); }
