@@ -6706,3 +6706,90 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 @media (max-width: 360px) {
     .prayer-agenda-times { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+
+/* Qibla compass refresh — cool violet glass, with activation action above */
+.qibla-compass-card {
+    position:relative;
+    overflow:hidden;
+    gap:8px;
+    padding:24px clamp(16px,4vw,30px) 26px;
+    border:1px solid rgba(143,116,209,.24);
+    background:linear-gradient(145deg,rgba(242,240,249,.94),rgba(255,255,255,.78) 58%,rgba(187,194,220,.24));
+    box-shadow:0 18px 48px rgba(75,57,130,.10),inset 0 1px 0 rgba(255,255,255,.8);
+    backdrop-filter:blur(22px) saturate(145%);
+}
+.qibla-compass-card::before {
+    content:"";
+    position:absolute;
+    width:210px;height:210px;
+    top:-125px;right:-80px;
+    border:1px solid rgba(143,116,209,.18);
+    border-radius:50%;
+    box-shadow:0 0 0 18px rgba(143,116,209,.035),0 0 0 38px rgba(143,116,209,.025);
+    pointer-events:none;
+}
+.qibla-start-btn {
+    order:0;
+    position:relative;
+    z-index:2;
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    min-height:54px;
+    width:min(100%,370px);
+    margin:0 auto 12px;
+    padding:13px 22px;
+    border:1px solid rgba(255,255,255,.34);
+    border-radius:17px;
+    color:#fff;
+    background:linear-gradient(115deg,#6033D2 0%,#7653C8 58%,#8F74D1 100%);
+    box-shadow:0 10px 24px rgba(96,51,210,.25),inset 0 1px 0 rgba(255,255,255,.25);
+    font-weight:900;
+    transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;
+}
+.qibla-start-btn svg {width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.qibla-start-btn:hover {transform:translateY(-2px);box-shadow:0 14px 28px rgba(96,51,210,.30);filter:brightness(1.04)}
+.qibla-start-btn:disabled {opacity:.72;cursor:wait;transform:none}
+.qibla-compass {
+    order:1;
+    width:min(76vw,320px);
+    margin:2px auto 10px;
+    padding:13px;
+    background:linear-gradient(145deg,#fff,rgba(242,240,249,.88));
+    box-shadow:0 16px 38px rgba(73,54,132,.13),inset 0 0 0 1px rgba(143,116,209,.24);
+}
+.qibla-compass-ring {
+    border:2px solid rgba(143,116,209,.34);
+    background:repeating-conic-gradient(from 0deg,rgba(96,51,210,.15) 0deg 1deg,transparent 1deg 15deg),radial-gradient(circle,#fff 0%,#f7f5fc 72%,#eeebf8 100%);
+}
+.qibla-mark {color:#77718c}
+.qibla-mark-n {color:#6033D2}
+.qibla-target-marker {background:#6033D2;box-shadow:0 3px 12px rgba(96,51,210,.35)}
+.qibla-needle-head {border-bottom-color:#6033D2}
+.qibla-needle-tail {border-top-color:#F5CE74}
+.qibla-compass-center {border-color:#6033D2;box-shadow:0 2px 9px rgba(96,51,210,.2)}
+.qibla-bearing-value {color:#6033D2;font-size:2.25rem;letter-spacing:.02em}
+.qibla-bearing-caption {margin:0;color:#77718c}
+.qibla-location-line {margin-top:8px}
+.qibla-status {max-width:440px;margin:8px 0 4px;padding:10px 14px;border-radius:14px;background:rgba(143,116,209,.09);font-size:.9rem}
+.qibla-help {max-width:440px;margin:4px 0 0;line-height:1.8}
+[data-theme="dark"] .qibla-compass-card,
+[data-theme="amoled"] .qibla-compass-card {background:linear-gradient(145deg,rgba(35,30,52,.96),rgba(22,20,32,.94));border-color:rgba(143,116,209,.28)}
+[data-theme="dark"] .qibla-compass,
+[data-theme="amoled"] .qibla-compass {background:linear-gradient(145deg,#242036,#171421);box-shadow:0 16px 38px rgba(0,0,0,.3),inset 0 0 0 1px rgba(143,116,209,.25)}
+[data-theme="dark"] .qibla-compass-ring,
+[data-theme="amoled"] .qibla-compass-ring {background:repeating-conic-gradient(from 0deg,rgba(143,116,209,.2) 0deg 1deg,transparent 1deg 15deg),radial-gradient(circle,#29243a,#1b1827 78%);border-color:rgba(187,194,220,.3)}
+[data-theme="dark"] .qibla-mark,
+[data-theme="amoled"] .qibla-mark {color:#c9c3dc}
+[data-theme="dark"] .qibla-mark-n,
+[data-theme="amoled"] .qibla-mark-n {color:#c0a9ff}
+[data-theme="dark"] .qibla-bearing-value,
+[data-theme="amoled"] .qibla-bearing-value {color:#c0a9ff}
+[data-theme="dark"] .qibla-status,
+[data-theme="amoled"] .qibla-status {background:rgba(143,116,209,.14)}
+@media(max-width:600px) {
+    .qibla-compass-card {padding:18px 12px 22px;gap:7px}
+    .qibla-start-btn {min-height:52px;margin-bottom:8px}
+    .qibla-compass {width:min(78vw,300px)}
+}
