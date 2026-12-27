@@ -9448,3 +9448,15 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 /* Keep the compact global audio player exclusive to the Quran listening section. */
 .global-player { display: none !important; }
 html[data-active-view="view-player"] .global-player { display: block !important; }
+
+
+/* Qibla compass transparency: remove all filled surfaces while preserving dial marks and outlines. */
+#view-qibla .qibla-compass {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+#view-qibla .qibla-compass-ring {
+    background: repeating-conic-gradient(from 0deg,rgba(183,162,242,.25) 0deg 1deg,transparent 1deg 15deg) !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
