@@ -9443,3 +9443,8 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
     opacity:1;transform:scale(1);filter:none;
     filter:drop-shadow(0 3px 10px rgba(143,116,209,.38));
 }
+
+
+/* Keep the compact global audio player exclusive to the Quran listening section. */
+.global-player { display: none !important; }
+html[data-active-view="view-player"] .global-player { display: block !important; }
