@@ -4,6 +4,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+    (function(){
+      function connect(){
+        var b=window.NoorAndroid;
+        if(!b||typeof b.getStorageItem!=="function"||window.__noorStorageConnected)return;
+        try{
+          var store=window.localStorage, p=Storage.prototype;
+          var get=p.getItem, set=p.setItem, remove=p.removeItem, clear=p.clear;
+          for(var i=0;i<store.length;i++){var k=store.key(i);if(k!==null&&b.getStorageItem(k)===null)b.setStorageItem(k,get.call(store,k));}
+          var saved=JSON.parse(b.getStorageDump()||"{}");
+          Object.keys(saved).forEach(function(k){if(get.call(store,k)===null)set.call(store,k,saved[k]);});
+          p.getItem=function(k){k=String(k);var v=b.getStorageItem(k);return v!==null?v:get.call(this,k);};
+          p.setItem=function(k,v){k=String(k);v=String(v);set.call(this,k,v);b.setStorageItem(k,v);};
+          p.removeItem=function(k){k=String(k);remove.call(this,k);b.removeStorageItem(k);};
+          p.clear=function(){var keys=[];for(var j=0;j<this.length;j++)keys.push(this.key(j));keys.forEach(function(k){b.removeStorageItem(k);});clear.call(this);};
+          window.__noorStorageConnected=true;
+          console.info("[نور القرآن] تم ربط التخزين الدائم للهاتف");
+        }catch(e){console.error("[نور القرآن] تعذر ربط التخزين الدائم",e);}
+      }
+      connect();setTimeout(connect,0);
+    })();
+    </script>
     <title>نور القرآن | التطبيق الإسلامي الشامل</title>
 
     <!-- SEO and Meta Tags -->
