@@ -5,10 +5,10 @@
   if (!audio) return;
 
   const AUDIO_CHOICES = [
+    {id:'mansour',name:'منصور الزهراني',url:'https://heq-cdn.b-cdn.net/heq_cdn_assets/adhan/adhan_mansour_zahrani.mp3'},
     {id:'ahmad',name:'أحمد النفيس',url:'https://heq-cdn.b-cdn.net/heq_cdn_assets/adhan/adhan_ahmad_nafees.mp3'},
     {id:'hafiz',name:'حافظ مصطفى أوزجان',url:'https://heq-cdn.b-cdn.net/heq_cdn_assets/adhan/adhan_mustafa_ozcan.mp3'},
-    {id:'mishary',name:'مشاري راشد العفاسي',url:'https://heq-cdn.b-cdn.net/heq_cdn_assets/adhan/adhan_alafasy_standard.mp3'},
-    {id:'mansour',name:'منصور الزهراني',url:'https://heq-cdn.b-cdn.net/heq_cdn_assets/adhan/adhan_mansour_zahrani.mp3'}
+    {id:'mishary',name:'مشاري راشد العفاسي',url:'https://heq-cdn.b-cdn.net/heq_cdn_assets/adhan/adhan_alafasy_standard.mp3'}
   ];
   const CACHE_NAME='noor-adhan-audio-v1';
   const KEYS={
@@ -332,7 +332,7 @@
   window.addEventListener('online',()=>{if(currentVoice)loadVoiceSource(currentVoice);});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkPrayerTimes();});
   watchOneSignal();
-  setVoice(localStorage.getItem(KEYS.voice)||'ahmad',false);
+  setVoice(localStorage.getItem(KEYS.voice)||'mansour',false);
   syncControls();
   setInterval(checkPrayerTimes,5000);
   checkPrayerTimes();
