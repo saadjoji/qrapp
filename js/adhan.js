@@ -371,6 +371,7 @@
 
   $('btnPlayAdhan').addEventListener('click',playAdhan);
   $('btnStopAdhan').addEventListener('click',()=>{
+    try{window.NoorAndroid?.stopAdhan?.();}catch(error){}
     audio.pause();
     audio.currentTime=0;
     status('تم إيقاف الأذان.');
