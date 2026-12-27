@@ -171,7 +171,28 @@
       return;
     }
     if(button){button.disabled=true;button.textContent='جارٍ التحميل…';}
-    status('جارٍ تحميل أذان '+voice.name+' وحفظه على هذا الجهاز…');
+    status('جارٍ تحميل أذان '+voice.name+' وحفظه في ذاكرة التطبيق…');
+    if(window.NoorAndroid && typeof window.NoorAndroid.cacheAdhanAudio==='function'){
+      try{
+        if(!window.NoorAndroid.isAdhanAudioCached(voice.id)){
+          window.NoorAndroid.cacheAdhanAudio(voice.id,voice.url);
+          let ready=false;
+          for(let i=0;i<120;i++){
+            await new Promise(resolve=>setTimeout(resolve,500));
+            if(window.NoorAndroid.isAdhanAudioCached(voice.id)){ready=true;break;}
+          }
+          if(!ready)throw new Error('Native audio download timed out');
+        }
+        syncNativeAdhanAudio();
+        status('تم حفظ أذان '+voice.name+' داخل ذاكرة التطبيق ويمكن تشغيله دون إنترنت.');
+      }catch(error){
+        console.error('[نور القرآن] فشل حفظ الأذان في ذاكرة الهاتف:',error);
+        status('تعذر حفظ الأذان في ذاكرة الهاتف. أعد المحاولة مع اتصال الإنترنت.');
+      }finally{
+        if(button){button.disabled=false;button.textContent='تحميل للعمل دون إنترنت';}
+      }
+      return;
+    }
     try{
       const cache=await caches.open(CACHE_NAME);
       if(await cache.match(voice.url)){
