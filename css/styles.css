@@ -7395,3 +7395,42 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
     .prayer-hero-unified .countdown-prayer-name { font-size: 1.15rem; }
     .prayer-hero-unified .countdown-timer { font-size: clamp(1.05rem, 5vw, 1.45rem); }
 }
+
+
+/* Live clock beside the top mobile settings button */
+.mobile-header-actions {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+}
+.mobile-header-clock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 76px;
+    padding: .32rem .55rem;
+    border: 1px solid rgba(96, 51, 210, .18);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .48);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    line-height: 1.2;
+}
+.mobile-header-clock-time {
+    color: var(--primary);
+    font-size: .9rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+}
+.mobile-header-clock-period {
+    color: var(--text-muted);
+    font-size: .58rem;
+    margin-top: .12rem;
+}
+@media (max-width: 360px) {
+    .mobile-header-actions { gap: .35rem; }
+    .mobile-header-clock { min-width: 68px; padding: .28rem .4rem; }
+    .mobile-header-clock-time { font-size: .8rem; }
+}
