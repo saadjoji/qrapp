@@ -3,8 +3,12 @@ package com.noorquran.app;
 import android.Manifest;
 import android.app.Activity;
 import android.content.pm.PackageManager;
+import android.content.Intent;
 import android.os.Build;
-import android.os.Bundle;\nimport android.provider.Settings;\nimport android.net.Uri;\nimport android.app.AlarmManager;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.net.Uri;
+import android.app.AlarmManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
@@ -48,7 +52,18 @@ public class MainActivity extends Activity {
                 }
             });
         }
-        @JavascriptInterface public void requestExactAlarmPermission() {\n            if (Build.VERSION.SDK_INT >= 31) {\n                AlarmManager alarms = (AlarmManager) getSystemService(ALARM_SERVICE);\n                if (alarms != null && !alarms.canScheduleExactAlarms()) {\n                    try {\n                        Intent intent = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse(\"package:\" + getPackageName()));\n                        startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));\n                    } catch (Exception ignored) { }\n                }\n            }\n        }\n        @JavascriptInterface public void setAdhanAudio(String voiceId, String audioUrl) {
+        @JavascriptInterface public void requestExactAlarmPermission() {
+            if (Build.VERSION.SDK_INT >= 31) {
+                AlarmManager alarms = (AlarmManager) getSystemService(ALARM_SERVICE);
+                if (alarms != null && !alarms.canScheduleExactAlarms()) {
+                    try {
+                        Intent intent = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse(\"package:\" + getPackageName()));
+                        startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    } catch (Exception ignored) { }
+                }
+            }
+        }
+        @JavascriptInterface public void setAdhanAudio(String voiceId, String audioUrl) {
             getSharedPreferences("noor_adhan", MODE_PRIVATE).edit()
                 .putString("voice_id", voiceId).putString("audio_url", audioUrl).apply();
         }
