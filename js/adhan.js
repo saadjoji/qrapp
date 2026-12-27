@@ -226,6 +226,41 @@
     });
   }
   async function enableNotifications(){
+    if(window.NoorAndroid?.requestNotificationPermission){
+      try{
+        if(window.NoorAndroid.hasNotificationPermission()){
+          localStorage.setItem(KEYS.notify,'1');
+          $('adhanNotifyToggle').checked=true;
+          renderNotificationState(true);
+          status('إذن إشعارات أندرويد مفعّل على هذا الجهاز.');
+          return true;
+        }
+        const granted=await new Promise(resolve=>{
+          let finished=false;
+          const done=value=>{if(finished)return;finished=true;window.removeEventListener('noor-android-notification-permission',handler);resolve(value);};
+          const handler=event=>done(event?.detail?.granted===true);
+          window.addEventListener('noor-android-notification-permission',handler,{once:true});
+          window.NoorAndroid.requestNotificationPermission();
+          setTimeout(()=>done(false),30000);
+        });
+        if(!granted){
+          localStorage.setItem(KEYS.notify,'0');
+          $('adhanNotifyToggle').checked=false;
+          renderNotificationState(false);
+          status('إذن الإشعارات غير ممنوح. فعّله من إعدادات تطبيق نور القرآن في الهاتف.');
+          return false;
+        }
+        localStorage.setItem(KEYS.notify,'1');
+        $('adhanNotifyToggle').checked=true;
+        renderNotificationState(true);
+        status('تم تفعيل إذن إشعارات الأذان على هذا الهاتف.');
+        return true;
+      }catch(error){
+        console.error('[نور القرآن] تعذر طلب إذن إشعارات أندرويد:',error);
+        status('تعذر طلب إذن الإشعارات من أندرويد.');
+        return false;
+      }
+    }
     if(!window.noorOneSignalReady){
       status('خدمة الإشعارات لم تجهز بعد. أعد المحاولة بعد لحظات.');
       return false;
