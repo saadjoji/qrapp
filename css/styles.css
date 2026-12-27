@@ -6959,3 +6959,77 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
     .prayer-times-location-panel .prayer-location-row { grid-template-columns: 1fr; }
     .prayer-times-location-panel #btnSaveLocation { grid-column: auto; }
 }
+
+
+/* Compact weekly prayer agenda */
+.prayer-agenda-section {
+    margin: 1.15rem 0 1.6rem;
+}
+.prayer-agenda-heading {
+    gap: .65rem;
+    margin-bottom: .7rem;
+}
+.prayer-agenda-eyebrow {
+    font-size: .7rem;
+    margin-bottom: .1rem;
+}
+.prayer-agenda-heading h3 {
+    font-size: 1.08rem;
+}
+.prayer-agenda-heading p {
+    margin-top: .15rem;
+    font-size: .78rem;
+}
+.prayer-agenda-heading-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    font-size: 1.25rem;
+}
+.prayer-agenda-list {
+    gap: .5rem;
+}
+.prayer-agenda-day {
+    grid-template-columns: minmax(105px, .62fr) minmax(0, 2.38fr);
+    gap: .65rem;
+    padding: .65rem .75rem;
+    border-radius: 15px;
+    box-shadow: 0 4px 14px rgba(65,48,120,.045), inset 0 1px 0 rgba(255,255,255,.6);
+}
+.prayer-agenda-date { gap: .12rem; }
+.prayer-agenda-weekday { font-size: .88rem; }
+.prayer-agenda-full-date { font-size: .7rem; }
+.prayer-agenda-times { gap: .3rem; }
+.prayer-agenda-time {
+    gap: .12rem;
+    padding: .38rem .2rem;
+    border-radius: 9px;
+}
+.prayer-agenda-time-name { font-size: .65rem; }
+.prayer-agenda-time strong { font-size: .78rem; }
+.prayer-agenda-loading {
+    padding: .8rem;
+    border-radius: 12px;
+}
+@media (max-width: 700px) {
+    .prayer-agenda-section { margin: .9rem 0 1.25rem; }
+    .prayer-agenda-day {
+        grid-template-columns: 1fr;
+        gap: .45rem;
+        padding: .65rem;
+    }
+    .prayer-agenda-times {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: .22rem;
+    }
+    .prayer-agenda-time {
+        padding: .35rem .08rem;
+    }
+    .prayer-agenda-time-name { font-size: .62rem; }
+    .prayer-agenda-time strong { font-size: .74rem; }
+}
+@media (max-width: 360px) {
+    .prayer-agenda-times { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .prayer-agenda-time-name { font-size: .56rem; }
+    .prayer-agenda-time strong { font-size: .68rem; }
+}
