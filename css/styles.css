@@ -5437,3 +5437,33 @@ select, textarea {
 [data-theme="amoled"] .prayer-card-icon { color: #65d5a3; background: rgba(52,184,135,.14); }
 [data-theme="dark"] .prayer-card--active .prayer-card-icon,
 [data-theme="amoled"] .prayer-card--active .prayer-card-icon { color: #fff; background: #16845b; }
+
+
+/* ── Adhan section ─────────────────────────────────────────────── */
+.adhan-hero,.adhan-player-card,.adhan-settings-card{background:var(--bg-surface);border:1px solid var(--border-color);border-radius:22px;padding:1.25rem;margin-bottom:1rem;box-shadow:var(--shadow-sm)}
+.adhan-hero{display:flex;align-items:center;gap:1rem;background:linear-gradient(135deg,#eff8f2 0%,#fff 72%);border-color:#dceee2}
+.adhan-hero-icon{width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center;border-radius:18px;background:#e1f2e7;font-size:1.8rem}
+.adhan-hero h3,.adhan-player-heading h3{margin:0 0 .35rem;color:var(--text-main);font-size:1.12rem}
+.adhan-hero p{margin:0;color:var(--text-muted);line-height:1.7}
+.adhan-player-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.1rem}
+.adhan-sound-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:var(--primary-light);color:var(--primary);font-size:1.8rem}
+.adhan-eyebrow{display:block;color:var(--text-muted);font-size:.82rem;margin-bottom:.2rem}
+.adhan-select-label{display:block;font-weight:700;margin-bottom:.5rem;color:var(--text-main)}
+.adhan-voice-select{width:100%;min-height:48px;padding:.7rem .9rem;border:1px solid var(--border-color);border-radius:13px;background:var(--bg-elevated);color:var(--text-main);font:inherit}
+.adhan-player-actions{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1rem}
+.adhan-player-actions button,.adhan-settings-card>button{min-height:43px}
+.adhan-audio-status{margin:.85rem 0 0;color:var(--text-muted);font-size:.88rem;line-height:1.6}
+.adhan-settings-card h3{margin:0 0 .8rem;color:var(--text-main)}
+.adhan-switch-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.9rem 0;border-bottom:1px solid var(--border-color);cursor:pointer}
+.adhan-switch-row span{display:flex;flex-direction:column;gap:.25rem}
+.adhan-switch-row b{color:var(--text-main);font-size:.95rem}
+.adhan-switch-row small{color:var(--text-muted);font-size:.82rem}
+.adhan-switch-row input{width:21px;height:21px;accent-color:var(--primary);flex:0 0 auto}
+.adhan-prayers-title{font-weight:800;margin:1rem 0 .65rem;color:var(--text-main)}
+.adhan-prayer-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.55rem;margin-bottom:1rem}
+.adhan-prayer-options label{display:flex;align-items:center;justify-content:center;gap:.35rem;padding:.7rem .35rem;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-elevated);color:var(--text-main);font-size:.88rem}
+.adhan-prayer-options input{accent-color:var(--primary)}
+.adhan-notice{margin:.9rem 0 0;padding:.8rem .9rem;border-radius:12px;background:var(--bg-elevated);color:var(--text-muted);font-size:.82rem;line-height:1.8}
+[data-theme="dark"] .adhan-hero,[data-theme="amoled"] .adhan-hero{background:var(--bg-surface);border-color:var(--border-color)}
+[data-theme="dark"] .adhan-hero-icon,[data-theme="amoled"] .adhan-hero-icon{background:var(--primary-light)}
+@media(max-width:600px){.adhan-hero,.adhan-player-card,.adhan-settings-card{padding:1rem;border-radius:18px}.adhan-prayer-options{grid-template-columns:repeat(3,minmax(0,1fr))}.adhan-player-actions{display:grid;grid-template-columns:1fr 1fr}.adhan-player-actions #btnDownloadAdhan{grid-column:1/-1}}
