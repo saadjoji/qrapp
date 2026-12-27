@@ -1249,6 +1249,112 @@ document.addEventListener('DOMContentLoaded', () => {
                         return timeStr ? timeStr.replace(/\s*\(.*\)\s*$/, '').trim() : '00:00';
                     }
 
+                    // Load the next seven days as a calendar-based prayer agenda.
+                    // The current city coordinates and timezone are reused so the
+                    // agenda always follows the same location as today's timings.
+                    async function loadPrayerAgenda() {
+                        const agenda = document.getElementById('prayerAgendaList');
+                        if (!agenda) return;
+                        const latitude = Number(localStorage.getItem('prayer_lat') || data.data.meta.latitude);
+                        const longitude = Number(localStorage.getItem('prayer_lon') || data.data.meta.longitude);
+                        if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+                            agenda.innerHTML = '<div class="prayer-agenda-loading">تعذر تحديد الموقع لتحميل الأجندة.</div>';
+                            return;
+                        }
+
+                        try {
+                            const dateParts = new Intl.DateTimeFormat('en-CA', {
+                                timeZone: cityTimezone,
+                                year: 'numeric', month: '2-digit', day: '2-digit'
+                            }).formatToParts(new Date());
+                            const part = (type) => dateParts.find(item => item.type === type)?.value;
+                            const baseDate = new Date(Date.UTC(Number(part('year')), Number(part('month')) - 1, Number(part('day'))));
+                            const upcomingDates = Array.from({ length: 7 }, (_, index) => {
+                                const date = new Date(baseDate);
+                                date.setUTCDate(date.getUTCDate() + index + 1);
+                                return date;
+                            });
+                            const monthKeys = [...new Set(upcomingDates.map(date =>
+                                date.getUTCFullYear() + '-' + (date.getUTCMonth() + 1)
+                            ))];
+
+                            const monthResults = await Promise.all(monthKeys.map(async key => {
+                                const [year, month] = key.split('-');
+                                const url = `https://api.aladhan.com/v1/calendar/${year}/${month}?latitude=${encodeURIComponent(latitude)}&longitude=${encodeURIComponent(longitude)}&method=19`;
+                                const response = await fetch(url, { cache: 'no-store' });
+                                if (!response.ok) throw new Error('Prayer calendar HTTP ' + response.status);
+                                const result = await response.json();
+                                if (!result || result.code !== 200 || !Array.isArray(result.data)) {
+                                    throw new Error('Invalid prayer calendar response');
+                                }
+                                return result.data;
+                            }));
+
+                            const entries = monthResults.flat();
+                            const byDate = new Map(entries.map(entry => [entry.date?.gregorian?.date, entry]));
+                            const prayerNames = [
+                                ['Fajr', 'الفجر'],
+                                ['Dhuhr', 'الظهر'],
+                                ['Asr', 'العصر'],
+                                ['Maghrib', 'المغرب'],
+                                ['Isha', 'العشاء']
+                            ];
+                            const fragment = document.createDocumentFragment();
+
+                            upcomingDates.forEach(date => {
+                                const day = String(date.getUTCDate()).padStart(2, '0');
+                                const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+                                const year = date.getUTCFullYear();
+                                const key = day + '-' + month + '-' + year;
+                                const entry = byDate.get(key);
+                                if (!entry || !entry.timings) return;
+
+                                const dayCard = document.createElement('article');
+                                dayCard.className = 'prayer-agenda-day';
+
+                                const dateInfo = document.createElement('div');
+                                dateInfo.className = 'prayer-agenda-date';
+                                const weekday = document.createElement('span');
+                                weekday.className = 'prayer-agenda-weekday';
+                                weekday.textContent = new Intl.DateTimeFormat('ar-DZ', {
+                                    weekday: 'long', timeZone: 'UTC'
+                                }).format(date);
+                                const fullDate = document.createElement('span');
+                                fullDate.className = 'prayer-agenda-full-date';
+                                fullDate.textContent = new Intl.DateTimeFormat('ar-DZ', {
+                                    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
+                                }).format(date);
+                                dateInfo.append(weekday, fullDate);
+
+                                const prayerTimes = document.createElement('div');
+                                prayerTimes.className = 'prayer-agenda-times';
+                                prayerNames.forEach(([keyName, arabicName]) => {
+                                    const item = document.createElement('div');
+                                    item.className = 'prayer-agenda-time';
+                                    const name = document.createElement('span');
+                                    name.className = 'prayer-agenda-time-name';
+                                    name.textContent = arabicName;
+                                    const time = document.createElement('strong');
+                                    time.textContent = cleanTime(entry.timings[keyName]);
+                                    item.append(name, time);
+                                    prayerTimes.appendChild(item);
+                                });
+
+                                dayCard.append(dateInfo, prayerTimes);
+                                fragment.appendChild(dayCard);
+                            });
+
+                            agenda.replaceChildren(fragment);
+                            if (!agenda.children.length) {
+                                agenda.innerHTML = '<div class="prayer-agenda-loading">لا تتوفر بيانات الأجندة حالياً.</div>';
+                            }
+                        } catch (error) {
+                            console.warn('[نور القرآن] تعذر تحميل أجندة الصلاة:', error);
+                            agenda.innerHTML = '<div class="prayer-agenda-loading">تعذر تحميل مواقيت الأيام القادمة. حاول تحديث الصفحة لاحقاً.</div>';
+                        }
+                    }
+                    loadPrayerAgenda();
+
                     const prayersList = [
                         { id: 'Fajr', name: 'الفجر', icon: '<path d="M3 18h18M5 14a7 7 0 0 1 14 0M12 2v3M4.9 5l2.1 2.1M19.1 5 17 7.1"/>', time: cleanTime(t.Fajr) },
                         { id: 'Sunrise', name: 'الشروق', icon: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/>', time: cleanTime(t.Sunrise) },
