@@ -55,7 +55,7 @@ out center tags;`;
                 });
                 if (!response.ok) throw new Error('HTTP ' + response.status);
                 const data = await response.json();
-                return (data.elements || []).map(item => {
+                const places = (data.elements || []).map(item => {
                     const lat = Number(item.lat ?? item.center?.lat);
                     const lon = Number(item.lon ?? item.center?.lon);
                     if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
@@ -68,6 +68,14 @@ out center tags;`;
                         distance: distanceBetween(latitude, longitude, lat, lon)
                     };
                 }).filter(Boolean);
+                try {
+                    localStorage.setItem('noor-nearby-mosques-v1', JSON.stringify({
+                        savedAt: Date.now(), latitude, longitude, places
+                    }));
+                } catch (storageError) {
+                    console.warn('[نور القرآن] تعذر حفظ المساجد للاستخدام دون إنترنت:', storageError);
+                }
+                return places;
             } catch (error) {
                 lastError = error;
             } finally {
@@ -78,10 +86,28 @@ out center tags;`;
     }
 
     async function findNearest(latitude, longitude) {
-        let places = await searchMosque(latitude, longitude, 5000);
-        if (!places.length) places = await searchMosque(latitude, longitude, 15000);
-        places.sort((a, b) => a.distance - b.distance);
-        return places[0] || null;
+        try {
+            let places = await searchMosque(latitude, longitude, 5000);
+            if (!places.length) places = await searchMosque(latitude, longitude, 15000);
+            places.sort((a, b) => a.distance - b.distance);
+            return places[0] || null;
+        } catch (networkError) {
+            // Use the most recently downloaded nearby-mosque list when offline.
+            try {
+                const saved = JSON.parse(localStorage.getItem('noor-nearby-mosques-v1') || 'null');
+                const places = Array.isArray(saved?.places) ? saved.places : [];
+                places.forEach(place => {
+                    place.distance = distanceBetween(latitude, longitude, place.lat, place.lon);
+                    place.cached = true;
+                });
+                places.sort((a, b) => a.distance - b.distance);
+                const nearest = places.find(place => place.distance <= 20000);
+                if (nearest) return nearest;
+            } catch (storageError) {
+                console.warn('[نور القرآن] تعذر قراءة المساجد المحفوظة:', storageError);
+            }
+            throw networkError;
+        }
     }
 
     button.addEventListener('click', () => {
@@ -113,7 +139,7 @@ out center tags;`;
                     encodeURIComponent(nearest.lat + ',' + nearest.lon) + '&travelmode=walking';
                 result.hidden = false;
                 directions.hidden = false;
-                setStatus('تم العثور على أقرب مسجد حسب بيانات الخرائط.', 'success');
+                setStatus(nearest.cached ? 'لا يوجد إنترنت؛ نعرض أقرب مسجد من آخر بيانات محفوظة.' : 'تم العثور على أقرب مسجد حسب بيانات الخرائط.', 'success');
             } catch (error) {
                 console.warn('[نور القرآن] Nearby mosque search failed:', error);
                 setStatus('تعذر تحميل المساجد حالياً. تحقق من الإنترنت وحاول مجدداً.', 'error');
