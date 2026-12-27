@@ -285,6 +285,35 @@
                     <div class="loading-state">جاري تحميل المواقيت...</div>
                 </div>
 
+                <!-- Nearby Mosque -->
+                <div class="nearby-mosque-card glass-card">
+                    <div class="nearby-mosque-heading">
+                        <div class="nearby-mosque-icon" aria-hidden="true">🕌</div>
+                        <div>
+                            <h3>أقرب مسجد إليك</h3>
+                            <p>اعثر على المسجد الأقرب إلى موقعك الحالي</p>
+                        </div>
+                    </div>
+                    <div class="nearby-mosque-status" id="nearbyMosqueStatus" role="status" aria-live="polite">
+                        اضغط على الزر وحدد موقعك للبحث عن أقرب مسجد.
+                    </div>
+                    <div class="nearby-mosque-result" id="nearbyMosqueResult" hidden>
+                        <div class="nearby-mosque-result-name" id="nearbyMosqueName"></div>
+                        <div class="nearby-mosque-distance" id="nearbyMosqueDistance"></div>
+                    </div>
+                    <div class="nearby-mosque-actions">
+                        <button class="btn-primary" id="btnFindNearbyMosque" type="button">ابحث عن أقرب مسجد</button>
+                        <a class="nearby-mosque-directions" id="nearbyMosqueDirections" href="#" target="_blank" rel="noopener noreferrer" hidden>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true">
+                                <path d="M3 11 21 3l-8 18-2-8-8-2Z"></path>
+                                <path d="m11 13 4-4"></path>
+                            </svg>
+                            الاتجاهات إلى المسجد
+                        </a>
+                    </div>
+                    <p class="nearby-mosque-note">يعتمد البحث على GPS وبيانات OpenStreetMap، وقد تختلف النتائج حسب اكتمال بيانات المنطقة.</p>
+                </div>
+
                 <!-- Location Settings -->
                 <div class="prayer-location-settings glass-card">
                     <h3 class="settings-group-title">إعدادات الموقع</h3>
@@ -1285,6 +1314,7 @@
     <script src="js/sync-engine.js" defer></script>
     <script src="js/app.js" defer></script>
     <script src="js/qibla.js" defer></script>
+    <script src="js/nearby-mosque.js" defer></script>
     <script src="js/mushaf.js" defer></script>
 </body>
 
