@@ -1333,6 +1333,29 @@ document.addEventListener('DOMContentLoaded', () => {
                             });
 
                             const fragment = document.createDocumentFragment();
+
+                            const table = document.createElement('div');
+                            table.className = 'prayer-agenda-table';
+                            table.setAttribute('role', 'table');
+                            table.setAttribute('aria-label', 'مواقيت الصلاة للأيام السبعة القادمة');
+
+                            const headerRow = document.createElement('div');
+                            headerRow.className = 'prayer-agenda-row prayer-agenda-header-row';
+                            headerRow.setAttribute('role', 'row');
+                            const dayHeader = document.createElement('span');
+                            dayHeader.className = 'prayer-agenda-day-cell';
+                            dayHeader.textContent = 'اليوم';
+                            dayHeader.setAttribute('role', 'columnheader');
+                            headerRow.appendChild(dayHeader);
+                            prayerNames.forEach(([, arabicName]) => {
+                                const cell = document.createElement('span');
+                                cell.className = 'prayer-agenda-time-cell prayer-agenda-column-head';
+                                cell.textContent = arabicName;
+                                cell.setAttribute('role', 'columnheader');
+                                headerRow.appendChild(cell);
+                            });
+                            table.appendChild(headerRow);
+
                             upcomingDates.forEach(date => {
                                 const day = String(date.getUTCDate()).padStart(2, '0');
                                 const month = String(date.getUTCMonth() + 1).padStart(2, '0');
@@ -1341,41 +1364,35 @@ document.addEventListener('DOMContentLoaded', () => {
                                 const entry = byDate.get(key);
                                 if (!entry || !entry.timings) return;
 
-                                const dayCard = document.createElement('article');
-                                dayCard.className = 'prayer-agenda-day';
+                                const row = document.createElement('div');
+                                row.className = 'prayer-agenda-row';
+                                row.setAttribute('role', 'row');
 
-                                const dateInfo = document.createElement('div');
-                                dateInfo.className = 'prayer-agenda-date';
-                                const weekday = document.createElement('span');
-                                weekday.className = 'prayer-agenda-weekday';
+                                const dateCell = document.createElement('div');
+                                dateCell.className = 'prayer-agenda-day-cell';
+                                dateCell.setAttribute('role', 'rowheader');
+                                const weekday = document.createElement('strong');
                                 weekday.textContent = new Intl.DateTimeFormat('ar-DZ', {
-                                    weekday: 'long', timeZone: 'UTC'
+                                    weekday: 'short', timeZone: 'UTC'
                                 }).format(date);
-                                const fullDate = document.createElement('span');
-                                fullDate.className = 'prayer-agenda-full-date';
-                                fullDate.textContent = new Intl.DateTimeFormat('ar-DZ', {
-                                    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
+                                const shortDate = document.createElement('small');
+                                shortDate.textContent = new Intl.DateTimeFormat('ar-DZ', {
+                                    day: 'numeric', month: 'numeric', timeZone: 'UTC'
                                 }).format(date);
-                                dateInfo.append(weekday, fullDate);
+                                dateCell.append(weekday, shortDate);
+                                row.appendChild(dateCell);
 
-                                const prayerTimes = document.createElement('div');
-                                prayerTimes.className = 'prayer-agenda-times';
-                                prayerNames.forEach(([keyName, arabicName]) => {
-                                    const item = document.createElement('div');
-                                    item.className = 'prayer-agenda-time';
-                                    const name = document.createElement('span');
-                                    name.className = 'prayer-agenda-time-name';
-                                    name.textContent = arabicName;
-                                    const time = document.createElement('strong');
-                                    time.textContent = cleanTime(entry.timings[keyName]);
-                                    item.append(name, time);
-                                    prayerTimes.appendChild(item);
+                                prayerNames.forEach(([keyName]) => {
+                                    const cell = document.createElement('span');
+                                    cell.className = 'prayer-agenda-time-cell';
+                                    cell.setAttribute('role', 'cell');
+                                    cell.textContent = cleanTime(entry.timings[keyName]);
+                                    row.appendChild(cell);
                                 });
-
-                                dayCard.append(dateInfo, prayerTimes);
-                                fragment.appendChild(dayCard);
+                                table.appendChild(row);
                             });
 
+                            fragment.appendChild(table);
                             agenda.replaceChildren(fragment);
                             if (!agenda.children.length) {
                                 agenda.innerHTML = '<div class="prayer-agenda-loading">لا تتوفر بيانات الأجندة حالياً.</div>';
