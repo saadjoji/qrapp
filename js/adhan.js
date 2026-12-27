@@ -50,11 +50,11 @@
         method:'POST',
         headers:{'Content-Type':'application/json'},
         body:JSON.stringify({
-          subscription_id:subscriptionId,
+          subscriptionId,
           latitude,
           longitude,
           timezone,
-          country_code:countryCode(),
+          countryCode:countryCode(),
           enabled:true,
           prayers:selectedPrayers()
         })
@@ -77,7 +77,7 @@
         await fetch(PUSH_WORKER_URL+'/unregister',{
           method:'POST',
           headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({subscription_id:subscriptionId})
+          body:JSON.stringify({subscriptionId})
         });
       }catch(error){
         console.warn('[نور القرآن] تعذر إلغاء تسجيل الجهاز من خدمة الأذان:',error);
