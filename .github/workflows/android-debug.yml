@@ -6,8 +6,16 @@ on:
     branches: [noor-quran-v2]
     paths:
       - "android-native/**"
-      - "v2/app.js"
-      - "v2/sw.js"
+      - "index.html"
+      - "css/**"
+      - "js/**"
+      - "data/**"
+      - "icons/**"
+      - "manifest.json"
+      - "sw.js"
+      - "mushaf-warsh.json"
+      - "UthmanicWarsh-v-3.0.ttf"
+      - "UthmanicWarsh-v-3.0.woff2"
       - ".github/workflows/android-debug.yml"
 
 permissions:
