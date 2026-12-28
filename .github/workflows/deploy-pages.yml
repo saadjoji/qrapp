@@ -41,6 +41,7 @@ jobs:
           mkdir -p _site
           cp index.html manifest.json sw.js mushaf-warsh.json UthmanicWarsh-v-3.0.ttf UthmanicWarsh-v-3.0.woff2 _site/
           cp -R css js data icons push _site/
+          cp -R v2 _site/v2
       - name: Upload site files
         uses: actions/upload-pages-artifact@v3
         with:
