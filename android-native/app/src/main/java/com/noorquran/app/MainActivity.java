@@ -56,6 +56,23 @@ public class MainActivity extends Activity {
         private android.content.SharedPreferences nativeStore() {
             return getSharedPreferences("noor_web_storage", MODE_PRIVATE);
         }
+        @JavascriptInterface public boolean isLocationEnabled() {
+            try {
+                android.location.LocationManager manager = (android.location.LocationManager) getSystemService(LOCATION_SERVICE);
+                return manager != null && manager.isLocationEnabled();
+            } catch (Exception e) { return false; }
+        }
+        @JavascriptInterface public void openLocationSettings() {
+            runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(intent);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "تعذر فتح إعدادات الموقع", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
         @JavascriptInterface public String getStorageItem(String key) { return nativeStore().getString("item:" + key, null); }
         @JavascriptInterface public void setStorageItem(String key, String value) { nativeStore().edit().putString("item:" + key, value).apply(); }
         @JavascriptInterface public void removeStorageItem(String key) { nativeStore().edit().remove("item:" + key).apply(); }
