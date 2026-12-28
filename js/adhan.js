@@ -183,11 +183,17 @@
         if(!window.NoorAndroid.isAdhanAudioCached(voice.id)){
           window.NoorAndroid.cacheAdhanAudio(voice.id,voice.url);
           let ready=false;
-          for(let i=0;i<120;i++){
+          let lastState='downloading';
+          for(let i=0;i<480;i++){
             await new Promise(resolve=>setTimeout(resolve,500));
             if(window.NoorAndroid.isAdhanAudioCached(voice.id)){ready=true;break;}
+            if(typeof window.NoorAndroid.getAdhanAudioDownloadStatus==='function'){
+              lastState=window.NoorAndroid.getAdhanAudioDownloadStatus(voice.id)||'downloading';
+              if(lastState==='error')throw new Error('Native audio download failed: '+voice.id);
+              if(lastState==='success'&&window.NoorAndroid.isAdhanAudioCached(voice.id)){ready=true;break;}
+            }
           }
-          if(!ready)throw new Error('Native audio download timed out');
+          if(!ready)throw new Error('Native audio download timed out; last state: '+lastState);
         }
         syncNativeAdhanAudio();
         status('تم حفظ أذان '+voice.name+' داخل ذاكرة التطبيق ويمكن تشغيله دون إنترنت.');
