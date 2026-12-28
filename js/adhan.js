@@ -548,9 +548,11 @@
       renderNotificationState(false);
       if(window.noorOneSignalReady)window.noorOneSignalReady.then(unregisterPushSubscription).catch(()=>{});
       status('تم إيقاف إشعارات الأذان على هذا الجهاز.');
+      syncNativeAdhanSchedule();
       return;
     }
     await enableNotifications();
+    syncNativeAdhanSchedule();
   });
   window.addEventListener('noor-android-notification-permission',event=>{
     if(event?.detail?.granted===true){
