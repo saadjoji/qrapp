@@ -338,7 +338,7 @@ async function getPrayerMonth(location,year,month){
   if(!response.ok) throw new Error('تعذر تحميل تقويم مواقيت الصلاة.');
   const payload=await response.json();
   if(payload.code!==200 || !Array.isArray(payload.data)) throw new Error('بيانات تقويم الصلاة غير مكتملة.');
-  const freshRecord={days:payload.data,savedAt:cached && cached.savedAt ? cached.savedAt : Date.now(),refreshedAt:Date.now()};
+  const freshRecord={days:payload.data,timezone:(payload.data[0]&&payload.data[0].meta&&payload.data[0].meta.timezone)||cached&&cached.timezone||Intl.DateTimeFormat().resolvedOptions().timeZone,savedAt:cached && cached.savedAt ? cached.savedAt : Date.now(),refreshedAt:Date.now()};
   localStorage.setItem(key,JSON.stringify(freshRecord));
   return payload.data;
 }
@@ -611,11 +611,41 @@ function updatePrayerLocationText(location){
   $('settingsLocation').textContent = label + ' · ' + Number(location.lat).toFixed(4) + ', ' + Number(location.lon).toFixed(4);
 }
 function cachedPrayerTimes(location){
+  const today=new Date();
   const cached=read(PRAYER_KEYS.times,null);
   // Daily timings stay fixed for the whole local day. Do not invalidate this
   // device cache because GPS returns slightly different coordinates on reopen.
-  if(!cached || cached.date!==new Date().toDateString() || !cached.timings) return null;
-  return cached;
+  if(cached && cached.date===today.toDateString() && cached.timings) return cached;
+
+  // Offline fallback: build today's display timings from the previously
+  // downloaded monthly prayer calendar when the daily API cache is missing.
+  if(location && Number.isFinite(Number(location.lat)) && Number.isFinite(Number(location.lon))){
+    const key=upcomingCalendarKey(location,today.getFullYear(),today.getMonth()+1);
+    const record=read(key,null);
+    const days=record&&Array.isArray(record.days)?record.days:[];
+    const day=String(today.getDate()).padStart(2,'0');
+    const month=String(today.getMonth()+1).padStart(2,'0');
+    const year=today.getFullYear();
+    const entry=days.find(item=>{
+      const raw=item.date&&item.date.gregorian&&item.date.gregorian.date;
+      return raw===day+'-'+month+'-'+year && item.timings;
+    });
+    if(entry){
+      const timings={};
+      for(const [label,id] of prayerNames){
+        const match=String(entry.timings[id]||'').match(/^(\\d{1,2}):(\\d{2})/);
+        if(!match)continue;
+        const local=new Date(year,today.getMonth(),today.getDate(),Number(match[1]),Number(match[2]),0,0);
+        timings[id]=local.toISOString();
+      }
+      if(['Fajr','Dhuhr','Asr','Maghrib','Isha'].every(id=>timings[id])){
+        const fallback={timings,timezone:record.timezone||Intl.DateTimeFormat().resolvedOptions().timeZone,method:null,date:today.toDateString(),savedAt:record.savedAt||Date.now(),refreshedAt:record.refreshedAt||record.savedAt||Date.now()};
+        try{localStorage.setItem(PRAYER_KEYS.times,JSON.stringify(fallback));}catch(error){}
+        return fallback;
+      }
+    }
+  }
+  return null;
 }
 function applyPrayerTimes(data,fromCache=false){
   prayerData={timings:data.timings,timezone:data.timezone,method:data.method};
