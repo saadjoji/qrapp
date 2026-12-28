@@ -1253,6 +1253,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                     return parsed.data;
                 }
+                // Migrate the previous un-timestamped cache and start its 30-day retention window.
+                writePrayerCache(key, parsed);
                 return parsed;
             } catch (error) {
                 localStorage.removeItem(key);
