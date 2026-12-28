@@ -1,9 +1,7 @@
-# Deploy Noor Quran V2 to GitHub Pages
+# Deploy Noor Quran V2 to GitHub Pages (manual only)
 name: Deploy Noor Quran V2 to Pages
 
 on:
-  push:
-    branches: ["noor-quran-v2"]
   workflow_dispatch:
 
 permissions:
@@ -32,7 +30,7 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           name: github-pages-${{ github.run_attempt }}
-          path: '.'
+          path: './v2'
       - name: Deploy V2 to Pages
         id: deployment
         uses: actions/deploy-pages@v5
