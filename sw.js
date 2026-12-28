@@ -1,4 +1,4 @@
-const CACHE_NAME = 'noor-quran-pwa-v40';
+const CACHE_NAME = 'noor-quran-pwa-v41';
 const MUSHAF_CACHE = 'mushaf-pages-v1';
 const API_CACHE = 'noor-quran-api-cache-v19';
 const API_CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
