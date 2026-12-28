@@ -217,6 +217,15 @@ public class MainActivity extends Activity {
             && areAppNotificationsEnabled();
     }
 
+    private void showNotificationSettingsDialog() {
+        new AlertDialog.Builder(this)
+            .setTitle("الإشعارات ما زالت غير مفعّلة")
+            .setMessage("باش توصلك تنبيهات الصلاة، افتح إعدادات نور القرآن واسمح بالإشعارات.")
+            .setPositiveButton("فتح الإعدادات", (dialog, which) -> openAppNotificationSettings())
+            .setNegativeButton("لاحقاً", (dialog, which) -> dialog.dismiss())
+            .show();
+    }
+
     private void openAppNotificationSettings() {
         try {
             Intent intent = new Intent();
@@ -254,10 +263,7 @@ public class MainActivity extends Activity {
                 (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED))
                 && areAppNotificationsEnabled();
             dispatchNotificationPermissionResult(granted);
-            if (!granted && Build.VERSION.SDK_INT >= 33 &&
-                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
-                openAppNotificationSettings();
-            }
+            if (!granted) showNotificationSettingsDialog();
         } else if (requestCode == 102) {
             dispatchLocationPermissionResult(hasLocationPermission());
         }
