@@ -96,6 +96,26 @@
 </head>
 
 <body class="shape-rounded">
+
+    <div id="noorPrayerSetupGate" class="noor-prayer-setup" role="dialog" aria-modal="true" aria-labelledby="noorPrayerSetupTitle" hidden>
+      <section class="noor-prayer-setup-panel">
+        <div class="noor-prayer-setup-mark" aria-hidden="true">۞</div>
+        <span class="noor-prayer-setup-kicker">الإعداد الأول</span>
+        <h1 id="noorPrayerSetupTitle">مرحباً بك في نور القرآن</h1>
+        <p class="noor-prayer-setup-intro">نجهّز مواقيت الصلاة والأذان والإشعارات معاً حتى تكون جاهزة على هذا الجهاز.</p>
+        <div class="noor-prayer-setup-step"><b>١. الموقع ومواقيت الصلاة</b><small>اسمح بالوصول إلى موقعك حتى تُحسب المواقيت حسب إحداثياتك، وتُحفظ آخر مواقيت محمّلة للعمل دون اتصال.</small></div>
+        <div class="noor-prayer-setup-step"><b>٢. صوت الأذان</b><small>اختر الصوت الذي تريد حفظه على الهاتف ليكون متاحاً دون إنترنت.</small>
+          <select id="noorSetupAdhanVoice" aria-label="اختيار صوت الأذان">
+            <option value="mansour">منصور الزهراني</option><option value="ahmad">أحمد النفيس</option><option value="hafiz">حافظ مصطفى أوزجان</option><option value="mishary">مشاري راشد العفاسي</option>
+          </select>
+        </div>
+        <div class="noor-prayer-setup-step"><b>٣. الإشعارات والأذان التلقائي</b><small>سنطلب إذن الإشعارات ونفعّل تنبيهات الصلوات، ونجهّز الأذان التلقائي حيث يدعمه الجهاز.</small></div>
+        <p class="noor-prayer-setup-note">لأفضل نتيجة على Android، اسمح بالإشعارات والموقع، واجعل بطارية التطبيق «غير مقيّدة» إن كان الخيار متاحاً. قد يقيّد الهاتف عمل الخلفية؛ لذلك لا يمكن ضمان تشغيل ملف الأذان تلقائياً على كل الأجهزة.</p>
+        <p id="noorPrayerSetupStatus" class="noor-prayer-setup-status" role="status" aria-live="polite">اضغط على زر التفعيل لإكمال الإعدادات.</p>
+        <button id="noorPrayerSetupStart" class="noor-prayer-setup-btn" type="button">تفعيل الكل والدخول</button>
+      </section>
+    </div>
+
     <div class="bg-pattern"></div>
 
     <div class="app-layout">
@@ -1595,6 +1615,7 @@
     <script src="js/qibla.js" defer></script>
     <script src="js/nearby-mosque.js" defer></script>
     <script src="js/adhan.js" defer></script>
+    <script src="js/prayer-setup.js" defer></script>
     <script src="js/mushaf.js" defer></script>
 
     <script>

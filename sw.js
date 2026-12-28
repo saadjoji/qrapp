@@ -15,6 +15,7 @@ const CORE_ASSETS = [
     './js/qibla.js',
     './js/nearby-mosque.js',
     './js/adhan.js',
+    './js/prayer-setup.js',
     './js/data.js',
     './js/mushaf.js',
     './js/sync-engine.js',

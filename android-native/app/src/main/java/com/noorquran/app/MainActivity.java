@@ -36,7 +36,7 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                showFirstNotificationPromptIfNeeded();
+                // First-run permission flow is handled together by the website setup gate.
             }
         });
         webView.setWebChromeClient(new WebChromeClient() {
