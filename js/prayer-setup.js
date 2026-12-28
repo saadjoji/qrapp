@@ -21,7 +21,7 @@
     const source = $('adhanVoiceSelect');
     const target = $('noorSetupAdhanVoice');
     if (!source || !target || !source.options.length) return;
-    const selected = localStorage.getItem('noor-adhan-voice-v1') || source.value || 'mansour';
+    const selected = localStorage.getItem('noor-adhan-voice-v1') || source.value || 'beautiful_cc0';
     target.replaceChildren(...Array.from(source.options).map(option => {
       const copy = document.createElement('option');
       copy.value = option.value;
@@ -34,6 +34,14 @@
     const gate = $('noorPrayerSetupGate');
     if (!gate) return;
     populateVoices();
+    const autoToggle = $('noorSetupAutoAdhan');
+    if (autoToggle) autoToggle.checked = localStorage.getItem('noor-adhan-auto-v1') !== '0';
+    let savedPrayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+    try {
+      const parsed = JSON.parse(localStorage.getItem('noor-adhan-prayers-v1') || 'null');
+      if (Array.isArray(parsed)) savedPrayers = parsed;
+    } catch (_) {}
+    document.querySelectorAll('[data-setup-prayer]').forEach(el => { el.checked = savedPrayers.includes(el.dataset.setupPrayer); });
     gate.hidden = localStorage.getItem(SETUP_KEY) === '1';
   }
   function openPrayerView() {
@@ -59,6 +67,20 @@
     const button = $('noorPrayerSetupStart');
     if (button) { button.disabled = true; button.textContent = 'جارٍ التفعيل…'; }
     try {
+      const chosenPrayers = Array.from(document.querySelectorAll('[data-setup-prayer]:checked')).map(el => el.dataset.setupPrayer);
+      if (!chosenPrayers.length) throw new Error('اختر صلاة واحدة على الأقل للتنبيه.');
+      localStorage.setItem('noor-adhan-prayers-v1', JSON.stringify(chosenPrayers));
+      document.querySelectorAll('[data-adhan-prayer]').forEach(el => {
+        el.checked = chosenPrayers.includes(el.dataset.adhanPrayer);
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      const autoChoice = $('noorSetupAutoAdhan')?.checked === true;
+      const mainAutoToggle = $('adhanAutoToggle');
+      if (mainAutoToggle && mainAutoToggle.checked !== autoChoice) {
+        mainAutoToggle.checked = autoChoice;
+        mainAutoToggle.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+
       let permissionPromise;
       try { permissionPromise = startBrowserPermissionPrompt(); }
       catch (error) { throw error; }
@@ -107,12 +129,6 @@
       if (!audioReady) {
         const message = $('adhanAudioStatus')?.textContent || '';
         throw new Error(message || 'تعذر حفظ صوت الأذان. تحقق من الإنترنت ثم أعد المحاولة.');
-      }
-
-      const autoToggle = $('adhanAutoToggle');
-      if (autoToggle && !autoToggle.checked) {
-        autoToggle.checked = true;
-        autoToggle.dispatchEvent(new Event('change', { bubbles: true }));
       }
 
       if (!(window.NoorAndroid && typeof window.NoorAndroid.requestNotificationPermission === 'function')) {
