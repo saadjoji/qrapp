@@ -36,44 +36,67 @@ public class AdhanPlaybackService extends Service {
     private void playSavedAudio() {
         stopPlayerOnly();
         android.content.SharedPreferences prefs = getSharedPreferences("noor_adhan", MODE_PRIVATE);
-        String url = prefs.getString("audio_url", "");
         String file = prefs.getString("audio_file", "");
-        if (url.isEmpty() && (file.isEmpty() || !new java.io.File(file).isFile())) { stopSelf(); return; }
+        // Prayer-time playback must use the downloaded local file. Never silently depend on
+        // network streaming: the alarm may fire while the phone is offline.
+        if (file.isEmpty() || !new java.io.File(file).isFile() || new java.io.File(file).length() <= 0) {
+            android.util.Log.w("NoorQuran", "No locally cached adhan audio; offline playback unavailable");
+            stopPlayback();
+            return;
+        }
         try {
             player = new MediaPlayer();
             player.setAudioAttributes(new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_ALARM)
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
-            if (!file.isEmpty() && new java.io.File(file).isFile()) player.setDataSource(file);
-            else player.setDataSource(url);
+            player.setDataSource(file);
             player.setOnCompletionListener(mp -> stopPlayback());
             player.setOnErrorListener((mp, what, extra) -> { stopPlayback(); return true; });
             player.setOnPreparedListener(MediaPlayer::start);
             player.prepareAsync();
         } catch (Exception e) {
+            android.util.Log.e("NoorQuran", "Unable to play cached adhan audio", e);
             stopPlayback();
         }
     }
 
     private Notification buildNotification(String prayer) {
+        Intent openApp = new Intent(this, MainActivity.class);
+        openApp.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent openPending = PendingIntent.getActivity(this, 9002, openApp,
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
         Intent stop = new Intent(this, AdhanPlaybackService.class).setAction(ACTION_STOP);
         PendingIntent stopPending = PendingIntent.getService(this, 42, stop,
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        String title = "حان الآن وقت صلاة " + (prayer == null ? "" : prayer);
+        String message = "حيّ على الصلاة، حيّ على الفلاح";
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
             ? new Notification.Builder(this, CHANNEL_ID) : new Notification.Builder(this);
-        return builder.setSmallIcon(android.R.drawable.ic_lock_silent_mode_off)
-            .setContentTitle("حان وقت صلاة " + (prayer == null ? "" : prayer))
-            .setContentText("يُشغّل الأذان الآن")
+        builder.setSmallIcon(android.R.drawable.ic_lock_silent_mode_off)
+            .setContentTitle(title)
+            .setContentText(message)
+            .setStyle(new Notification.BigTextStyle()
+                .setBigContentTitle(title)
+                .bigText("🕌 " + message + "\n\nيُشغّل أذان نور القرآن المحفوظ على الهاتف، ويمكن تشغيله دون اتصال بالإنترنت."))
+            .setCategory(Notification.CATEGORY_ALARM)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setContentIntent(openPending)
             .setOngoing(true)
-            .addAction(android.R.drawable.ic_media_pause, "إيقاف الأذان", stopPending)
-            .build();
+            .addAction(android.R.drawable.ic_media_pause, "إيقاف الأذان", stopPending);
+        if (Build.VERSION.SDK_INT < 26) {
+            builder.setPriority(Notification.PRIORITY_MAX).setDefaults(Notification.DEFAULT_ALL);
+        }
+        return builder.build();
     }
 
     private void createChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "تشغيل الأذان",
                 NotificationManager.IMPORTANCE_HIGH);
-            channel.setDescription("إشعار مستمر أثناء تشغيل الأذان");
+            channel.setDescription("بطاقة تنبيه موسعة أثناء دخول وقت الصلاة وتشغيل الأذان");
+            channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
             getSystemService(NotificationManager.class).createNotificationChannel(channel);
         }
     }
