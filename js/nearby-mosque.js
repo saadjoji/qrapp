@@ -11,6 +11,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!button || !status || !result || !nameEl || !distanceEl || !directions) return;
 
+    const MOSQUE_CACHE_TTL = 30 * 24 * 60 * 60 * 1000;
+    const MOSQUE_CACHE_KEY = 'noor-nearby-mosques-v1';
+
     const setStatus = (message, state = '') => {
         status.textContent = message;
         status.dataset.state = state;
@@ -69,7 +72,7 @@ out center tags;`;
                     };
                 }).filter(Boolean);
                 try {
-                    localStorage.setItem('noor-nearby-mosques-v1', JSON.stringify({
+                    localStorage.setItem(MOSQUE_CACHE_KEY, JSON.stringify({
                         savedAt: Date.now(), latitude, longitude, places
                     }));
                 } catch (storageError) {
@@ -94,7 +97,12 @@ out center tags;`;
         } catch (networkError) {
             // Use the most recently downloaded nearby-mosque list when offline.
             try {
-                const saved = JSON.parse(localStorage.getItem('noor-nearby-mosques-v1') || 'null');
+                const saved = JSON.parse(localStorage.getItem(MOSQUE_CACHE_KEY) || 'null');
+                const cacheAge = saved?.savedAt ? Date.now() - saved.savedAt : Infinity;
+                if (!Number.isFinite(cacheAge) || cacheAge < 0 || cacheAge > MOSQUE_CACHE_TTL) {
+                    localStorage.removeItem(MOSQUE_CACHE_KEY);
+                    throw new Error('بيانات المساجد المحفوظة انتهت صلاحيتها');
+                }
                 const places = Array.isArray(saved?.places) ? saved.places : [];
                 places.forEach(place => {
                     place.distance = distanceBetween(latitude, longitude, place.lat, place.lon);
