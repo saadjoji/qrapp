@@ -41,11 +41,11 @@ self.addEventListener('install', (event) => {
 
 // ─── Activate: clean old caches ────────────────────────────────────
 self.addEventListener('activate', (event) => {
-    event.waitUntil(
+    event.waitUntil(Promise.all([
         caches.keys().then((cacheNames) => {
             return Promise.all(
                 cacheNames.map((cache) => {
-                    // Keep mushaf cache and new caches, delete old ones
+                    // Keep the current app cache, Mushaf pages, and current API cache.
                     if (
                         cache !== CACHE_NAME &&
                         cache !== MUSHAF_CACHE &&
@@ -58,7 +58,7 @@ self.addEventListener('activate', (event) => {
             );
         }),
         pruneExpiredApiCache()
-    );
+    ]));
     self.clients.claim();
 });
 
