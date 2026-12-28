@@ -120,6 +120,24 @@
           <label class="noor-setup-toggle" for="noorSetupAutoAdhan"><span><b>تشغيل الأذان عند دخول الوقت</b><small>في نسخة Android يمكن تشغيله في الخلفية بعد منح الأذونات اللازمة.</small></span><input id="noorSetupAutoAdhan" type="checkbox" checked></label>
           <small class="noor-prayer-setup-adhan-info">🔔 يمكن تشغيل صوت الأذان تلقائياً عند دخول الوقت حتى عندما يكون التطبيق في الخلفية، بعد منح الأذونات اللازمة والسماح للتطبيق بالعمل في الخلفية.</small>
         </div>
+        <div class="noor-prayer-setup-notify adhan-notify-card" id="noorSetupNotifyCard">
+          <div class="adhan-notify-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M24 7a11 11 0 0 0-11 11v6c0 3-1.5 5.5-4 8h30c-2.5-2.5-4-5-4-8v-6A11 11 0 0 0 24 7Z"/>
+              <path d="M19 37a5 5 0 0 0 10 0"/><path d="M20 5h8"/>
+            </svg>
+          </div>
+          <div class="adhan-notify-copy">
+            <span class="adhan-notify-kicker">ابقَ قريباً من مواقيت الصلاة</span>
+            <h3 id="noorSetupNotifyTitle">فعّل إشعارات الأذان</h3>
+            <p id="noorSetupNotifyDescription">سيصلك تنبيه عند دخول وقت الصلاة حتى عندما لا يكون التطبيق مفتوحاً.</p>
+            <div class="adhan-notify-state" id="noorSetupNotifyState"><span class="adhan-state-dot"></span> الإشعارات غير مفعّلة على هذا الجهاز</div>
+          </div>
+          <button class="adhan-notify-action" id="noorSetupEnableNotifications" type="button">
+            <span id="noorSetupNotifyButtonText">تفعيل الآن</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
         <div class="noor-prayer-setup-step">
           <b>اختر الصلوات التي تريد التنبيه لها</b>
           <div class="noor-setup-prayer-list">
