@@ -10058,3 +10058,14 @@ button:active svg,
 .noor-setup-prayer-list label{display:flex;align-items:center;gap:9px;min-height:43px;padding:8px 11px;border:1px solid #e0ebed;border-radius:12px;background:rgba(246,251,251,.86);color:#557487;font-size:12px;cursor:pointer}
 .noor-setup-prayer-list label:has(input:checked){border-color:#a9c9c9;background:linear-gradient(120deg,#edf7f5,#f8fbfa)}
 @media(max-width:360px){.noor-setup-prayer-list{grid-template-columns:1fr}}
+
+
+/* Notification activation inside the first-run setup panel. */
+.noor-prayer-setup-notify{width:100%;grid-template-columns:54px minmax(0,1fr);gap:10px;margin:8px 0;padding:12px;border-radius:17px;text-align:right}
+.noor-prayer-setup-notify .adhan-notify-icon{width:52px;height:52px;border-radius:16px}
+.noor-prayer-setup-notify .adhan-notify-icon svg{width:32px;height:32px}
+.noor-prayer-setup-notify .adhan-notify-copy h3{font-size:13px}
+.noor-prayer-setup-notify .adhan-notify-copy p{font-size:10px;line-height:1.7}
+.noor-prayer-setup-notify .adhan-notify-state{font-size:9px;margin-top:5px}
+.noor-prayer-setup-notify .adhan-notify-action{grid-column:1/-1;width:100%;min-height:41px;padding:9px 12px;font-size:11px}
+.noor-prayer-setup-notify .adhan-notify-action svg{width:15px;height:15px}
