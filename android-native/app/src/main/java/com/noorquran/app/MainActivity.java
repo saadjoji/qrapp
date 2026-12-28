@@ -121,30 +121,73 @@ public class MainActivity extends Activity {
             return data.toString();
         }
         @JavascriptInterface public boolean isAdhanAudioCached(String voiceId) {
-            return new java.io.File(getFilesDir(), "adhan-" + voiceId + ".mp3").isFile();
+            java.io.File file = new java.io.File(getFilesDir(), "adhan-" + voiceId + ".mp3");
+            return file.isFile() && file.length() > 0;
+        }
+        @JavascriptInterface public String getAdhanAudioDownloadStatus(String voiceId) {
+            return getSharedPreferences("noor_adhan", MODE_PRIVATE)
+                .getString("download_status:" + voiceId, "idle");
         }
         @JavascriptInterface public void cacheAdhanAudio(String voiceId, String audioUrl) {
+            android.content.SharedPreferences prefs = getSharedPreferences("noor_adhan", MODE_PRIVATE);
+            if (isAdhanAudioCached(voiceId)) {
+                prefs.edit().putString("download_status:" + voiceId, "success").apply();
+                return;
+            }
+            if ("downloading".equals(prefs.getString("download_status:" + voiceId, "idle"))) return;
+            prefs.edit().putString("download_status:" + voiceId, "downloading").remove("download_error:" + voiceId).apply();
             new Thread(() -> {
                 java.net.HttpURLConnection connection = null;
                 java.io.File temp = new java.io.File(getCacheDir(), "adhan-" + voiceId + ".tmp");
                 java.io.File target = new java.io.File(getFilesDir(), "adhan-" + voiceId + ".mp3");
                 try {
                     connection = (java.net.HttpURLConnection) new java.net.URL(audioUrl).openConnection();
-                    connection.setConnectTimeout(20000); connection.setReadTimeout(60000); connection.connect();
-                    int code = connection.getResponseCode(); if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
-                    try (java.io.InputStream in = connection.getInputStream(); java.io.FileOutputStream out = new java.io.FileOutputStream(temp)) {
-                        byte[] buffer = new byte[16384]; int count; while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                    connection.setInstanceFollowRedirects(true);
+                    connection.setConnectTimeout(30000);
+                    connection.setReadTimeout(120000);
+                    connection.setRequestProperty("User-Agent", "NoorQuran-Android/1.0");
+                    connection.setRequestProperty("Accept", "audio/*,*/*;q=0.8");
+                    connection.connect();
+                    int code = connection.getResponseCode();
+                    if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
+                    long written = 0;
+                    try (java.io.InputStream in = connection.getInputStream();
+                         java.io.FileOutputStream out = new java.io.FileOutputStream(temp)) {
+                        byte[] buffer = new byte[32768];
+                        int count;
+                        while ((count = in.read(buffer)) != -1) {
+                            out.write(buffer, 0, count);
+                            written += count;
+                        }
+                        out.flush();
+                        out.getFD().sync();
                     }
+                    if (written <= 0 || !temp.isFile() || temp.length() <= 0) throw new Exception("Empty audio response");
+                    if (target.exists() && !target.delete()) throw new Exception("Cannot replace old audio file");
                     if (!temp.renameTo(target)) {
-                        try (java.io.InputStream in = new java.io.FileInputStream(temp); java.io.FileOutputStream out = new java.io.FileOutputStream(target)) {
-                            byte[] buffer = new byte[16384]; int count; while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                        try (java.io.InputStream in = new java.io.FileInputStream(temp);
+                             java.io.FileOutputStream out = new java.io.FileOutputStream(target)) {
+                            byte[] buffer = new byte[32768];
+                            int count;
+                            while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                            out.flush();
+                            out.getFD().sync();
                         }
                         temp.delete();
                     }
-                    getSharedPreferences("noor_adhan", MODE_PRIVATE).edit().putString("voice_id", voiceId).putString("audio_url", audioUrl).putString("audio_file", target.getAbsolutePath()).apply();
-                } catch (Exception e) { android.util.Log.e("NoorQuran", "Adhan download failed", e); }
-                finally { if (connection != null) connection.disconnect(); if (temp.exists()) temp.delete(); }
-            }).start();
+                    prefs.edit().putString("voice_id", voiceId).putString("audio_url", audioUrl)
+                        .putString("audio_file", target.getAbsolutePath())
+                        .putString("download_status:" + voiceId, "success")
+                        .remove("download_error:" + voiceId).apply();
+                } catch (Exception e) {
+                    android.util.Log.e("NoorQuran", "Adhan download failed", e);
+                    prefs.edit().putString("download_status:" + voiceId, "error")
+                        .putString("download_error:" + voiceId, e.getClass().getSimpleName() + ": " + e.getMessage()).apply();
+                } finally {
+                    if (connection != null) connection.disconnect();
+                    if (temp.exists()) temp.delete();
+                }
+            }, "NoorAdhanDownload").start();
         }
         @JavascriptInterface public boolean hasNotificationPermission() {
             boolean runtimeGranted = Build.VERSION.SDK_INT < 33 ||
