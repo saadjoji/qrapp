@@ -62,6 +62,8 @@ public final class AdhanScheduler {
                 Intent intent = new Intent(context, AdhanAlarmReceiver.class);
                 intent.putExtra("prayer_name", prayerName);
                 intent.putExtra("prayer_id", prayerId);
+                intent.putExtra("play_adhan", item.optBoolean("playAdhan", false));
+                intent.putExtra("prayer_timestamp", at);
                 PendingIntent pending = PendingIntent.getBroadcast(
                     context, requestCode, intent,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
