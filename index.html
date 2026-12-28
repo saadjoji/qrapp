@@ -1768,7 +1768,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const surah = data?.surahs?.find(s => String(s.id) === surahSelect.value);
     current = surah?.ayahs?.find(a => String(a.number) === ayahSelect.value) ? {surah,ayah:surah.ayahs.find(a => String(a.number) === ayahSelect.value)} : null;
     const theme = themes[themeSelect.value] || themes.midnight;
-    preview.style.setProperty('--wallpaper-bg', 'linear-gradient(155deg,'+theme.bg[0]+','+theme.bg[1]+' 54%,'+theme.bg[2]+')');
+    const sceneIndex = Math.max(0, themeSelect.selectedIndex);
+    const sceneX = sceneIndex % 2 ? '100%' : '0%';
+    const sceneY = Math.floor(sceneIndex / 2) * 25 + '%';
+    preview.style.setProperty('--wallpaper-bg', 'linear-gradient(180deg,rgba(8,12,24,.28),rgba(8,12,24,.62)),url("./assets/wallpapers/wallpaper-atlas.jpg")');
+    preview.style.backgroundImage = 'linear-gradient(180deg,rgba(8,12,24,.28),rgba(8,12,24,.62)),url("./assets/wallpapers/wallpaper-atlas.jpg")';
+    preview.style.backgroundSize = '100% 100%,200% 500%';
+    preview.style.backgroundPosition = 'center,' + sceneX + ' ' + sceneY;
+    preview.style.backgroundRepeat = 'no-repeat';
     preview.style.setProperty('--wallpaper-accent',theme.accent);
     preview.dataset.pattern = String(theme.pattern);
     preview.style.setProperty('--wallpaper-soft',theme.soft);
@@ -1825,16 +1832,36 @@ document.addEventListener('DOMContentLoaded', () => {
     else {ctx.beginPath();ctx.arc(760,430,115,0,Math.PI*2);ctx.stroke();for(let x=250;x<850;x+=150)bird(x,580+(x%3)*35,1.35);plant(180,1500,1.25);plant(900,1500,1.25);ctx.beginPath();ctx.moveTo(200,1510);ctx.quadraticCurveTo(540,1400,880,1510);ctx.stroke();}
     ctx.globalAlpha=.35;ctx.lineWidth=3;arch(80,90,920,1720);ctx.restore();
   }
+  let atlasImage = null;
+  function loadAtlas() {
+    if (atlasImage) return Promise.resolve(atlasImage);
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => { atlasImage = img; resolve(img); };
+      img.onerror = () => resolve(null);
+      img.src = './assets/wallpapers/wallpaper-atlas.jpg';
+    });
+  }
   async function makeWallpaper() {
     if (!current) return;
     const theme=themes[themeSelect.value] || themes.midnight;
     await document.fonts.load('58px UthmanicWarsh');
     const canvas=document.createElement('canvas'); canvas.width=1080; canvas.height=1920;
     const ctx=canvas.getContext('2d');
-    const gradient=ctx.createLinearGradient(0,0,1080,1920);
-    gradient.addColorStop(0,theme.bg[0]); gradient.addColorStop(.54,theme.bg[1]); gradient.addColorStop(1,theme.bg[2]);
-    ctx.fillStyle=gradient; ctx.fillRect(0,0,1080,1920);
-    drawScene(ctx,theme.pattern,theme.accent);
+    const scene = Math.max(0, themeSelect.selectedIndex);
+    const atlas = await loadAtlas();
+    if (atlas) {
+      const sx = (scene % 2) * 360, sy = Math.floor(scene / 2) * 640;
+      ctx.drawImage(atlas,sx,sy,360,640,0,0,1080,1920);
+      const shade=ctx.createLinearGradient(0,0,0,1920);
+      shade.addColorStop(0,'rgba(5,10,24,.22)'); shade.addColorStop(.5,'rgba(5,10,24,.42)'); shade.addColorStop(1,'rgba(5,10,24,.68)');
+      ctx.fillStyle=shade; ctx.fillRect(0,0,1080,1920);
+    } else {
+      const gradient=ctx.createLinearGradient(0,0,1080,1920);
+      gradient.addColorStop(0,theme.bg[0]); gradient.addColorStop(.54,theme.bg[1]); gradient.addColorStop(1,theme.bg[2]);
+      ctx.fillStyle=gradient; ctx.fillRect(0,0,1080,1920);
+      drawScene(ctx,theme.pattern,theme.accent);
+    }
     const glow=ctx.createRadialGradient(540,760,40,540,760,850);
     glow.addColorStop(0,theme.soft); glow.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle=glow; ctx.fillRect(0,0,1080,1920);
