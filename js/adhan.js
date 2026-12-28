@@ -234,7 +234,10 @@
     }
   }
   function renderNotificationState(showSuccess=false){
-    const enabled=localStorage.getItem(KEYS.notify)==='1';
+    const osAllowed=window.NoorAndroid?.hasNotificationPermission
+      ? window.NoorAndroid.hasNotificationPermission()
+      : (!('Notification' in window)||Notification.permission==='granted');
+    const enabled=localStorage.getItem(KEYS.notify)==='1'&&osAllowed;
     const card=$('adhanNotifyCard');
     const title=$('adhanNotifyTitle');
     const description=$('adhanNotifyDescription');
@@ -279,7 +282,8 @@
           localStorage.setItem(KEYS.notify,'0');
           $('adhanNotifyToggle').checked=false;
           renderNotificationState(false);
-          status('إذن الإشعارات غير ممنوح. فعّله من إعدادات تطبيق نور القرآن في الهاتف.');
+          status('إذن الإشعارات غير ممنوح. افتح إعدادات التطبيق وفعّل الإشعارات.');
+          try{window.NoorAndroid.openNotificationSettings?.();}catch(error){}
           return false;
         }
         localStorage.setItem(KEYS.notify,'1');
@@ -545,6 +549,20 @@
     }
     await enableNotifications();
   });
+  window.addEventListener('noor-android-notification-permission',event=>{
+    if(event?.detail?.granted===true){
+      localStorage.setItem(KEYS.notify,'1');
+      const toggle=$('adhanNotifyToggle');
+      if(toggle)toggle.checked=true;
+      renderNotificationState(true);
+      status('تم السماح بإشعارات نور القرآن على هذا الهاتف.');
+    }else{
+      localStorage.setItem(KEYS.notify,'0');
+      const toggle=$('adhanNotifyToggle');
+      if(toggle)toggle.checked=false;
+      renderNotificationState(false);
+    }
+  });
   window.addEventListener('noor-prayer-calendar-updated',syncNativeAdhanSchedule);
   window.addEventListener('noor-prayer-times-updated',()=>{
     checkPrayerTimes();
@@ -554,7 +572,10 @@
     }
   });
   window.addEventListener('online',()=>{if(currentVoice)loadVoiceSource(currentVoice);});
-  window.addEventListener('noor-android-resumed',syncNativeAdhanSchedule);
+  window.addEventListener('noor-android-resumed',()=>{
+    renderNotificationState(false);
+    syncNativeAdhanSchedule();
+  });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkPrayerTimes();});
   watchOneSignal();
   const savedVoice=localStorage.getItem(KEYS.voice)||'mansour';
