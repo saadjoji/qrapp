@@ -584,19 +584,28 @@
       window.noorOneSignalReady.then(registerPushSubscription).catch(()=>{});
     }
   });
-  window.addEventListener('online',()=>{if(currentVoice)loadVoiceSource(currentVoice);});
+  window.addEventListener('online',()=>{if(currentVoice){loadVoiceSource(currentVoice);if(localStorage.getItem(KEYS.auto)==='1'&&window.NoorAndroid?.isAdhanAudioCached&&!window.NoorAndroid.isAdhanAudioCached(currentVoice.id))downloadVoice();}});
   window.addEventListener('noor-android-resumed',()=>{
     renderNotificationState(false);
     syncNativeAdhanSchedule();
   });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkPrayerTimes();});
   watchOneSignal();
-  const savedVoice=localStorage.getItem(KEYS.voice)||'mansour';
+  const savedVoice=localStorage.getItem(KEYS.voice)||'beautiful_cc0';
   setVoice(savedVoice,false);
+  // On a fresh Android install, enable local adhan playback and cache the selected
+  // open-licensed recording automatically when internet is available.
+  if(window.NoorAndroid && localStorage.getItem(KEYS.auto)===null){
+    localStorage.setItem(KEYS.auto,'1');
+  }
   const select=$('adhanVoiceSelect');
   if(select){select.innerHTML=AUDIO_CHOICES.map(v=>'<option value="'+v.id+'">'+v.name+'</option>').join('');select.value=currentVoice.id;}
   renderAdhanLibrary();
   syncControls();
+  if(window.NoorAndroid && localStorage.getItem(KEYS.auto)==='1' && navigator.onLine &&
+     window.NoorAndroid.isAdhanAudioCached && !window.NoorAndroid.isAdhanAudioCached(currentVoice.id)){
+    setTimeout(()=>downloadVoice(),1200);
+  }
   syncNativeAdhanSchedule();
   setInterval(checkPrayerTimes,5000);
   checkPrayerTimes();
