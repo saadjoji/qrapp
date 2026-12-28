@@ -1,4 +1,5 @@
 name: Build Noor Quran Android debug APK
+# Offline-first APK build: website assets are bundled before Gradle.
 
 on:
   workflow_dispatch:
