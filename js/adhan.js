@@ -400,8 +400,10 @@
     if(!window.NoorAndroid?.schedulePrayerAlarms)return;
     const grid=$('prayerGrid');
     if(!grid||!grid.dataset.timezone)return;
+    const autoEnabled=localStorage.getItem(KEYS.auto)==='1';
+    const notifyEnabled=localStorage.getItem(KEYS.notify)==='1';
     const items=[];
-    if(localStorage.getItem(KEYS.auto)==='1'){
+    if(autoEnabled||notifyEnabled){
       const entries=window.noorPrayerCalendarData;
       const timeZone=window.noorPrayerCalendarTimezone||grid.dataset.timezone;
       if(Array.isArray(entries)&&entries.length){
@@ -427,14 +429,14 @@
             if(!match)continue;
             const timestamp=zonedPrayerTimestamp(y,m,d,Number(match[1]),Number(match[2]),timeZone);
             if(timestamp>Date.now()+5000){
-              items.push({timestamp,prayerId:id,prayerName:({Fajr:'الفجر',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء'})[id]});
+              items.push({timestamp,prayerId:id,prayerName:({Fajr:'الفجر',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء'})[id],playAdhan:autoEnabled});
             }
           }
         }
       }
     }
     try{window.NoorAndroid.schedulePrayerAlarms(JSON.stringify(items));}catch(error){
-      console.warn('[نور القرآن] تعذر مزامنة مواقيت الأذان مع Android:',error);
+      console.warn('[نور القرآن] تعذر مزامنة مواقيت الصلاة مع Android:',error);
     }
   }
   function checkPrayerTimes(){
@@ -536,6 +538,7 @@
         window.noorOneSignalReady.then(unregisterPushSubscription).catch(()=>{});
       }
     }
+    syncNativeAdhanSchedule();
   });
   document.querySelectorAll('[data-adhan-prayer]').forEach(el=>el.addEventListener('change',()=>{savePrayers();syncNativeAdhanSchedule();}));
   $('btnEnableAdhanNotifications').addEventListener('click',async()=>{
@@ -555,12 +558,14 @@
       const toggle=$('adhanNotifyToggle');
       if(toggle)toggle.checked=true;
       renderNotificationState(true);
+      syncNativeAdhanSchedule();
       status('تم السماح بإشعارات نور القرآن على هذا الهاتف.');
     }else{
       localStorage.setItem(KEYS.notify,'0');
       const toggle=$('adhanNotifyToggle');
       if(toggle)toggle.checked=false;
       renderNotificationState(false);
+      syncNativeAdhanSchedule();
     }
   });
   window.addEventListener('noor-prayer-calendar-updated',syncNativeAdhanSchedule);
