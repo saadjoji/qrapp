@@ -284,10 +284,15 @@
                     <div class="ayah-wallpaper-controls">
                         <label>السورة<select id="wallpaperSurah"><option value="">جاري تحميل السور...</option></select></label>
                         <label>الآية<select id="wallpaperAyah" disabled><option value="">اختر السورة أولاً</option></select></label>
-                        <label>الخلفية الإسلامية<select id="wallpaperTheme"><option value="midnight">١. محراب إسلامي مزخرف</option><option value="dawn">٢. رجل يدعو على سجادة</option><option value="emerald">٣. شباب يقرؤون القرآن في حديقة</option><option value="sand">٤. عصافير وأغصان مزهرة</option><option value="royal">٥. مسجد وقت الغروب</option><option value="teal">٦. طفل يقرأ القرآن</option><option value="rose">٧. سجادة ومصحف ومسبحة</option><option value="navy">٨. هلال وفوانيس ونجوم</option><option value="gold">٩. فناء أندلسي ونافورة</option><option value="ivory">١٠. فجر هادئ وطيور</option></select></label>
+                        <label>الخلفية الإسلامية<select id="wallpaperTheme"><option value="midnight">١. سجادة صلاة ليلاً</option><option value="dawn">٢. رجل يصلي في مسجد دافئ</option><option value="emerald">٣. أب وابنه أمام مسجد أبيض</option><option value="sand">٤. هلال فوق بحر ليلي</option><option value="royal">٥. صلاة الفجر جماعة</option><option value="teal">٦. دعاء ليلاً على سجادة</option><option value="rose">٧. موضع الوضوء في المسجد</option><option value="navy">٨. مدخل في المدينة</option><option value="gold">٩. الذهاب إلى المسجد</option><option value="ivory">١٠. درجات المسجد</option></select></label>
                         <label>صورة من هاتفك (اختياري)<input id="wallpaperPhoto" type="file" accept="image/*"></label>
                         <label>حجم الخط<select id="wallpaperFontSize"><option value="48">صغير</option><option value="58" selected>متوسط</option><option value="68">كبير</option><option value="78">كبير جداً</option></select></label>
                         <label>لون الآية<select id="wallpaperTextColor"><option value="#fffaf0">أبيض عاجي</option><option value="#ffffff">أبيض</option><option value="#f4d58d">ذهبي</option><option value="#d9f4e7">أخضر فاتح</option></select></label>
+                    </div>
+                    <div class="wallpaper-library-picker" aria-label="اختر من الخلفيات التي رفعناها">
+                        <h4>أو اختَر من مكتبة الخلفيات المرفوعة</h4>
+                        <p>اضغط على الصورة لمعاينتها مع الآية.</p>
+                        <div id="wallpaperUploadedGallery" class="wallpaper-uploaded-gallery" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;"></div>
                     </div>
                     <div id="ayahWallpaperPreview" class="ayah-wallpaper-preview" aria-live="polite">
                         <div class="ayah-wallpaper-preview-inner"><span class="ayah-wallpaper-preview-surah">نور القرآن</span><p>اختر آية لتظهر هنا</p><span class="ayah-wallpaper-preview-ref">خلفية من آيات القرآن الكريم</span></div>
@@ -1746,6 +1751,28 @@ document.addEventListener('DOMContentLoaded', () => {
   const themeSelect = $('wallpaperTheme'), preview = $('ayahWallpaperPreview'), save = $('ayahWallpaperSave');
   const photoInput = $('wallpaperPhoto'), fontSizeSelect = $('wallpaperFontSize'), textColorSelect = $('wallpaperTextColor');
   let data = null, current = null, uploadedPhoto = null, uploadedPhotoUrl = '';
+  const uploadedScenes = [
+    {label:'سجادة صلاة ليلاً',x:0,y:0},
+    {label:'رجل يصلي في مسجد دافئ',x:100,y:0},
+    {label:'أب وابنه أمام مسجد أبيض',x:0,y:25},
+    {label:'هلال فوق بحر ليلي',x:100,y:25},
+    {label:'صلاة الفجر جماعة',x:0,y:50},
+    {label:'دعاء ليلاً على سجادة',x:100,y:50},
+    {label:'موضع الوضوء في المسجد',x:0,y:75},
+    {label:'مدخل في المدينة',x:100,y:75},
+    {label:'الذهاب إلى المسجد',x:0,y:100},
+    {label:'درجات المسجد',x:100,y:100}
+  ];
+  const gallery = $('wallpaperUploadedGallery');
+  if (gallery) uploadedScenes.forEach((scene,index) => {
+    const button=document.createElement('button');
+    button.type='button'; button.className='wallpaper-library-thumb';
+    button.setAttribute('aria-label','اختيار خلفية '+scene.label);
+    button.style.cssText='border:1px solid rgba(190,165,120,.35);border-radius:14px;padding:6px;background:rgba(255,255,255,.72);color:inherit;text-align:center;cursor:pointer;overflow:hidden;';
+    button.innerHTML='<span style="display:block;width:100%;aspect-ratio:9/16;border-radius:9px;background-image:url(./assets/wallpapers/wallpaper-atlas.jpg);background-size:200% 500%;background-position:'+scene.x+'% '+scene.y+'%;"></span><span style="display:block;padding:6px 2px 2px;font-size:12px;">'+scene.label+'</span>';
+    button.addEventListener('click',()=>{themeSelect.selectedIndex=index;uploadedPhoto=null;uploadedPhotoUrl='';if(photoInput)photoInput.value='';update();gallery.querySelectorAll('button').forEach(b=>b.style.outline='none');button.style.outline='2px solid #b99555';});
+    gallery.appendChild(button);
+  });
   const themes = {
     midnight:{bg:['#11152e','#34245f','#171b36'],accent:'#c9b8ff',soft:'rgba(201,184,255,.18)',text:'#fffaf0',pattern:0},
     dawn:{bg:['#263c59','#6e8297','#d7c9b0'],accent:'#f4dfb2',soft:'rgba(255,244,220,.2)',text:'#fffdf6',pattern:1},
