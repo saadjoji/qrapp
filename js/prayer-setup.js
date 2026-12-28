@@ -67,8 +67,10 @@
       openPrayerView();
       const prayerReady = await waitUntil(() => {
         const grid = $('prayerGrid');
-        const lat = Number(localStorage.getItem('prayer_lat'));
-        const lon = Number(localStorage.getItem('prayer_lon'));
+        const latRaw = localStorage.getItem('prayer_lat');
+        const lonRaw = localStorage.getItem('prayer_lon');
+        const lat = latRaw === null || latRaw === '' ? NaN : Number(latRaw);
+        const lon = lonRaw === null || lonRaw === '' ? NaN : Number(lonRaw);
         return !!(grid && grid.dataset.timezone && Number.isFinite(lat) && Number.isFinite(lon));
       }, 40000);
       if (!prayerReady) {

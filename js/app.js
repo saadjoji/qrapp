@@ -1240,7 +1240,7 @@ document.addEventListener('DOMContentLoaded', () => {
         prayerCountryInput.value = sCountry;
 
         // Keep prayer-related offline data for 30 days, then refresh it when online.
-        const PRAYER_CACHE_TTL = 30 * 24 * 60 * 60 * 1000;
+        const PRAYER_CACHE_TTL = 90 * 24 * 60 * 60 * 1000;
         function readPrayerCache(key) {
             try {
                 const raw = localStorage.getItem(key);
@@ -1315,10 +1315,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     // This keeps GPS/city-based prayer setup usable after a restart offline.
                     const cachedLatitude = Number(data.data.meta.latitude);
                     const cachedLongitude = Number(data.data.meta.longitude);
-                    if (!Number.isFinite(Number(localStorage.getItem('prayer_lat'))) && Number.isFinite(cachedLatitude)) {
+                    const savedLatitude = localStorage.getItem('prayer_lat');
+                    const savedLongitude = localStorage.getItem('prayer_lon');
+                    if ((savedLatitude === null || savedLatitude === '') && Number.isFinite(cachedLatitude)) {
                         localStorage.setItem('prayer_lat', String(cachedLatitude));
                     }
-                    if (!Number.isFinite(Number(localStorage.getItem('prayer_lon'))) && Number.isFinite(cachedLongitude)) {
+                    if ((savedLongitude === null || savedLongitude === '') && Number.isFinite(cachedLongitude)) {
                         localStorage.setItem('prayer_lon', String(cachedLongitude));
                     }
                     if (!usedOfflinePrayerCache) {

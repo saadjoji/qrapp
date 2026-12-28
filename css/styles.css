@@ -10042,3 +10042,7 @@ button:active svg,
 .noor-prayer-setup-btn{width:100%;min-height:47px;border:1px solid #557b96;border-radius:14px;background:linear-gradient(135deg,#668ca3,#4d748d);color:#fff;font:inherit;font-size:13px;font-weight:700;box-shadow:0 7px 17px rgba(77,116,141,.16);cursor:pointer}
 .noor-prayer-setup-btn:disabled{opacity:.55;cursor:wait}
 @media(max-height:700px){.noor-prayer-setup-panel{padding:17px 15px}.noor-prayer-setup-mark{width:40px;height:40px}.noor-prayer-setup-panel h1{font-size:20px}.noor-prayer-setup-step{padding:8px 2px}}
+
+
+.noor-prayer-setup-offline{display:block;width:100%;margin-top:9px;padding:10px;border:1px solid #dce8ec;border-radius:12px;background:rgba(255,255,255,.65);color:#718894;font:inherit;font-size:10px;cursor:pointer}
+.noor-prayer-setup-offline:active{background:#eef5f7}
