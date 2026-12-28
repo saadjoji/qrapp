@@ -128,14 +128,23 @@ public class MainActivity extends Activity {
             return getSharedPreferences("noor_adhan", MODE_PRIVATE)
                 .getString("download_status:" + voiceId, "idle");
         }
+        @JavascriptInterface public String getAdhanAudioDownloadError(String voiceId) {
+            return getSharedPreferences("noor_adhan", MODE_PRIVATE)
+                .getString("download_error:" + voiceId, "تعذر تحميل الملف");
+        }
         @JavascriptInterface public void cacheAdhanAudio(String voiceId, String audioUrl) {
             android.content.SharedPreferences prefs = getSharedPreferences("noor_adhan", MODE_PRIVATE);
             if (isAdhanAudioCached(voiceId)) {
                 prefs.edit().putString("download_status:" + voiceId, "success").apply();
                 return;
             }
-            if ("downloading".equals(prefs.getString("download_status:" + voiceId, "idle"))) return;
-            prefs.edit().putString("download_status:" + voiceId, "downloading").remove("download_error:" + voiceId).apply();
+            long startedAt = prefs.getLong("download_started:" + voiceId, 0L);
+            boolean alreadyDownloading = "downloading".equals(prefs.getString("download_status:" + voiceId, "idle"));
+            // Recover downloads left in a stale "downloading" state after the app or process was stopped.
+            if (alreadyDownloading && startedAt > 0L && System.currentTimeMillis() - startedAt < 180000L) return;
+            prefs.edit().putString("download_status:" + voiceId, "downloading")
+                .putLong("download_started:" + voiceId, System.currentTimeMillis())
+                .remove("download_error:" + voiceId).apply();
             new Thread(() -> {
                 java.net.HttpURLConnection connection = null;
                 java.io.File temp = new java.io.File(getCacheDir(), "adhan-" + voiceId + ".tmp");
@@ -178,10 +187,12 @@ public class MainActivity extends Activity {
                     prefs.edit().putString("voice_id", voiceId).putString("audio_url", audioUrl)
                         .putString("audio_file", target.getAbsolutePath())
                         .putString("download_status:" + voiceId, "success")
+                        .remove("download_started:" + voiceId)
                         .remove("download_error:" + voiceId).apply();
                 } catch (Exception e) {
                     android.util.Log.e("NoorQuran", "Adhan download failed", e);
                     prefs.edit().putString("download_status:" + voiceId, "error")
+                        .remove("download_started:" + voiceId)
                         .putString("download_error:" + voiceId, e.getClass().getSimpleName() + ": " + e.getMessage()).apply();
                 } finally {
                     if (connection != null) connection.disconnect();
