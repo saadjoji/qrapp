@@ -284,7 +284,10 @@
                     <div class="ayah-wallpaper-controls">
                         <label>السورة<select id="wallpaperSurah"><option value="">جاري تحميل السور...</option></select></label>
                         <label>الآية<select id="wallpaperAyah" disabled><option value="">اختر السورة أولاً</option></select></label>
-                        <label>الزخرفة الإسلامية<select id="wallpaperTheme"><option value="midnight">١. محراب إسلامي مزخرف</option><option value="dawn">٢. رجل يدعو على سجادة</option><option value="emerald">٣. شباب يقرؤون القرآن في حديقة</option><option value="sand">٤. عصافير وأغصان مزهرة</option><option value="royal">٥. مسجد وقت الغروب</option><option value="teal">٦. طفل يقرأ القرآن</option><option value="rose">٧. سجادة ومصحف ومسبحة</option><option value="navy">٨. هلال وفوانيس ونجوم</option><option value="gold">٩. فناء أندلسي ونافورة</option><option value="ivory">١٠. فجر هادئ وطيور</option></select></label>
+                        <label>الخلفية الإسلامية<select id="wallpaperTheme"><option value="midnight">١. محراب إسلامي مزخرف</option><option value="dawn">٢. رجل يدعو على سجادة</option><option value="emerald">٣. شباب يقرؤون القرآن في حديقة</option><option value="sand">٤. عصافير وأغصان مزهرة</option><option value="royal">٥. مسجد وقت الغروب</option><option value="teal">٦. طفل يقرأ القرآن</option><option value="rose">٧. سجادة ومصحف ومسبحة</option><option value="navy">٨. هلال وفوانيس ونجوم</option><option value="gold">٩. فناء أندلسي ونافورة</option><option value="ivory">١٠. فجر هادئ وطيور</option></select></label>
+                        <label>صورة من هاتفك (اختياري)<input id="wallpaperPhoto" type="file" accept="image/*"></label>
+                        <label>حجم الخط<select id="wallpaperFontSize"><option value="48">صغير</option><option value="58" selected>متوسط</option><option value="68">كبير</option><option value="78">كبير جداً</option></select></label>
+                        <label>لون الآية<select id="wallpaperTextColor"><option value="#fffaf0">أبيض عاجي</option><option value="#ffffff">أبيض</option><option value="#f4d58d">ذهبي</option><option value="#d9f4e7">أخضر فاتح</option></select></label>
                     </div>
                     <div id="ayahWallpaperPreview" class="ayah-wallpaper-preview" aria-live="polite">
                         <div class="ayah-wallpaper-preview-inner"><span class="ayah-wallpaper-preview-surah">نور القرآن</span><p>اختر آية لتظهر هنا</p><span class="ayah-wallpaper-preview-ref">خلفية من آيات القرآن الكريم</span></div>
@@ -1741,7 +1744,8 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!tool) return;
   const surahSelect = $('wallpaperSurah'), ayahSelect = $('wallpaperAyah');
   const themeSelect = $('wallpaperTheme'), preview = $('ayahWallpaperPreview'), save = $('ayahWallpaperSave');
-  let data = null, current = null;
+  const photoInput = $('wallpaperPhoto'), fontSizeSelect = $('wallpaperFontSize'), textColorSelect = $('wallpaperTextColor');
+  let data = null, current = null, uploadedPhoto = null, uploadedPhotoUrl = '';
   const themes = {
     midnight:{bg:['#11152e','#34245f','#171b36'],accent:'#c9b8ff',soft:'rgba(201,184,255,.18)',text:'#fffaf0',pattern:0},
     dawn:{bg:['#263c59','#6e8297','#d7c9b0'],accent:'#f4dfb2',soft:'rgba(255,244,220,.2)',text:'#fffdf6',pattern:1},
@@ -1771,10 +1775,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const sceneIndex = Math.max(0, themeSelect.selectedIndex);
     const sceneX = sceneIndex % 2 ? '100%' : '0%';
     const sceneY = Math.floor(sceneIndex / 2) * 25 + '%';
-    preview.style.setProperty('--wallpaper-bg', 'linear-gradient(180deg,rgba(8,12,24,.28),rgba(8,12,24,.62)),url("./assets/wallpapers/wallpaper-atlas.jpg")');
-    preview.style.backgroundImage = 'linear-gradient(180deg,rgba(8,12,24,.28),rgba(8,12,24,.62)),url("./assets/wallpapers/wallpaper-atlas.jpg")';
-    preview.style.backgroundSize = '100% 100%,200% 500%';
-    preview.style.backgroundPosition = 'center,' + sceneX + ' ' + sceneY;
+    const previewBackground = uploadedPhotoUrl
+      ? 'linear-gradient(180deg,rgba(8,12,24,.28),rgba(8,12,24,.62)),url("' + uploadedPhotoUrl + '")'
+      : 'linear-gradient(180deg,rgba(8,12,24,.28),rgba(8,12,24,.62)),url("./assets/wallpapers/wallpaper-atlas.jpg")';
+    preview.style.setProperty('--wallpaper-bg', previewBackground);
+    preview.style.backgroundImage = previewBackground;
+    preview.style.backgroundSize = uploadedPhotoUrl ? '100% 100%,cover' : '100% 100%,200% 500%';
+    preview.style.backgroundPosition = uploadedPhotoUrl ? 'center' : 'center,' + sceneX + ' ' + sceneY;
     preview.style.backgroundRepeat = 'no-repeat';
     preview.style.setProperty('--wallpaper-accent',theme.accent);
     preview.dataset.pattern = String(theme.pattern);
@@ -1865,12 +1872,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const glow=ctx.createRadialGradient(540,760,40,540,760,850);
     glow.addColorStop(0,theme.soft); glow.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle=glow; ctx.fillRect(0,0,1080,1920);
+    if (uploadedPhoto) {
+      const scale = Math.max(1080 / uploadedPhoto.width, 1920 / uploadedPhoto.height);
+      const sw = uploadedPhoto.width * scale, sh = uploadedPhoto.height * scale;
+      ctx.drawImage(uploadedPhoto,(1080-sw)/2,(1920-sh)/2,sw,sh);
+      const shade=ctx.createLinearGradient(0,0,0,1920);
+      shade.addColorStop(0,'rgba(5,10,24,.25)'); shade.addColorStop(.5,'rgba(5,10,24,.48)'); shade.addColorStop(1,'rgba(5,10,24,.72)');
+      ctx.fillStyle=shade; ctx.fillRect(0,0,1080,1920);
+    }
     ctx.strokeStyle=theme.accent; ctx.globalAlpha=.55; ctx.lineWidth=2;
     roundedRect(ctx,58,58,964,1804,34); ctx.globalAlpha=.22; roundedRect(ctx,78,78,924,1764,26); ctx.globalAlpha=1;
     ctx.textAlign='center'; ctx.direction='rtl';
     ctx.fillStyle=theme.accent; ctx.font='bold 34px Cairo, sans-serif';
     ctx.fillText(current.surah.name,540,330);
-    ctx.fillStyle=theme.text; ctx.font='58px UthmanicWarsh, serif';
+    ctx.fillStyle=textColorSelect.value || theme.text; ctx.font=(Number(fontSizeSelect.value)||58)+'px UthmanicWarsh, serif';
     const lines=wrapText(ctx,current.ayah.text,850);
     const lineHeight=104; const startY=960-((lines.length-1)*lineHeight)/2;
     lines.forEach((line,i)=>ctx.fillText(line,540,startY+i*lineHeight));
@@ -1887,6 +1902,19 @@ document.addEventListener('DOMContentLoaded', () => {
   surahSelect.addEventListener('change',fillAyahs);
   ayahSelect.addEventListener('change',update);
   themeSelect.addEventListener('change',update);
+  fontSizeSelect.addEventListener('change',update);
+  textColorSelect.addEventListener('change',update);
+  photoInput.addEventListener('change', () => {
+    const file = photoInput.files && photoInput.files[0];
+    if (!file) { uploadedPhoto = null; uploadedPhotoUrl = ''; update(); return; }
+    if (!file.type.startsWith('image/')) { alert('يرجى اختيار صورة فقط.'); photoInput.value=''; return; }
+    if (uploadedPhotoUrl) URL.revokeObjectURL(uploadedPhotoUrl);
+    uploadedPhotoUrl = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => { uploadedPhoto = image; update(); };
+    image.onerror = () => { uploadedPhoto = null; uploadedPhotoUrl = ''; alert('تعذر قراءة الصورة المختارة.'); update(); };
+    image.src = uploadedPhotoUrl;
+  });
   save.addEventListener('click',makeWallpaper);
   load();
 });
