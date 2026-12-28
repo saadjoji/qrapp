@@ -56,7 +56,7 @@ public class MainActivity extends Activity {
         });
         webView.addJavascriptInterface(new NoorBridge(), "NoorAndroid");
         setContentView(webView);
-        webView.loadUrl("https://saadjoji.github.io/qrapp/");
+        webView.loadUrl("https://saadjoji.github.io/qrapp/v2/");
     }
 
     public class NoorBridge {
