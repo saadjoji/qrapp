@@ -3,6 +3,8 @@ package com.noorquran.app;
 import android.Manifest;
 import android.webkit.GeolocationPermissions;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.NotificationManager;
 import android.content.pm.PackageManager;
 import android.content.Intent;
 import android.os.Build;
@@ -31,7 +33,12 @@ public class MainActivity extends Activity {
         webView.getSettings().setDomStorageEnabled(true);
         webView.getSettings().setGeolocationEnabled(true);
         webView.getSettings().setMediaPlaybackRequiresUserGesture(false);
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                showFirstNotificationPromptIfNeeded();
+            }
+        });
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
@@ -108,14 +115,19 @@ public class MainActivity extends Activity {
             }).start();
         }
         @JavascriptInterface public boolean hasNotificationPermission() {
-            return Build.VERSION.SDK_INT < 33 ||
+            boolean runtimeGranted = Build.VERSION.SDK_INT < 33 ||
                 checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+            return runtimeGranted && areAppNotificationsEnabled();
+        }
+        @JavascriptInterface public void openNotificationSettings() {
+            runOnUiThread(() -> openAppNotificationSettings());
         }
         @JavascriptInterface public void requestNotificationPermission() {
             runOnUiThread(() -> {
                 if (Build.VERSION.SDK_INT < 33 ||
                     checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
-                    dispatchNotificationPermissionResult(true);
+                    dispatchNotificationPermissionResult(areAppNotificationsEnabled());
+                    if (!areAppNotificationsEnabled()) openAppNotificationSettings();
                 } else {
                     requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 101);
                 }
@@ -169,6 +181,58 @@ public class MainActivity extends Activity {
             checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
     }
 
+    private boolean areAppNotificationsEnabled() {
+        if (Build.VERSION.SDK_INT >= 24) {
+            NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            return manager != null && manager.areNotificationsEnabled();
+        }
+        return true;
+    }
+
+    private void showFirstNotificationPromptIfNeeded() {
+        android.content.SharedPreferences prefs = getSharedPreferences("noor_first_run", MODE_PRIVATE);
+        if (prefs.getBoolean("notification_prompt_shown", false) || areNotificationsFullyEnabled()) return;
+        prefs.edit().putBoolean("notification_prompt_shown", true).apply();
+        new AlertDialog.Builder(this)
+            .setTitle("فعّل إشعارات نور القرآن")
+            .setMessage("اسمح للتطبيق بإرسال تنبيهات مواقيت الصلاة والأذان. يمكنك تغيير هذا الاختيار لاحقاً من إعدادات الهاتف.")
+            .setPositiveButton("تفعيل جميع الإشعارات", (dialog, which) -> {
+                if (Build.VERSION.SDK_INT >= 33 &&
+                    checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 101);
+                } else if (!areAppNotificationsEnabled()) {
+                    openAppNotificationSettings();
+                } else {
+                    dispatchNotificationPermissionResult(true);
+                }
+            })
+            .setNegativeButton("لاحقاً", (dialog, which) -> dialog.dismiss())
+            .setCancelable(false)
+            .show();
+    }
+
+    private boolean areNotificationsFullyEnabled() {
+        return (Build.VERSION.SDK_INT < 33 ||
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
+            && areAppNotificationsEnabled();
+    }
+
+    private void openAppNotificationSettings() {
+        try {
+            Intent intent = new Intent();
+            if (Build.VERSION.SDK_INT >= 26) {
+                intent.setAction(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                intent.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+            } else {
+                intent.setAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                intent.setData(Uri.parse("package:" + getPackageName()));
+            }
+            startActivity(intent);
+        } catch (Exception e) {
+            Toast.makeText(this, "افتح إعدادات التطبيق وفعّل الإشعارات", Toast.LENGTH_LONG).show();
+        }
+    }
+
     private void dispatchLocationPermissionResult(boolean granted) {
         if (pendingGeoCallback != null) {
             pendingGeoCallback.invoke(pendingGeoOrigin, granted, false);
@@ -186,9 +250,14 @@ public class MainActivity extends Activity {
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == 101) {
-            boolean granted = Build.VERSION.SDK_INT < 33 ||
-                (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED);
+            boolean granted = (Build.VERSION.SDK_INT < 33 ||
+                (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED))
+                && areAppNotificationsEnabled();
             dispatchNotificationPermissionResult(granted);
+            if (!granted && Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+                openAppNotificationSettings();
+            }
         } else if (requestCode == 102) {
             dispatchLocationPermissionResult(hasLocationPermission());
         }
