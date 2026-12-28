@@ -1726,6 +1726,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         async function fetchPrayerForCity(city, country) {
             const requestId = ++prayerRequestSequence;
+
+            // Render the last saved timings immediately, before attempting online
+            // city lookup. This keeps the prayer screen instant when the device is offline.
+            fetchPrayerAPI(null, requestId, [cityPrayerCacheKey(city, country)]).catch(() => {});
+
             document.getElementById('prayerGrid').innerHTML = '<div class="loading-state">جارٍ تحديد المدينة وجلب المواقيت...</div>';
             try {
                 const query = encodeURIComponent([city, country].filter(Boolean).join(', '));
