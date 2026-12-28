@@ -75,6 +75,13 @@
         throw new Error('لم نتمكن من تثبيت موقعك ومواقيت الصلاة. تأكد من تشغيل GPS والسماح للموقع، ثم أعد المحاولة.');
       }
 
+      // Android alarms need future-day timings too, not only today's prayer cards.
+      const calendarReady = await waitUntil(() =>
+        Array.isArray(window.noorPrayerCalendarData) && window.noorPrayerCalendarData.length > 0, 50000, 500);
+      if (!calendarReady) {
+        throw new Error('تم تحميل مواقيت اليوم، لكن تقويم الأيام القادمة غير محفوظ بعد. اتصل بالإنترنت مرة واحدة لإكمال إعداد الأذان دون اتصال.');
+      }
+
       if (permissionPromise) {
         const permission = await permissionPromise;
         if (permission !== 'granted') throw new Error('لم تمنح إذن الإشعارات. اسمح بها ثم اضغط زر التفعيل مرة أخرى.');
@@ -142,6 +149,12 @@
     if (!button) return;
     populateVoices();
     button.addEventListener('click', runSetup);
+    const offlineButton = $('noorPrayerSetupOffline');
+    if (offlineButton) offlineButton.addEventListener('click', () => {
+      status('دخلت إلى التطبيق دون إكمال إعداد الأذان. المواقيت والصوت والتنبيهات التي سبق حفظها تبقى متاحة؛ أكمل الإعداد عند توفر الإنترنت.');
+      const gate = $('noorPrayerSetupGate');
+      if (gate) gate.hidden = true;
+    });
     showGate();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });

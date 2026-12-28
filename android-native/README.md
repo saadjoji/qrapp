@@ -1,20 +1,14 @@
-# Noor Quran — Android background adhan
+# Noor Quran — Android offline APK
 
-This is the native Android shell for the existing Noor Quran web app. It is intentionally isolated in `android-native/`; the GitHub Pages/PWA source remains unchanged.
+The Android APK bundles the website files inside the APK and opens them through AndroidX WebViewAssetLoader. The app shell and local assets therefore open without a network connection; the PWA service worker can cache prayer data, Quran API responses and audio after the first successful download.
 
-## Current foundation
-- Android WebView shell loads the published Noor Quran site.
-- JavaScript bridge accepts a prayer schedule and selected adhan audio URL.
-- Native AlarmManager receiver and media-playback foreground service are scaffolded.
-- Boot receiver restores scheduled alarms after device restart.
-- WebView localStorage is mirrored into native Android SharedPreferences so settings and saved progress survive app restarts.
-- Prayer-day/month and nearby-mosque data use the app's persistent WebView CacheStorage/local storage with a 30-day expiry; cached data remains available offline until it expires.
-- Adhan audio downloads are stored in the app's private files directory.
-
-## Important integration still required
-The PWA must call `NoorAndroid.setAdhanAudio(voiceId, url)` after selecting/downloading a reciter and `NoorAndroid.schedulePrayerAlarms(JSON.stringify(items))` after prayer times are loaded. Each schedule item must contain `timestamp` (Unix milliseconds), `prayerId`, and `prayerName`. The current web app has not yet been wired to this bridge.
-
-The Android wrapper requests exact-alarm special access when the user enables automatic adhan. If access is denied, the scheduler falls back to Android's inexact idle alarm. For reliable exact alarms on Android 12+, users must grant the exact-alarm special access. Battery-management restrictions may also affect delivery on some devices. Test on physical Android devices before treating background playback as production-ready.
+## Offline behavior
+- The APK contains the current root website, scripts, styles, local Quran data, fonts, icons and wallpaper assets.
+- WebView uses a secure app-assets origin and a service-worker client so the PWA cache can operate in supported Android WebView versions.
+- Prayer times and the 30-day prayer calendar need one successful online sync for the chosen location. They are then stored locally and reused offline; an entirely fresh install with no saved calendar cannot calculate accurate local prayer times without downloading them first.
+- The selected Adhan audio is downloaded once into the APK's private app storage. Native playback uses that saved file without internet.
+- Native Android alarms/notifications are scheduled from the cached 30-day calendar and restored after device restart. Exact timing still depends on Android alarm permission and the phone's battery/background restrictions.
+- OneSignal web push is disabled inside the APK; the APK uses native Android notifications and AlarmManager. Browser/PWA installs continue using OneSignal when online.
 
 ## Build
-Open this directory in Android Studio, or use the repository GitHub Actions workflow to build a debug APK.
+The GitHub Actions workflow copies the root website into `app/src/main/assets/www` before building the APK. Run `gradle assembleDebug` from this directory after copying the website assets.

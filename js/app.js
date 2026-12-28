@@ -1311,6 +1311,16 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (!data || data.code !== 200 || !data.data || !data.data.timings || !data.data.date || !data.data.meta) {
                         throw new Error((data && data.status) || 'Invalid prayer API response');
                     }
+                    // Recover coordinates from the cached AlAdhan response as well.
+                    // This keeps GPS/city-based prayer setup usable after a restart offline.
+                    const cachedLatitude = Number(data.data.meta.latitude);
+                    const cachedLongitude = Number(data.data.meta.longitude);
+                    if (!Number.isFinite(Number(localStorage.getItem('prayer_lat'))) && Number.isFinite(cachedLatitude)) {
+                        localStorage.setItem('prayer_lat', String(cachedLatitude));
+                    }
+                    if (!Number.isFinite(Number(localStorage.getItem('prayer_lon'))) && Number.isFinite(cachedLongitude)) {
+                        localStorage.setItem('prayer_lon', String(cachedLongitude));
+                    }
                     if (!usedOfflinePrayerCache) {
                         cacheKeys.forEach(key => writePrayerCache(key, data));
                     } else if (locationStatus) {

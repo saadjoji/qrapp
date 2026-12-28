@@ -72,25 +72,32 @@
     <link rel="icon" type="image/svg+xml" href="icons/icon-192.png">
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="css/styles.css">
-    <!-- OneSignal Web Push: dedicated service worker scope; keep the app sw.js unchanged -->
-    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+    <!-- Web Push is used by browsers only. The Android APK uses native alarms and notifications. -->
     <script>
+      if (!window.NoorAndroid) {
         window.OneSignalDeferred = window.OneSignalDeferred || [];
         window.noorOneSignalReady = new Promise((resolve, reject) => {
-            window.OneSignalDeferred.push(async function (OneSignal) {
-                try {
-                    await OneSignal.init({
-                        appId: "2a2bae42-de7f-4ec6-bd6c-618120c97eeb",
-                        serviceWorkerPath: "/qrapp/push/onesignal/OneSignalSDKWorker.js",
-                        serviceWorkerParam: { scope: "/qrapp/push/onesignal/" }
-                    });
-                    resolve(OneSignal);
-                } catch (error) {
-                    console.error("[نور القرآن] تعذر تهيئة OneSignal:", error);
-                    reject(error);
-                }
-            });
+          window.OneSignalDeferred.push(async function (OneSignal) {
+            try {
+              await OneSignal.init({
+                appId: "2a2bae42-de7f-4ec6-bd6c-618120c97eeb",
+                serviceWorkerPath: "/qrapp/push/onesignal/OneSignalSDKWorker.js",
+                serviceWorkerParam: { scope: "/qrapp/push/onesignal/" }
+              });
+              resolve(OneSignal);
+            } catch (error) {
+              console.error("[نور القرآن] تعذر تهيئة OneSignal:", error);
+              reject(error);
+            }
+          });
         });
+        const oneSignalSdk = document.createElement('script');
+        oneSignalSdk.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";
+        oneSignalSdk.defer = true;
+        document.head.appendChild(oneSignalSdk);
+      } else {
+        window.noorOneSignalReady = null;
+      }
     </script>
 
 </head>
@@ -113,6 +120,7 @@
         <p class="noor-prayer-setup-note">لأفضل نتيجة على Android، اسمح بالإشعارات والموقع، واجعل بطارية التطبيق «غير مقيّدة» إن كان الخيار متاحاً. قد يقيّد الهاتف عمل الخلفية؛ لذلك لا يمكن ضمان تشغيل ملف الأذان تلقائياً على كل الأجهزة.</p>
         <p id="noorPrayerSetupStatus" class="noor-prayer-setup-status" role="status" aria-live="polite">اضغط على زر التفعيل لإكمال الإعدادات.</p>
         <button id="noorPrayerSetupStart" class="noor-prayer-setup-btn" type="button">تفعيل الكل والدخول</button>
+        <button id="noorPrayerSetupOffline" class="noor-prayer-setup-offline" type="button">الدخول الآن دون إكمال الإعداد</button>
       </section>
     </div>
 

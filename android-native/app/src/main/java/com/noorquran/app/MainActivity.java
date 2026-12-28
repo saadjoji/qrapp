@@ -16,6 +16,12 @@ import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebSettings;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.ServiceWorkerController;
+import android.webkit.ServiceWorkerClient;
+import androidx.webkit.WebViewAssetLoader;
 import android.widget.Toast;
 
 import org.json.JSONArray;
@@ -25,18 +31,43 @@ public class MainActivity extends Activity {
     private WebView webView;
     private GeolocationPermissions.Callback pendingGeoCallback;
     private String pendingGeoOrigin;
+    private WebViewAssetLoader assetLoader;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        assetLoader = new WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+            .build();
+
+        // Let the PWA service worker cache the bundled site and its previously downloaded data.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            ServiceWorkerController.getInstance().setServiceWorkerClient(new ServiceWorkerClient() {
+                @Override public WebResourceResponse shouldInterceptRequest(WebResourceRequest request) {
+                    return assetLoader.shouldInterceptRequest(request.getUrl());
+                }
+            });
+        }
+
         webView = new WebView(this);
-        webView.getSettings().setJavaScriptEnabled(true);
-        webView.getSettings().setDomStorageEnabled(true);
-        webView.getSettings().setGeolocationEnabled(true);
-        webView.getSettings().setMediaPlaybackRequiresUserGesture(false);
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
+        settings.setGeolocationEnabled(true);
+        settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(true);
         webView.setWebViewClient(new WebViewClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return assetLoader.shouldInterceptRequest(request.getUrl());
+            }
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view, String url) {
+                return assetLoader.shouldInterceptRequest(android.net.Uri.parse(url));
+            }
             @Override public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                // First-run permission flow is handled together by the website setup gate.
+                // The website shell is bundled in the APK; it opens even without a network connection.
             }
         });
         webView.setWebChromeClient(new WebChromeClient() {
@@ -56,7 +87,8 @@ public class MainActivity extends Activity {
         });
         webView.addJavascriptInterface(new NoorBridge(), "NoorAndroid");
         setContentView(webView);
-        webView.loadUrl("https://saadjoji.github.io/qrapp/");
+        // Serve local APK assets from a secure HTTPS-like origin so geolocation and service workers work.
+        webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html");
     }
 
     public class NoorBridge {
