@@ -5,10 +5,16 @@
   if (!audio) return;
 
   const AUDIO_CHOICES = [
-    {id:'mansour',name:'منصور الزهراني',url:'https://heq-cdn.b-cdn.net/heq_cdn_assets/adhan/adhan_mansour_zahrani.mp3'},
-    {id:'ahmad',name:'أحمد النفيس',url:'https://heq-cdn.b-cdn.net/heq_cdn_assets/adhan/adhan_ahmad_nafees.mp3'},
-    {id:'hafiz',name:'حافظ مصطفى أوزجان',url:'https://heq-cdn.b-cdn.net/heq_cdn_assets/adhan/adhan_mustafa_ozcan.mp3'},
-    {id:'mishary',name:'مشاري راشد العفاسي',url:'https://heq-cdn.b-cdn.net/heq_cdn_assets/adhan/adhan_alafasy_standard.mp3'}
+    {id:'mecca_haram',name:'أذان المسجد الحرام - مكة',region:'مكة المكرمة',duration:'3:17',url:'https://upload.wikimedia.org/wikipedia/commons/4/4b/Adhan%2C_Great_Mosque_of_Mecca_-_Jan_21%2C_2013.webm',source:'https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm',author:'Seyfula Islam',license:'CC BY 3.0',licenseUrl:'https://creativecommons.org/licenses/by/3.0/',verified:true},
+    {id:'madinah_prophet',name:'أذان من المسجد النبوي',region:'المدينة المنورة',duration:'3:07',url:'https://upload.wikimedia.org/wikipedia/commons/7/7c/33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg',source:'https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg',author:'ejaz215',license:'CC BY 3.0',licenseUrl:'https://creativecommons.org/licenses/by/3.0/',verified:true},
+    {id:'morocco_hassan2',name:'أذان مسجد الحسن الثاني',region:'الدار البيضاء - المغرب',duration:'2:56',url:'https://upload.wikimedia.org/wikipedia/commons/transcoded/9/9c/Llamada_a_oraci%C3%B3n_Mezquita_Hassan_II.wav/Llamada_a_oraci%C3%B3n_Mezquita_Hassan_II.wav.mp3',source:'https://commons.wikimedia.org/wiki/File:Llamada_a_oraci%C3%B3n_Mezquita_Hassan_II.wav',author:'Fraguando',license:'CC BY-SA 4.0',licenseUrl:'https://creativecommons.org/licenses/by-sa/4.0/',verified:true},
+    {id:'beautiful_cc0',name:'أذان جميل - تسجيل مفتوح',region:'تسجيل مستقل',duration:'2:35',url:'https://upload.wikimedia.org/wikipedia/commons/b/b0/Beautiful_adhan.ogg',source:'https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg',author:'Adam-synagda',license:'CC0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/',verified:true},
+    {id:'muslim_call_cc0',name:'أذان بصوت هادئ',region:'تسجيل مستقل',duration:'1:42',url:'https://upload.wikimedia.org/wikipedia/commons/a/a9/Muslim_calling_to_prayer.ogg',source:'https://commons.wikimedia.org/wiki/File:Muslim_calling_to_prayer.ogg',author:'Aishatu98',license:'CC0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/',verified:true},
+    {id:'azan_ccby',name:'أذان كامل - تسجيل مستقل',region:'تسجيل مستقل',duration:'3:03',url:'https://upload.wikimedia.org/wikipedia/commons/8/86/Azan.ogg',source:'https://commons.wikimedia.org/wiki/File:Azan.ogg',author:'Andrewler',license:'CC BY-SA 4.0',licenseUrl:'https://creativecommons.org/licenses/by-sa/4.0/',verified:true},
+    {id:'mansour',name:'منصور الزهراني',region:'صوت إضافي',url:'https://heq-cdn.b-cdn.net/heq_cdn_assets/adhan/adhan_mansour_zahrani.mp3',source:'',license:'مصدر خارجي؛ الترخيص غير موثّق',verified:false},
+    {id:'ahmad',name:'أحمد النفيس',region:'صوت إضافي',url:'https://heq-cdn.b-cdn.net/heq_cdn_assets/adhan/adhan_ahmad_nafees.mp3',source:'',license:'مصدر خارجي؛ الترخيص غير موثّق',verified:false},
+    {id:'hafiz',name:'حافظ مصطفى أوزجان',region:'صوت إضافي',url:'https://heq-cdn.b-cdn.net/heq_cdn_assets/adhan/adhan_mustafa_ozcan.mp3',source:'',license:'مصدر خارجي؛ الترخيص غير موثّق',verified:false},
+    {id:'mishary',name:'مشاري راشد العفاسي',region:'صوت إضافي',url:'https://heq-cdn.b-cdn.net/heq_cdn_assets/adhan/adhan_alafasy_standard.mp3',source:'',license:'مصدر خارجي؛ الترخيص غير موثّق',verified:false}
   ];
   const CACHE_NAME='noor-adhan-audio-v1';
   const KEYS={
@@ -163,9 +169,9 @@
     if(save)localStorage.setItem(KEYS.voice,currentVoice.id);
     loadVoiceSource(currentVoice);
   }
-  async function downloadVoice(){
-    const voice=currentVoice||AUDIO_CHOICES[0];
-    const button=$('btnDownloadAdhan');
+  async function downloadVoice(voiceOverride){
+    const voice=voiceOverride||currentVoice||AUDIO_CHOICES[0];
+    const button=voiceOverride?null:$('btnDownloadAdhan');
     if(!navigator.onLine){
       status('يلزم الاتصال بالإنترنت لتحميل الأذان لأول مرة.');
       return;
@@ -204,7 +210,7 @@
       const blob=await response.blob();
       if(!blob.size)throw new Error('Empty audio file');
       await cache.put(voice.url,new Response(blob,{headers:{'Content-Type':response.headers.get('Content-Type')||'audio/mpeg'}}));
-      await loadVoiceSource(voice);
+      if(currentVoice&&currentVoice.id===voice.id)await loadVoiceSource(voice);
       status('تم تحميل أذان '+voice.name+' وحفظه للعمل دون إنترنت.');
     }catch(error){
       console.error('[نور القرآن] فشل تحميل الأذان:',error);
@@ -437,6 +443,53 @@
     }
   }
 
+  function renderAdhanLibrary(filter=''){
+    const grid=$('adhanLibraryGrid');
+    if(!grid)return;
+    const q=String(filter||'').trim().toLocaleLowerCase('ar');
+    const rows=AUDIO_CHOICES.filter(v=>[v.name,v.region,v.author||''].join(' ').toLocaleLowerCase('ar').includes(q));
+    const count=$('adhanLibraryCount');
+    if(count)count.textContent=rows.length+' أصوات';
+    grid.innerHTML=rows.map(v=>{
+      const chosen=currentVoice&&currentVoice.id===v.id;
+      const source=v.source?'<a href="'+v.source+'" target="_blank" rel="noopener">المصدر</a>':'<span>مصدر خارجي</span>';
+      const license=v.verified?'<a href="'+v.licenseUrl+'" target="_blank" rel="noopener">'+v.license+'</a>':v.license;
+      return '<article class="adhan-library-item'+(chosen?' is-selected':'')+'" data-adhan-library-id="'+v.id+'">'+
+        '<div class="adhan-library-item-top"><span class="adhan-library-region">'+v.region+'</span><span class="adhan-library-duration">'+(v.duration||'صوت كامل')+'</span></div>'+
+        '<h4>'+v.name+'</h4><p class="adhan-library-author">'+(v.author?'التسجيل: '+v.author:'')+'</p>'+
+        '<div class="adhan-library-license">'+license+'</div>'+
+        '<div class="adhan-library-item-actions"><button type="button" class="btn-primary" data-adhan-select="'+v.id+'">'+(chosen?'الصوت المختار':'اختيار الصوت')+'</button><button type="button" class="btn-secondary" data-adhan-preview="'+v.id+'">استماع</button><button type="button" class="btn-secondary" data-adhan-download="'+v.id+'">حفظ</button></div>'+
+        '<div class="adhan-library-source">'+source+'</div></article>';
+    }).join('')||'<p class="adhan-library-empty">لا توجد نتائج مطابقة.</p>';
+  }
+  $('adhanLibrarySearch')?.addEventListener('input',event=>renderAdhanLibrary(event.target.value));
+  $('adhanLibraryGrid')?.addEventListener('click',async event=>{
+    const select=event.target.closest('[data-adhan-select]');
+    const preview=event.target.closest('[data-adhan-preview]');
+    const download=event.target.closest('[data-adhan-download]');
+    const id=(select||preview||download)?.dataset.adhanSelect||(preview?.dataset.adhanPreview)||(download?.dataset.adhanDownload);
+    if(!id)return;
+    const voice=getVoice(id);
+    if(select){setVoice(id);renderAdhanLibrary($('adhanLibrarySearch')?.value||'');status('تم اختيار '+voice.name+' للأذان.');return;}
+    if(preview){setVoice(id);await playAdhan();renderAdhanLibrary($('adhanLibrarySearch')?.value||'');return;}
+    if(download){download.disabled=true;download.textContent='جارٍ الحفظ…';await downloadVoice(voice);download.disabled=false;download.textContent='حفظ';}
+  });
+  $('btnDownloadAllAdhan')?.addEventListener('click',async event=>{
+    const button=event.currentTarget;
+    const list=AUDIO_CHOICES.filter(v=>v.verified);
+    if(!navigator.onLine){status('اتصل بالإنترنت لتحميل المكتبة لأول مرة.');return;}
+    button.disabled=true;
+    try{
+      for(let i=0;i<list.length;i++){
+        const voice=list[i];
+        if(window.NoorAndroid?.isAdhanAudioCached?.(voice.id))continue;
+        status('جارٍ حفظ المكتبة: '+(i+1)+' من '+list.length+' — '+voice.name);
+        await downloadVoice(voice);
+      }
+      syncNativeAdhanAudio();
+      status('اكتمل حفظ جميع التسجيلات ذات الترخيص المفتوح. يمكنك تشغيلها دون إنترنت.');
+    }finally{button.disabled=false;}
+  });
   $('btnPlayAdhan').addEventListener('click',playAdhan);
   $('btnStopAdhan').addEventListener('click',()=>{
     try{window.NoorAndroid?.stopAdhan?.();}catch(error){}
@@ -499,7 +552,11 @@
   window.addEventListener('noor-android-resumed',syncNativeAdhanSchedule);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkPrayerTimes();});
   watchOneSignal();
-  setVoice(localStorage.getItem(KEYS.voice)||'mansour',false);
+  const savedVoice=localStorage.getItem(KEYS.voice)||'mansour';
+  setVoice(savedVoice,false);
+  const select=$('adhanVoiceSelect');
+  if(select){select.innerHTML=AUDIO_CHOICES.map(v=>'<option value="'+v.id+'">'+v.name+'</option>').join('');select.value=currentVoice.id;}
+  renderAdhanLibrary();
   syncControls();
   syncNativeAdhanSchedule();
   setInterval(checkPrayerTimes,5000);
