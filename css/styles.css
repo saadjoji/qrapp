@@ -10046,3 +10046,5 @@ button:active svg,
 
 .noor-prayer-setup-offline{display:block;width:100%;margin-top:9px;padding:10px;border:1px solid #dce8ec;border-radius:12px;background:rgba(255,255,255,.65);color:#718894;font:inherit;font-size:10px;cursor:pointer}
 .noor-prayer-setup-offline:active{background:#eef5f7}
+
+.noor-prayer-setup-adhan-info{display:block;margin-top:3px;padding:9px 11px;border:1px solid #dcebef;border-radius:11px;background:linear-gradient(120deg,rgba(239,247,249,.9),rgba(248,251,249,.9));color:#58788a!important;font-size:10px!important;line-height:1.9}
