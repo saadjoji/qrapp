@@ -1266,22 +1266,41 @@ document.addEventListener('DOMContentLoaded', () => {
             catch (cacheError) { console.warn('[نور القرآن] تعذر حفظ البيانات محلياً:', cacheError); }
         }
 
+        // Prevent a stalled network request from leaving the prayer screen loading forever.
+        function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+            return fetch(url, { ...options, signal: controller.signal })
+                .finally(() => clearTimeout(timeoutId));
+        }
+
+        function cityPrayerCacheKey(city, country) {
+            return 'noor-prayer-city-v1:' + normalizeArabic(city || '') + ':' + normalizeArabic(country || '');
+        }
+
         // Track the newest location request so a slow fallback cannot overwrite newer GPS timings.
         let prayerRequestSequence = 0;
 
-        function fetchPrayerAPI(url, requestId = ++prayerRequestSequence) {
+        function fetchPrayerAPI(url, requestId = ++prayerRequestSequence, cacheAliases = []) {
             document.getElementById('prayerGrid').innerHTML = '<div class="loading-state">جاري تحميل المواقيت...</div>';
             const cacheKey = 'noor-prayer-times-v1:' +
                 (localStorage.getItem('prayer_lat') || '') + ':' +
                 (localStorage.getItem('prayer_lon') || '');
+            const cacheKeys = [cacheKey, ...cacheAliases];
             let usedOfflinePrayerCache = false;
-            return fetch(url, { cache: 'no-store' })
-                .then(res => {
+            const networkRequest = url
+                ? fetchWithTimeout(url, { cache: 'no-store' }).then(res => {
                     if (!res.ok) throw new Error('Prayer API HTTP ' + res.status);
                     return res.json();
                 })
+                : Promise.reject(new Error('No network request available'));
+            return networkRequest
                 .catch(networkError => {
-                    const saved = readPrayerCache(cacheKey);
+                    let saved = null;
+                    for (const key of cacheKeys) {
+                        saved = readPrayerCache(key);
+                        if (saved) break;
+                    }
                     if (!saved) throw networkError;
                     usedOfflinePrayerCache = true;
                     console.warn('[نور القرآن] لا يوجد اتصال؛ سيتم استخدام آخر مواقيت محفوظة.', networkError);
@@ -1293,7 +1312,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         throw new Error((data && data.status) || 'Invalid prayer API response');
                     }
                     if (!usedOfflinePrayerCache) {
-                        writePrayerCache(cacheKey, data);
+                        cacheKeys.forEach(key => writePrayerCache(key, data));
                     } else if (locationStatus) {
                         locationStatus.textContent = 'تعرض مواقيت آخر تحديث محفوظة؛ قد تحتاج للاتصال لتحديثها.';
                     }
@@ -1364,7 +1383,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                         latitude + ':' + longitude + ':' + year + '-' + month;
                                     const url = `https://api.aladhan.com/v1/calendar/${year}/${month}?latitude=${encodeURIComponent(latitude)}&longitude=${encodeURIComponent(longitude)}&method=19`;
                                     try {
-                                        const response = await fetch(url, { cache: 'no-store' });
+                                        const response = await fetchWithTimeout(url, { cache: 'no-store' });
                                         if (!response.ok) throw new Error('Calendar endpoint HTTP ' + response.status);
                                         const result = await response.json();
                                         if (!result || result.code !== 200 || !Array.isArray(result.data)) {
@@ -1391,7 +1410,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                         latitude + ':' + longitude + ':' + year + '-' + month + '-' + day;
                                     const url = `https://api.aladhan.com/v1/timings/${dateString}?latitude=${encodeURIComponent(latitude)}&longitude=${encodeURIComponent(longitude)}&method=19`;
                                     try {
-                                        const response = await fetch(url, { cache: 'no-store' });
+                                        const response = await fetchWithTimeout(url, { cache: 'no-store' });
                                         if (!response.ok) throw new Error('Daily timings HTTP ' + response.status);
                                         const result = await response.json();
                                         if (!result || result.code !== 200 || !result.data || !result.data.timings) {
@@ -1710,7 +1729,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('prayerGrid').innerHTML = '<div class="loading-state">جارٍ تحديد المدينة وجلب المواقيت...</div>';
             try {
                 const query = encodeURIComponent([city, country].filter(Boolean).join(', '));
-                const geoResponse = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=${query}&limit=1`, { cache: 'no-store' });
+                const geoResponse = await fetchWithTimeout(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=${query}&limit=1`, { cache: 'no-store' });
                 if (!geoResponse.ok) throw new Error('Geocoding HTTP ' + geoResponse.status);
                 const places = await geoResponse.json();
                 if (!Array.isArray(places) || !places.length) throw new Error('City not found');
@@ -1718,12 +1737,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 const place = places[0];
                 localStorage.setItem('prayer_lat', place.lat);
                 localStorage.setItem('prayer_lon', place.lon);
-                return fetchPrayerAPI(`https://api.aladhan.com/v1/timings?latitude=${encodeURIComponent(place.lat)}&longitude=${encodeURIComponent(place.lon)}&method=19`, requestId);
+                return fetchPrayerAPI(`https://api.aladhan.com/v1/timings?latitude=${encodeURIComponent(place.lat)}&longitude=${encodeURIComponent(place.lon)}&method=19`, requestId, [cityPrayerCacheKey(city, country)]);
             } catch (error) {
                 if (requestId !== prayerRequestSequence) return;
                 console.error('[نور القرآن] تعذر تحديد إحداثيات المدينة:', error);
-                document.getElementById('prayerGrid').innerHTML = '<div class="loading-state text-error">تعذر تحديد المدينة. تحقق من كتابة اسمها واتصال الإنترنت.</div>';
-                if (locationStatus) locationStatus.textContent = 'لم نتمكن من تحديد إحداثيات المدينة المختارة.';
+                return fetchPrayerAPI(null, requestId, [cityPrayerCacheKey(city, country)]).catch(() => {
+                    document.getElementById('prayerGrid').innerHTML = '<div class="loading-state text-error">تعذر تحديد المدينة أو تحميل المواقيت المحفوظة. تحقق من الاتصال وحاول مجدداً.</div>';
+                    if (locationStatus) locationStatus.textContent = 'لم نتمكن من تحديد إحداثيات المدينة المختارة.';
+                });
             }
         }
 
@@ -1732,7 +1753,7 @@ document.addEventListener('DOMContentLoaded', () => {
         async function updateCityName(latitude, longitude) {
             try {
                 const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&accept-language=ar`;
-                const response = await fetch(url, { cache: 'no-store' });
+                const response = await fetchWithTimeout(url, { cache: 'no-store' });
                 if (!response.ok) throw new Error('Reverse geocoding failed');
                 const result = await response.json();
                 const place = result && result.address;
@@ -1755,7 +1776,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (locationStatus) locationStatus.textContent = 'جارٍ تحديد موقعك وتحديث مواقيت الصلاة...';
 
-        if (navigator.geolocation && !localStorage.getItem('prayer_city_manual')) {
+        const nativeGpsAvailable = !!(window.NoorAndroid &&
+            typeof window.NoorAndroid.isLocationEnabled === 'function');
+        const nativeGpsDisabled = nativeGpsAvailable && !window.NoorAndroid.isLocationEnabled();
+
+        if (nativeGpsDisabled && !localStorage.getItem('prayer_city_manual')) {
+            if (locationStatus) locationStatus.textContent = 'خدمة الموقع متوقفة. فعّل GPS للحصول على مواقيت منطقتك بدقة.';
+            fetchPrayerForCity(sCity, sCountry);
+            if (window.confirm('خدمة الموقع في الهاتف متوقفة. فعّل الموقع الآن حتى نحدد مواقيت الصلاة حسب منطقتك؟')) {
+                window.NoorAndroid.openLocationSettings();
+            }
+        } else if (navigator.geolocation && !localStorage.getItem('prayer_city_manual')) {
             // Load the saved city immediately; GPS can refine the result afterwards.
             // This prevents the prayer cards from staying on the loading message while
             // the browser waits for a location permission or a slow GPS fix.
@@ -1780,6 +1811,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 locationStatus.textContent = 'الموقع مضبوط يدوياً: ' + sCity + '، ' + sCountry;
             }
             fetchPrayerForCity(sCity, sCountry);
+        }
+
+        // Recheck GPS after returning from Android Settings; refresh the prayer location automatically.
+        if (!window.noorPrayerResumeHandlerInstalled) {
+            window.noorPrayerResumeHandlerInstalled = true;
+            window.addEventListener('noor-android-resumed', () => {
+                if (localStorage.getItem('prayer_city_manual')) return;
+                if (window.NoorAndroid && typeof window.NoorAndroid.isLocationEnabled === 'function' &&
+                    !window.NoorAndroid.isLocationEnabled()) return;
+                window.prayerLoaded = false;
+                loadPrayerTimes();
+            });
         }
 
         // Keep the prayer location in sync if the user travels to another city.
