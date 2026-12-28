@@ -1,4 +1,5 @@
 name: Deploy Noor Quran V2 to GitHub Pages
+# Publish the contents of the v2 directory at the Pages site root.
 
 on:
   push:
