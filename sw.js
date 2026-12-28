@@ -1,6 +1,8 @@
 const CACHE_NAME = 'noor-quran-pwa-v40';
 const MUSHAF_CACHE = 'mushaf-pages-v1';
-const API_CACHE = 'noor-quran-api-cache-v18';
+const API_CACHE = 'noor-quran-api-cache-v19';
+const API_CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const API_CACHE_TIME_HEADER = 'X-Noor-Quran-Cached-At';
 const MAX_MUSHAF_PAGES = 604;
 const CORE_ASSETS = [
     './',
@@ -54,7 +56,8 @@ self.addEventListener('activate', (event) => {
                     }
                 })
             );
-        })
+        }),
+        pruneExpiredApiCache()
     );
     self.clients.claim();
 });
@@ -205,15 +208,49 @@ async function mushafCacheStrategy(request) {
 }
 
 
-// ─── Stale-While-Revalidate Strategy ──────────────────────────────
+// ─── Stale-While-Revalidate Strategy (30-day retention) ───────────
+async function pruneExpiredApiCache() {
+    try {
+        const cache = await caches.open(API_CACHE);
+        const requests = await cache.keys();
+        await Promise.all(requests.map(async request => {
+            const response = await cache.match(request);
+            const savedAt = Number(response?.headers?.get(API_CACHE_TIME_HEADER));
+            if (!Number.isFinite(savedAt) || Date.now() - savedAt > API_CACHE_TTL_MS || savedAt > Date.now() + 60000) {
+                await cache.delete(request);
+            }
+        }));
+    } catch (error) {
+        console.warn('تعذر تنظيف التخزين المؤقت القديم:', error);
+    }
+}
+
 async function staleWhileRevalidate(request, cacheName) {
     const cache = await caches.open(cacheName);
-    const cachedResponse = await cache.match(request);
+    let cachedResponse = await cache.match(request);
+
+    if (cachedResponse) {
+        const savedAt = Number(cachedResponse.headers.get(API_CACHE_TIME_HEADER));
+        if (!Number.isFinite(savedAt) || Date.now() - savedAt > API_CACHE_TTL_MS || savedAt > Date.now() + 60000) {
+            await cache.delete(request);
+            cachedResponse = null;
+        }
+    }
 
     const fetchPromise = fetch(request).then(async (networkResponse) => {
-        if (networkResponse && (networkResponse.ok || networkResponse.type === 'opaque')) {
-            try { await cache.put(request, networkResponse.clone()); }
-            catch (cacheError) { console.warn('تعذر حفظ نسخة دون اتصال:', cacheError); }
+        if (networkResponse && networkResponse.ok && networkResponse.type !== 'opaque') {
+            try {
+                const headers = new Headers(networkResponse.headers);
+                headers.set(API_CACHE_TIME_HEADER, String(Date.now()));
+                const cacheableResponse = new Response(networkResponse.clone().body, {
+                    status: networkResponse.status,
+                    statusText: networkResponse.statusText,
+                    headers
+                });
+                await cache.put(request, cacheableResponse);
+            } catch (cacheError) {
+                console.warn('تعذر حفظ نسخة دون اتصال:', cacheError);
+            }
         }
         return networkResponse;
     }).catch(() => cachedResponse);
