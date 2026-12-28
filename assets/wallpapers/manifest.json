@@ -1,0 +1,114 @@
+{
+  "name": "Noor Quran Ayah Wallpaper Atlas",
+  "source": "Sunnah Daily images library (user-provided ZIP)",
+  "license_note": "Source library states its AI-generated images may be used and modified in personal and commercial apps; attribution appreciated.",
+  "atlas": "wallpaper-atlas.jpg",
+  "layout": {
+    "columns": 2,
+    "rows": 5,
+    "tile_width": 360,
+    "tile_height": 640
+  },
+  "scenes": [
+    {
+      "index": 1,
+      "tile": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 640
+      },
+      "source_file": "prayer-mat-at-night-md.webp"
+    },
+    {
+      "index": 2,
+      "tile": {
+        "x": 360,
+        "y": 0,
+        "width": 360,
+        "height": 640
+      },
+      "source_file": "man-standing-in-prayer-in-a-warm-masjid-md.webp"
+    },
+    {
+      "index": 9,
+      "tile": {
+        "x": 0,
+        "y": 640,
+        "width": 360,
+        "height": 640
+      },
+      "source_file": "father-and-son-at-a-white-masjid-md.webp"
+    },
+    {
+      "index": 14,
+      "tile": {
+        "x": 360,
+        "y": 640,
+        "width": 360,
+        "height": 640
+      },
+      "source_file": "crescent-moon-over-a-calm-night-sea-md.webp"
+    },
+    {
+      "index": 17,
+      "tile": {
+        "x": 0,
+        "y": 1280,
+        "width": 360,
+        "height": 640
+      },
+      "source_file": "praying-fajr-together-md.webp"
+    },
+    {
+      "index": 20,
+      "tile": {
+        "x": 360,
+        "y": 1280,
+        "width": 360,
+        "height": 640
+      },
+      "source_file": "man-making-dua-at-night-on-a-prayer-rug-md.webp"
+    },
+    {
+      "index": 26,
+      "tile": {
+        "x": 0,
+        "y": 1920,
+        "width": 360,
+        "height": 640
+      },
+      "source_file": "brass-taps-at-a-sunlit-masjid-wudu-area-sm.webp"
+    },
+    {
+      "index": 36,
+      "tile": {
+        "x": 360,
+        "y": 1920,
+        "width": 360,
+        "height": 640
+      },
+      "source_file": "a-doorway-in-madinah-md.webp"
+    },
+    {
+      "index": 38,
+      "tile": {
+        "x": 0,
+        "y": 2560,
+        "width": 360,
+        "height": 640
+      },
+      "source_file": "couple-walking-to-the-masjid-wide-sm.webp"
+    },
+    {
+      "index": 43,
+      "tile": {
+        "x": 360,
+        "y": 2560,
+        "width": 360,
+        "height": 640
+      },
+      "source_file": "climbing-the-masjid-steps-wide-sm.webp"
+    }
+  ]
+}
