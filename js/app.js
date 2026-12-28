@@ -282,15 +282,50 @@ document.addEventListener('DOMContentLoaded', () => {
                 loadTafsir();
             }
         } catch (error) {
-            surahsGrid.innerHTML = '<div class="loading-state text-error">خطأ في التحميل. تأكد من الإنترنت.</div>';
+            // The full Warsh Quran data is bundled locally in the APK/PWA.
+            // Use its surah index when the metadata API is unavailable offline.
+            try {
+                const localResponse = await fetch('./mushaf-warsh.json');
+                if (!localResponse.ok) throw new Error('Local Quran data unavailable');
+                const localData = await localResponse.json();
+                const localSurahs = localData?.data?.surahs;
+                if (!Array.isArray(localSurahs) || !localSurahs.length) throw new Error('Invalid local surah index');
+                currentSurahs = localSurahs.map(s => ({
+                    number: Number(s.id),
+                    name: s.name,
+                    englishName: ''
+                }));
+                renderSurahGrid(currentSurahs);
+                loadTafsirSurahsDropdown(currentSurahs);
+            } catch (offlineError) {
+                console.error('[نور القرآن] تعذر تحميل فهرس السور دون اتصال:', offlineError);
+                surahsGrid.innerHTML = '<div class="loading-state text-error">تعذر تحميل فهرس السور المحفوظ. افتح التطبيق مرة واحدة مع الإنترنت ثم أعد المحاولة.</div>';
+            }
         }
     }
 
     // Fetch reciters
     async function loadReciters() {
         try {
-            const res = await fetch('https://www.mp3quran.net/api/v3/reciters?language=ar');
-            const data = await res.json();
+            let data;
+            try {
+                const res = await fetch('https://www.mp3quran.net/api/v3/reciters?language=ar');
+                if (!res.ok) throw new Error('Reciters API HTTP ' + res.status);
+                data = await res.json();
+                if (!Array.isArray(data?.reciters)) throw new Error('Invalid reciters response');
+                // Keep only the fields needed by the selector for offline restarts.
+                const compactReciters = data.reciters.map(rec => ({
+                    name: rec.name,
+                    moshaf: Array.isArray(rec.moshaf) ? rec.moshaf.map(m => ({ name: m.name, server: m.server })) : []
+                }));
+                localStorage.setItem('noor_reciters_cache_v1', JSON.stringify(compactReciters));
+                data = { reciters: compactReciters };
+            } catch (networkError) {
+                const cachedReciters = JSON.parse(localStorage.getItem('noor_reciters_cache_v1') || 'null');
+                if (!Array.isArray(cachedReciters) || !cachedReciters.length) throw networkError;
+                data = { reciters: cachedReciters };
+                console.info('[نور القرآن] استخدام قائمة القراء المحفوظة دون اتصال.');
+            }
             reciterSelect.innerHTML = '';
             let isFirst = true;
 
