@@ -4,6 +4,7 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.widget.RemoteViews;
 import android.app.Service;
 import android.content.Intent;
 import android.media.AudioAttributes;
@@ -72,14 +73,22 @@ public class AdhanPlaybackService extends Service {
 
         String title = "حان الآن وقت صلاة " + (prayer == null ? "" : prayer);
         String message = "حيّ على الصلاة، حيّ على الفلاح";
+        RemoteViews compactCard = new RemoteViews(getPackageName(), R.layout.notification_adhan_small);
+        compactCard.setTextViewText(R.id.adhan_notification_title, title);
+        compactCard.setTextViewText(R.id.adhan_notification_body, message);
+        RemoteViews expandedCard = new RemoteViews(getPackageName(), R.layout.notification_adhan_big);
+        expandedCard.setTextViewText(R.id.adhan_notification_title, title);
+        expandedCard.setTextViewText(R.id.adhan_notification_body, message);
+        expandedCard.setTextViewText(R.id.adhan_notification_status,
+            "أذان نور القرآن محفوظ على الهاتف ويعمل دون إنترنت");
+
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
             ? new Notification.Builder(this, CHANNEL_ID) : new Notification.Builder(this);
         builder.setSmallIcon(android.R.drawable.ic_lock_silent_mode_off)
-            .setContentTitle(title)
-            .setContentText(message)
-            .setStyle(new Notification.BigTextStyle()
-                .setBigContentTitle(title)
-                .bigText("🕌 " + message + "\n\nيُشغّل أذان نور القرآن المحفوظ على الهاتف، ويمكن تشغيله دون اتصال بالإنترنت."))
+            .setCustomContentView(compactCard)
+            .setCustomBigContentView(expandedCard)
+            .setCustomHeadsUpContentView(compactCard)
+            .setStyle(new Notification.DecoratedCustomViewStyle())
             .setCategory(Notification.CATEGORY_ALARM)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(openPending)
