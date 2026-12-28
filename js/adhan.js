@@ -259,6 +259,16 @@
     if(state)state.innerHTML=enabled?'<span class="adhan-state-dot"></span> الإشعارات مفعّلة على هذا الجهاز':'<span class="adhan-state-dot"></span> الإشعارات غير مفعّلة على هذا الجهاز';
     if(buttonText)buttonText.textContent=enabled?'إيقاف الإشعارات':'تفعيل الآن';
     if(success)success.hidden=!(enabled&&showSuccess);
+    const setupCard=$('noorSetupNotifyCard');
+    const setupTitle=$('noorSetupNotifyTitle');
+    const setupDescription=$('noorSetupNotifyDescription');
+    const setupState=$('noorSetupNotifyState');
+    const setupButtonText=$('noorSetupNotifyButtonText');
+    if(setupCard)setupCard.classList.toggle('is-enabled',enabled);
+    if(setupTitle)setupTitle.textContent=enabled?'إشعارات الأذان مفعّلة':'فعّل إشعارات الأذان';
+    if(setupDescription)setupDescription.textContent=enabled?'ستصلك تنبيهات الصلوات التي اخترتها على هذا الجهاز.':'سيصلك تنبيه عند دخول وقت الصلاة حتى عندما لا يكون التطبيق مفتوحاً.';
+    if(setupState)setupState.innerHTML=enabled?'<span class="adhan-state-dot"></span> الإشعارات مفعّلة على هذا الجهاز':'<span class="adhan-state-dot"></span> الإشعارات غير مفعّلة على هذا الجهاز';
+    if(setupButtonText)setupButtonText.textContent=enabled?'إيقاف الإشعارات':'تفعيل الآن';
   }
   function syncControls(){
     $('adhanAutoToggle').checked=localStorage.getItem(KEYS.auto)==='1';
@@ -550,6 +560,10 @@
     syncNativeAdhanSchedule();
   });
   document.querySelectorAll('[data-adhan-prayer]').forEach(el=>el.addEventListener('change',()=>{savePrayers();syncNativeAdhanSchedule();}));
+  $('noorSetupEnableNotifications')?.addEventListener('click',()=>{
+    // Reuse the single, fully permission-aware notification flow from the Adhan section.
+    $('btnEnableAdhanNotifications')?.click();
+  });
   $('btnEnableAdhanNotifications').addEventListener('click',async()=>{
     if(localStorage.getItem(KEYS.notify)==='1'){
       localStorage.setItem(KEYS.notify,'0');
