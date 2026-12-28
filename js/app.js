@@ -1239,6 +1239,31 @@ document.addEventListener('DOMContentLoaded', () => {
         prayerCityInput.value = sCity;
         prayerCountryInput.value = sCountry;
 
+        // Keep prayer-related offline data for 30 days, then refresh it when online.
+        const PRAYER_CACHE_TTL = 30 * 24 * 60 * 60 * 1000;
+        function readPrayerCache(key) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object' && Object.prototype.hasOwnProperty.call(parsed, 'savedAt') && Object.prototype.hasOwnProperty.call(parsed, 'data')) {
+                    if (!Number.isFinite(parsed.savedAt) || Date.now() - parsed.savedAt > PRAYER_CACHE_TTL || parsed.savedAt > Date.now() + 60000) {
+                        localStorage.removeItem(key);
+                        return null;
+                    }
+                    return parsed.data;
+                }
+                return parsed;
+            } catch (error) {
+                localStorage.removeItem(key);
+                return null;
+            }
+        }
+        function writePrayerCache(key, data) {
+            try { localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), data })); }
+            catch (cacheError) { console.warn('[نور القرآن] تعذر حفظ البيانات محلياً:', cacheError); }
+        }
+
         // Track the newest location request so a slow fallback cannot overwrite newer GPS timings.
         let prayerRequestSequence = 0;
 
@@ -1254,11 +1279,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     return res.json();
                 })
                 .catch(networkError => {
-                    const saved = localStorage.getItem(cacheKey);
+                    const saved = readPrayerCache(cacheKey);
                     if (!saved) throw networkError;
                     usedOfflinePrayerCache = true;
                     console.warn('[نور القرآن] لا يوجد اتصال؛ سيتم استخدام آخر مواقيت محفوظة.', networkError);
-                    return JSON.parse(saved);
+                    return saved;
                 })
                 .then(data => {
                     if (requestId !== prayerRequestSequence) return;
@@ -1266,9 +1291,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         throw new Error((data && data.status) || 'Invalid prayer API response');
                     }
                     if (!usedOfflinePrayerCache) {
-                        try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch (cacheError) {
-                            console.warn('[نور القرآن] تعذر حفظ المواقيت محلياً:', cacheError);
-                        }
+                        writePrayerCache(cacheKey, data);
                     } else if (locationStatus) {
                         locationStatus.textContent = 'تعرض مواقيت آخر تحديث محفوظة؛ قد تحتاج للاتصال لتحديثها.';
                     }
@@ -1345,15 +1368,13 @@ document.addEventListener('DOMContentLoaded', () => {
                                         if (!result || result.code !== 200 || !Array.isArray(result.data)) {
                                             throw new Error('Invalid calendar response');
                                         }
-                                        try { localStorage.setItem(monthCacheKey, JSON.stringify(result.data)); } catch (cacheError) {
-                                            console.warn('[نور القرآن] تعذر حفظ تقويم الشهر محلياً:', cacheError);
-                                        }
+                                        writePrayerCache(monthCacheKey, result.data);
                                         return result.data;
                                     } catch (networkError) {
-                                        const savedMonth = localStorage.getItem(monthCacheKey);
+                                        const savedMonth = readPrayerCache(monthCacheKey);
                                         if (!savedMonth) throw networkError;
                                         console.warn('[نور القرآن] استخدام تقويم الشهر المحفوظ دون إنترنت:', year, month);
-                                        return JSON.parse(savedMonth);
+                                        return savedMonth;
                                     }
                                 }));
                                 entries = monthResults.flat();
@@ -1374,15 +1395,13 @@ document.addEventListener('DOMContentLoaded', () => {
                                         if (!result || result.code !== 200 || !result.data || !result.data.timings) {
                                             throw new Error('Invalid daily timings response for ' + dateString);
                                         }
-                                        try { localStorage.setItem(dayCacheKey, JSON.stringify(result.data)); } catch (cacheError) {
-                                            console.warn('[نور القرآن] تعذر حفظ مواقيت اليوم محلياً:', cacheError);
-                                        }
+                                        writePrayerCache(dayCacheKey, result.data);
                                         return result.data;
                                     } catch (networkError) {
-                                        const savedDay = localStorage.getItem(dayCacheKey);
+                                        const savedDay = readPrayerCache(dayCacheKey);
                                         if (!savedDay) throw networkError;
                                         console.warn('[نور القرآن] استخدام مواقيت اليوم المحفوظة دون إنترنت:', dateString);
-                                        return JSON.parse(savedDay);
+                                        return savedDay;
                                     }
                                 }));
                             }
