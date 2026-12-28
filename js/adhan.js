@@ -471,7 +471,7 @@
     if(!id)return;
     const voice=getVoice(id);
     if(select){setVoice(id);renderAdhanLibrary($('adhanLibrarySearch')?.value||'');status('تم اختيار '+voice.name+' للأذان.');return;}
-    if(preview){setVoice(id);await playAdhan();renderAdhanLibrary($('adhanLibrarySearch')?.value||'');return;}
+    if(preview){setVoice(id);await loadVoiceSource(voice);await playAdhan();renderAdhanLibrary($('adhanLibrarySearch')?.value||'');return;}
     if(download){download.disabled=true;download.textContent='جارٍ الحفظ…';await downloadVoice(voice);download.disabled=false;download.textContent='حفظ';}
   });
   $('btnDownloadAllAdhan')?.addEventListener('click',async event=>{
