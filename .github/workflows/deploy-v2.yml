@@ -30,7 +30,7 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           name: github-pages-${{ github.run_attempt }}
-          path: './v2'
+          path: '.'
       - name: Deploy V2 to Pages
         id: deployment
         uses: actions/deploy-pages@v5
