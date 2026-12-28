@@ -1336,6 +1336,26 @@ document.addEventListener('DOMContentLoaded', () => {
                         saved = readPrayerCache(key);
                         if (saved) break;
                     }
+                    // Last-known-good timings are a final fallback when the city/GPS
+                    // endpoint is temporarily unavailable. Only reuse them near the
+                    // last saved coordinates, so a manually changed city is not mixed.
+                    if (!saved) {
+                        const lastGood = readPrayerCache('noor-prayer-last-good-v1');
+                        const currentLat = Number(localStorage.getItem('prayer_lat'));
+                        const currentLon = Number(localStorage.getItem('prayer_lon'));
+                        const savedLat = Number(lastGood?.meta?.latitude);
+                        const savedLon = Number(lastGood?.meta?.longitude);
+                        if (lastGood && Number.isFinite(currentLat) && Number.isFinite(currentLon) &&
+                            Number.isFinite(savedLat) && Number.isFinite(savedLon)) {
+                            const toRad = value => value * Math.PI / 180;
+                            const dLat = toRad(savedLat - currentLat);
+                            const dLon = toRad(savedLon - currentLon);
+                            const a = Math.sin(dLat / 2) ** 2 +
+                                Math.cos(toRad(currentLat)) * Math.cos(toRad(savedLat)) * Math.sin(dLon / 2) ** 2;
+                            const distanceKm = 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+                            if (distanceKm <= 30) saved = { code: 200, data: lastGood };
+                        }
+                    }
                     if (!saved) throw networkError;
                     usedOfflinePrayerCache = true;
                     console.warn('[نور القرآن] لا يوجد اتصال؛ سيتم استخدام آخر مواقيت محفوظة.', networkError);
@@ -1360,6 +1380,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                     if (!usedOfflinePrayerCache) {
                         cacheKeys.forEach(key => writePrayerCache(key, data));
+                        writePrayerCache('noor-prayer-last-good-v1', data.data);
                     } else if (locationStatus) {
                         locationStatus.textContent = 'تعرض مواقيت آخر تحديث محفوظة؛ قد تحتاج للاتصال لتحديثها.';
                     }
@@ -1778,6 +1799,18 @@ document.addEventListener('DOMContentLoaded', () => {
             // city lookup. This keeps the prayer screen instant when the device is offline.
             fetchPrayerAPI(null, requestId, [cityPrayerCacheKey(city, country)]).catch(() => {});
 
+            // When GPS coordinates are already saved, do not geocode the same city
+            // through Nominatim on every visit. Repeated geocoding can be rate-limited
+            // and was causing later prayer refreshes to fail despite working internet.
+            const savedLat = Number(localStorage.getItem('prayer_lat'));
+            const savedLon = Number(localStorage.getItem('prayer_lon'));
+            if (!localStorage.getItem('prayer_city_manual') &&
+                Number.isFinite(savedLat) && Number.isFinite(savedLon) &&
+                Math.abs(savedLat) <= 90 && Math.abs(savedLon) <= 180) {
+                const directUrl = `https://api.aladhan.com/v1/timings?latitude=${encodeURIComponent(savedLat)}&longitude=${encodeURIComponent(savedLon)}&method=19`;
+                return fetchPrayerAPI(directUrl, requestId, [cityPrayerCacheKey(city, country)]);
+            }
+
             document.getElementById('prayerGrid').innerHTML = '<div class="loading-state">جارٍ تحديد المدينة وجلب المواقيت...</div>';
             try {
                 const query = encodeURIComponent([city, country].filter(Boolean).join(', '));
@@ -1905,6 +1938,9 @@ document.addEventListener('DOMContentLoaded', () => {
             localStorage.setItem('prayer_city', c);
             localStorage.setItem('prayer_country', cnt);
             localStorage.setItem('prayer_city_manual', 'true'); // manual location until user chooses automatic location
+            // Force a fresh city geocode; old GPS coordinates belong to the previous location.
+            localStorage.removeItem('prayer_lat');
+            localStorage.removeItem('prayer_lon');
             if (window.prayerLocationWatchId && navigator.geolocation) {
                 navigator.geolocation.clearWatch(window.prayerLocationWatchId);
                 window.prayerLocationWatchId = null;
