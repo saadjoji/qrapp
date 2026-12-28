@@ -221,11 +221,16 @@
   }
   async function playAdhan(){
     try{
+      if(window.NoorAndroid?.playAdhanNow&&currentVoice&&window.NoorAndroid.isAdhanAudioCached?.(currentVoice.id)){
+        window.NoorAndroid.playAdhanNow();
+        status('يتم تشغيل الأذان المحفوظ من الهاتف دون إنترنت.');
+        return;
+      }
       audio.currentTime=0;
       await audio.play();
       status('يتم الآن تشغيل أذان '+(currentVoice?currentVoice.name:'المؤذن المختار')+'.');
     }catch(error){
-      status('تعذر تشغيل الصوت. تحقق من الإنترنت أو اضغط تحميل أولاً.');
+      status('تعذر تشغيل الصوت. تحقق من الإنترنت أو احفظ التسجيل أولاً.');
     }
   }
   function renderNotificationState(showSuccess=false){
