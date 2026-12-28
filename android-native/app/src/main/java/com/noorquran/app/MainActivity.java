@@ -150,6 +150,15 @@ public class MainActivity extends Activity {
             else editor.remove("audio_file");
             editor.apply();
         }
+        @JavascriptInterface public void playAdhanNow() {
+            runOnUiThread(() -> {
+                Intent service = new Intent(MainActivity.this, AdhanPlaybackService.class);
+                service.setAction(AdhanPlaybackService.ACTION_PLAY);
+                service.putExtra("prayer_name", "تجربة الأذان");
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(service);
+                else startService(service);
+            });
+        }
         @JavascriptInterface public void stopAdhan() {
             stopService(new android.content.Intent(MainActivity.this, AdhanPlaybackService.class));
         }
