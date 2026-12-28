@@ -7,6 +7,9 @@ This is the native Android shell for the existing Noor Quran web app. It is inte
 - JavaScript bridge accepts a prayer schedule and selected adhan audio URL.
 - Native AlarmManager receiver and media-playback foreground service are scaffolded.
 - Boot receiver restores scheduled alarms after device restart.
+- WebView localStorage is mirrored into native Android SharedPreferences so settings and saved progress survive app restarts.
+- Prayer-day/month and nearby-mosque data use the app's persistent WebView CacheStorage/local storage with a 30-day expiry; cached data remains available offline until it expires.
+- Adhan audio downloads are stored in the app's private files directory.
 
 ## Important integration still required
 The PWA must call `NoorAndroid.setAdhanAudio(voiceId, url)` after selecting/downloading a reciter and `NoorAndroid.schedulePrayerAlarms(JSON.stringify(items))` after prayer times are loaded. Each schedule item must contain `timestamp` (Unix milliseconds), `prayerId`, and `prayerName`. The current web app has not yet been wired to this bridge.
