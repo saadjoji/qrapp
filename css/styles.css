@@ -10048,3 +10048,13 @@ button:active svg,
 .noor-prayer-setup-offline:active{background:#eef5f7}
 
 .noor-prayer-setup-adhan-info{display:block;margin-top:3px;padding:9px 11px;border:1px solid #dcebef;border-radius:11px;background:linear-gradient(120deg,rgba(239,247,249,.9),rgba(248,251,249,.9));color:#58788a!important;font-size:10px!important;line-height:1.9}
+
+
+/* First-run prayer notification choices. */
+.noor-setup-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
+.noor-setup-toggle span{display:grid;gap:4px}
+.noor-setup-toggle input,.noor-setup-prayer-list input{width:20px;height:20px;accent-color:#5b8d9d;flex:0 0 auto}
+.noor-setup-prayer-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:5px}
+.noor-setup-prayer-list label{display:flex;align-items:center;gap:9px;min-height:43px;padding:8px 11px;border:1px solid #e0ebed;border-radius:12px;background:rgba(246,251,251,.86);color:#557487;font-size:12px;cursor:pointer}
+.noor-setup-prayer-list label:has(input:checked){border-color:#a9c9c9;background:linear-gradient(120deg,#edf7f5,#f8fbfa)}
+@media(max-width:360px){.noor-setup-prayer-list{grid-template-columns:1fr}}
