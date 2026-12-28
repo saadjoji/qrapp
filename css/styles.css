@@ -10069,3 +10069,17 @@ button:active svg,
 .noor-prayer-setup-notify .adhan-notify-state{font-size:9px;margin-top:5px}
 .noor-prayer-setup-notify .adhan-notify-action{grid-column:1/-1;width:100%;min-height:41px;padding:9px 12px;font-size:11px}
 .noor-prayer-setup-notify .adhan-notify-action svg{width:15px;height:15px}
+
+
+/* Notification activation card inside the first-run setup screen. */
+.noor-setup-notify-card{display:grid;grid-template-columns:46px minmax(0,1fr);gap:10px;align-items:center;margin:12px 0;padding:13px;border:1px solid #cfe8d8;border-radius:17px;background:linear-gradient(120deg,#effaf3 0%,#fff 80%);box-shadow:0 7px 18px rgba(28,112,66,.06)}
+.noor-setup-notify-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#d8f6e3,#b9ebcd);font-size:23px}
+.noor-setup-notify-copy{min-width:0;display:grid;gap:3px}
+.noor-setup-notify-copy>span{color:#258653;font-size:9px;font-weight:800}
+.noor-setup-notify-copy>b{color:#173d29;font-size:12px}
+.noor-setup-notify-copy>p{margin:0;color:#587263;font-size:9px;line-height:1.65}
+.noor-setup-notify-copy>small{display:flex;align-items:center;gap:6px;color:#668071;font-size:9px;margin-top:3px}
+.noor-setup-notify-copy>small i{width:7px;height:7px;border-radius:50%;background:#a6b6ac;flex:0 0 auto}
+.noor-setup-notify-btn{grid-column:1/-1;width:100%;min-height:42px;border:0;border-radius:12px;background:linear-gradient(135deg,#16834b,#0e6b3b);color:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 5px 13px rgba(22,131,75,.15)}
+.noor-setup-notify-btn:disabled{opacity:.55}
+@media(prefers-color-scheme:dark){.noor-setup-notify-card{background:rgba(255,255,255,.94)}}
