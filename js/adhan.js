@@ -807,10 +807,7 @@
      window.NoorAndroid.isAdhanAudioCached && !window.NoorAndroid.isAdhanAudioCached(currentVoice.id)){
     setTimeout(()=>downloadVoice(),1200);
   }
-  // Download the complete open-licensed library automatically once, then only retry missing files.
-  if(localStorage.getItem('noor-adhan-library-auto-v1')!=='1' && navigator.onLine){
-    setTimeout(()=>downloadAllLicensedVoices(true),3500);
-  }
+  // Optional voice library downloads are started only by the user from the Adhan section.
   syncNativeAdhanSchedule();
   setInterval(checkPrayerTimes,5000);
   checkPrayerTimes();
