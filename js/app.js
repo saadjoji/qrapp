@@ -1998,30 +1998,45 @@ document.addEventListener('DOMContentLoaded', () => {
         pagination.style.display = 'none';
         hadithDataAll = [];
         let lastError = null;
-        const url = `https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${encodeURIComponent(bookCode)}.min.json`;
-        for (let attempt = 1; attempt <= 3; attempt++) {
-            try {
+        const baseUrl = `https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${encodeURIComponent(bookCode)}`;
+        // The provider explicitly supports both formats; try the normal JSON if minified fails.
+        const urls = [baseUrl + '.min.json', baseUrl + '.json'];
+        let loaded = false;
+
+        for (let attempt = 1; attempt <= 2 && !loaded; attempt++) {
+            for (const url of urls) {
                 const controller = new AbortController();
-                const timeout = setTimeout(() => controller.abort(), 18000);
-                let res;
-                try { res = await fetch(url, { signal: controller.signal, cache: 'no-cache' }); }
-                finally { clearTimeout(timeout); }
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                const data = await res.json();
-                if (!Array.isArray(data?.hadiths) || !data.hadiths.length) throw new Error('استجابة الأحاديث فارغة أو غير مكتملة');
-                hadithDataAll = data.hadiths.filter(h => h && typeof h.text === 'string' && h.text.trim());
-                if (!hadithDataAll.length) throw new Error('لا توجد أحاديث صالحة في الاستجابة');
-                hadithCurrentPage = 1;
-                renderRandomHadith();
-                renderHadithPage();
-                pagination.style.display = 'flex';
-                return true;
-            } catch (error) {
-                lastError = error;
-                console.warn(`[نور القرآن] محاولة تحميل الأحاديث ${attempt}/3:`, error);
-                if (attempt < 3) await new Promise(resolve => setTimeout(resolve, 700 * attempt));
+                const timeout = setTimeout(() => controller.abort(), 15000);
+                try {
+                    const res = await fetch(url, { signal: controller.signal, cache: 'no-cache' });
+                    if (!res.ok) throw new Error('HTTP ' + res.status + ' — ' + url);
+                    const data = await res.json();
+                    if (!Array.isArray(data?.hadiths) || !data.hadiths.length) {
+                        throw new Error('استجابة الأحاديث فارغة أو غير مكتملة');
+                    }
+                    const validHadiths = data.hadiths.filter(h => h && typeof h.text === 'string' && h.text.trim());
+                    if (!validHadiths.length) throw new Error('لا توجد أحاديث صالحة في الاستجابة');
+                    hadithDataAll = validHadiths;
+                    loaded = true;
+                    break;
+                } catch (error) {
+                    lastError = error;
+                    console.warn('[نور القرآن] تعذر تحميل صيغة الأحاديث:', url, error);
+                } finally {
+                    clearTimeout(timeout);
+                }
             }
+            if (!loaded && attempt < 2) await new Promise(resolve => setTimeout(resolve, 800));
         }
+
+        if (loaded) {
+            hadithCurrentPage = 1;
+            renderRandomHadith();
+            renderHadithPage();
+            pagination.style.display = 'flex';
+            return true;
+        }
+
         list.innerHTML = '<div class="loading-state text-error">تعذر تحميل الأحاديث حالياً. تحقق من الإنترنت ثم اضغط لإعادة المحاولة.</div><button class="btn btn-primary" id="retryHadithLoad" type="button">إعادة المحاولة</button>';
         document.getElementById('retryHadithLoad')?.addEventListener('click', () => loadHadithCore(bookCode));
         console.error('[نور القرآن] فشل تحميل الأحاديث:', lastError);
