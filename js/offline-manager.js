@@ -167,9 +167,18 @@
       werd: typeof werdData !== 'undefined' && Array.isArray(werdData) && werdData.length > 0
     };
     result.push({ name: 'الأذكار والورد والمواعظ', ok: bundledData.azkar && bundledData.quotes && bundledData.werd, detail: 'بيانات مضمّنة داخل التطبيق' });
-    const atlas = await fetch('./assets/wallpapers/wallpaper-atlas.jpg', { method: 'HEAD' }).then(r => r.ok).catch(() => false);
+    const atlas = await fetch('./assets/wallpapers/wallpaper-atlas.jpg', { cache: 'force-cache' }).then(r => r.ok && (r.headers.get('content-type') || '').startsWith('image/')).catch(() => false);
     result.push({ name: 'خلفيات الآيات والقوالب', ok: atlas, detail: atlas ? 'ملف الخلفيات المحلي متاح' : 'ملف الخلفيات غير متاح' });
-    const prayerSaved = Object.keys(localStorage).some(key => key.startsWith('noor-prayer-times-v1:') || key.startsWith('noor-prayer-city-v1:'));
+    const prayerSaved = Object.keys(localStorage).some(key => {
+      if (!key.startsWith('noor-prayer-times-v1:') && !key.startsWith('noor-prayer-city-v1:')) return false;
+      try {
+        const saved = JSON.parse(localStorage.getItem(key) || 'null');
+        const data = saved && typeof saved === 'object' && Object.prototype.hasOwnProperty.call(saved, 'data') ? saved.data : saved;
+        const timestamp = saved && typeof saved === 'object' && Number.isFinite(saved.savedAt) ? saved.savedAt : Date.now();
+        return !!data && typeof data === 'object' && Date.now() - timestamp <= 90 * 24 * 60 * 60 * 1000 &&
+          (data.data?.timings || data.timings || data.data?.date || data.date);
+      } catch (_) { return false; }
+    });
     result.push({ name: 'آخر مواقيت الصلاة', ok: prayerSaved, detail: prayerSaved ? 'يوجد توقيت محفوظ على الجهاز' : 'حمّل المواقيت مرة واحدة لحفظها محلياً' });
     for (const [edition, title] of TAFSIRS) {
       const count = await countTafsir(edition);
@@ -177,10 +186,18 @@
     }
     const media = await caches.open(MEDIA_CACHE);
     const audioKeys = await media.keys();
-    result.push({ name: 'التلاوات الصوتية', ok: audioKeys.length >= 114, detail: audioKeys.length + ' / 114 ملفاً للقارئ الذي تم تنزيله' });
+    const selectedServer = $('reciterSelect')?.value;
+    const audioCount = selectedServer
+      ? audioKeys.filter(request => request.url.startsWith(selectedServer.endsWith('/') ? selectedServer : selectedServer + '/')).length
+      : audioKeys.length;
+    result.push({ name: 'التلاوات الصوتية', ok: audioCount >= 114, detail: audioCount + ' / 114 ملفاً محفوظاً' });
     const pages = await caches.open('mushaf-pages-v1');
-    const pageKeys = await pages.keys();
-    result.push({ name: 'صور صفحات المصحف', ok: pageKeys.length === 604, detail: pageKeys.length + ' / 604 صفحة محفوظة' });
+    let pageCount = 0;
+    for (let page = 1; page <= 604; page++) {
+      const url = 'https://raw.githubusercontent.com/nawafalqari/ayah/main/src/data/images/' + page + '.jpg';
+      if (await pages.match(url)) pageCount++;
+    }
+    result.push({ name: 'صور صفحات المصحف', ok: pageCount === 604, detail: pageCount + ' / 604 صفحة محفوظة' });
     const list = $('offlineVerificationList');
     if (list) {
       list.replaceChildren();
