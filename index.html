@@ -1323,6 +1323,17 @@
   </div>
   <div id="offlineVerificationList" style="margin-top:1rem;"></div>
 </div>
+<div class="settings-group glass-card" id="offlineContentManager" style="margin-bottom:1rem;">
+  <h3 class="settings-group-title">المحتوى المحلي والعمل دون إنترنت</h3>
+  <p>حمّل محتوى نور القرآن إلى جهازك مرة واحدة. الراديو المباشر يبقى عبر الإنترنت.</p>
+  <div id="offlineOverallStatus" role="status" style="padding:.75rem;border-radius:14px;background:rgba(255,255,255,.55);margin:.75rem 0;">جاري فحص المحتوى المحفوظ...</div>
+  <div id="offlineDownloadProgress" style="height:8px;border-radius:20px;background:rgba(120,140,150,.18);overflow:hidden;margin:.5rem 0;"><div id="offlineDownloadBar" style="height:100%;width:0%;background:var(--primary,#5b9b85);transition:width .2s;"></div></div>
+  <div id="offlineDownloadDetails" aria-live="polite" style="font-size:.9rem;margin:.5rem 0;">لم يبدأ التحميل.</div>
+  <button class="btn-primary" id="btnDownloadOfflineAll" type="button" style="width:100%;margin:.5rem 0;">تحميل وتجهيز المحتوى المحلي</button>
+  <button class="btn-secondary" id="btnVerifyOfflineAll" type="button" style="width:100%;margin:.35rem 0;">التحقق من الملفات المحفوظة</button>
+  <div id="offlineSectionsStatus" style="display:grid;gap:.45rem;margin-top:.75rem;"></div>
+  <small style="display:block;margin-top:.75rem;opacity:.75;">قد يستغرق التحميل وقتاً ومساحة كبيرة، خصوصاً التلاوات الصوتية. اترك التطبيق مفتوحاً أثناء التجهيز.</small>
+</div>
 <div class="settings-grid">
                     <div class="settings-group glass-card" id="installAppCard">
                         <h3 class="settings-group-title">تثبيت التطبيق</h3>
