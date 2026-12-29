@@ -267,7 +267,7 @@ public class MainActivity extends Activity {
 
             AlarmManager manager = (AlarmManager) getSystemService(ALARM_SERVICE);
             if (manager == null) return "alarm_unavailable";
-            long at = System.currentTimeMillis() + 120000L;
+            long at = System.currentTimeMillis() + 30000L;
             Intent test = new Intent(MainActivity.this, AdhanAlarmReceiver.class);
             test.putExtra("prayer_name", "تجربة الأذان");
             test.putExtra("prayer_id", "offline_test");
