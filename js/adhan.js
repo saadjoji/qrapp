@@ -140,6 +140,14 @@
     }
   }
   async function loadVoiceSource(voice){
+    // Android APKs contain res/raw/adhan_default.mp3. Never fetch or download a library voice there.
+    if(window.NoorAndroid){
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+      status('صوت الأذان المحلي مدمج مع التطبيق ويعمل دون إنترنت.');
+      return;
+    }
     try{
       const cache=await caches.open(CACHE_NAME);
       const cached=await cache.match(voice.url);
@@ -234,9 +242,10 @@
   }
   async function playAdhan(){
     try{
-      if(window.NoorAndroid?.playAdhanNow&&currentVoice&&window.NoorAndroid.isAdhanAudioCached?.(currentVoice.id)){
+      if(window.NoorAndroid?.playAdhanNow){
+        // Native playback uses the bundled APK resource; no downloaded library file is required.
         window.NoorAndroid.playAdhanNow();
-        status('يتم تشغيل الأذان المحفوظ من الهاتف دون إنترنت.');
+        status('يتم تشغيل صوت الأذان المحلي المدمج مع التطبيق دون إنترنت.');
         return;
       }
       audio.currentTime=0;
@@ -591,7 +600,7 @@
   $('btnDownloadAdhan').addEventListener('click',downloadVoice);
   $('adhanVoiceSelect').addEventListener('change',async event=>{
     setVoice(event.target.value);
-    if(localStorage.getItem(KEYS.auto)==='1'&&window.NoorAndroid?.isAdhanAudioCached&&!window.NoorAndroid.isAdhanAudioCached(currentVoice.id)){
+    if(!window.NoorAndroid&&localStorage.getItem(KEYS.auto)==='1'&&window.NoorAndroid?.isAdhanAudioCached&&!window.NoorAndroid.isAdhanAudioCached(currentVoice.id)){
       await downloadVoice();
     }
   });
@@ -599,7 +608,7 @@
     localStorage.setItem(KEYS.auto,event.target.checked?'1':'0');
     if(event.target.checked){
       try{window.NoorAndroid?.requestExactAlarmPermission?.();}catch(error){}
-      if(window.NoorAndroid?.isAdhanAudioCached&&!window.NoorAndroid.isAdhanAudioCached(currentVoice.id)){
+      if(!window.NoorAndroid&&window.NoorAndroid?.isAdhanAudioCached&&!window.NoorAndroid.isAdhanAudioCached(currentVoice.id)){
         if(navigator.onLine){
           await downloadVoice();
         }else{
@@ -794,8 +803,8 @@
   watchOneSignal();
   const savedVoice=localStorage.getItem(KEYS.voice)||'beautiful_cc0';
   setVoice(savedVoice,false);
-  // On a fresh Android install, enable local adhan playback and cache the selected
-  // open-licensed recording automatically when internet is available.
+  // On Android, the adhan is bundled in res/raw/adhan_default.mp3 and is ready offline.
+  // Enable local playback by default; never auto-download an optional library voice.
   if(window.NoorAndroid && localStorage.getItem(KEYS.auto)===null){
     localStorage.setItem(KEYS.auto,'1');
   }
@@ -803,11 +812,7 @@
   if(select){select.innerHTML=AUDIO_CHOICES.map(v=>'<option value="'+v.id+'">'+v.name+'</option>').join('');select.value=currentVoice.id;}
   renderAdhanLibrary();
   syncControls();
-  if(window.NoorAndroid && localStorage.getItem(KEYS.auto)==='1' && navigator.onLine &&
-     window.NoorAndroid.isAdhanAudioCached && !window.NoorAndroid.isAdhanAudioCached(currentVoice.id)){
-    setTimeout(()=>downloadVoice(),1200);
-  }
-  // Optional voice library downloads are started only by the user from the Adhan section.
+  // Optional library downloads remain manual, only when the user explicitly chooses Save.
   syncNativeAdhanSchedule();
   setInterval(checkPrayerTimes,5000);
   checkPrayerTimes();
