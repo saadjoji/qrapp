@@ -174,7 +174,7 @@
     const button=voiceOverride?null:$('btnDownloadAdhan');
     if(!navigator.onLine){
       status('يلزم الاتصال بالإنترنت لتحميل الأذان لأول مرة.');
-      return;
+      return false;
     }
     if(button){button.disabled=true;button.textContent='جارٍ التحميل…';}
     status('جارٍ تحميل أذان '+voice.name+' وحفظه في ذاكرة التطبيق…');
@@ -200,9 +200,11 @@
         }
         syncNativeAdhanAudio();
         status('تم حفظ أذان '+voice.name+' داخل ذاكرة التطبيق ويمكن تشغيله دون إنترنت.');
+        return true;
       }catch(error){
         console.error('[نور القرآن] فشل حفظ الأذان في ذاكرة الهاتف:',error);
         status('تعذر حفظ الأذان في ذاكرة الهاتف. أعد المحاولة مع اتصال الإنترنت.');
+        return false;
       }finally{
         if(button){button.disabled=false;button.textContent='تحميل للعمل دون إنترنت';}
       }
@@ -212,7 +214,7 @@
       const cache=await caches.open(CACHE_NAME);
       if(await cache.match(voice.url)){
         status('أذان '+voice.name+' محفوظ ويعمل دون إنترنت.');
-        return;
+        return true;
       }
       const response=await fetch(voice.url,{mode:'cors',cache:'no-store'});
       if(!response.ok)throw new Error('HTTP '+response.status);
@@ -221,9 +223,11 @@
       await cache.put(voice.url,new Response(blob,{headers:{'Content-Type':response.headers.get('Content-Type')||'audio/mpeg'}}));
       if(currentVoice&&currentVoice.id===voice.id)await loadVoiceSource(voice);
       status('تم تحميل أذان '+voice.name+' وحفظه للعمل دون إنترنت.');
+      return true;
     }catch(error){
       console.error('[نور القرآن] فشل تحميل الأذان:',error);
       status('تعذر تحميل الملف من المصدر حالياً. يمكنك الاستماع إليه عبر الإنترنت.');
+      return false;
     }finally{
       if(button){button.disabled=false;button.textContent='تحميل للعمل دون إنترنت';}
     }
@@ -504,22 +508,47 @@
     if(preview){setVoice(id);await loadVoiceSource(voice);await playAdhan();renderAdhanLibrary($('adhanLibrarySearch')?.value||'');return;}
     if(download){download.disabled=true;download.textContent='جارٍ الحفظ…';await downloadVoice(voice);download.disabled=false;download.textContent='حفظ';}
   });
-  $('btnDownloadAllAdhan')?.addEventListener('click',async event=>{
-    const button=event.currentTarget;
-    const list=AUDIO_CHOICES.filter(v=>v.verified);
-    if(!navigator.onLine){status('اتصل بالإنترنت لتحميل المكتبة لأول مرة.');return;}
-    button.disabled=true;
+  let licensedLibraryBusy=false;
+  async function downloadAllLicensedVoices(automatic=false){
+    if(licensedLibraryBusy)return false;
+    const list=AUDIO_CHOICES.filter(v=>v.verified===true);
+    if(!navigator.onLine){
+      status('مكتبة الأذان المرخّصة: اتصل بالإنترنت وسيبدأ التحميل تلقائياً.');
+      return false;
+    }
+    licensedLibraryBusy=true;
+    const button=$('btnDownloadAllAdhan');
+    if(button){button.disabled=true;button.textContent='جارٍ تحميل المكتبة…';}
+    let completed=0;
     try{
       for(let i=0;i<list.length;i++){
         const voice=list[i];
-        if(window.NoorAndroid?.isAdhanAudioCached?.(voice.id))continue;
-        status('جارٍ حفظ المكتبة: '+(i+1)+' من '+list.length+' — '+voice.name);
-        await downloadVoice(voice);
+        const nativeReady=window.NoorAndroid?.isAdhanAudioCached?.(voice.id)===true;
+        let browserReady=false;
+        if(!window.NoorAndroid){
+          try{const cache=await caches.open(CACHE_NAME);browserReady=!!(await cache.match(voice.url));}catch(_){}
+        }
+        if(nativeReady||browserReady){completed++;continue;}
+        status((automatic?'تحميل تلقائي للأصوات المرخّصة: ':'جارٍ تحميل الأصوات المرخّصة: ')+(i+1)+' من '+list.length+' — '+voice.name);
+        const ok=await downloadVoice(voice);
+        if(!ok)throw new Error('تعذر تحميل '+voice.name+'؛ أعد المحاولة عند توفر اتصال مستقر.');
+        completed++;
+        status('تم حفظ '+completed+' من '+list.length+' أصوات مرخّصة.');
       }
-      syncNativeAdhanAudio();
-      status('اكتمل حفظ جميع التسجيلات ذات الترخيص المفتوح. يمكنك تشغيلها دون إنترنت.');
-    }finally{button.disabled=false;}
-  });
+      localStorage.setItem('noor-adhan-library-auto-v1','1');
+      status('اكتمل تحميل جميع الأصوات المرخّصة ('+completed+' صوتاً). أصبحت محفوظة للعمل دون إنترنت.');
+      return true;
+    }catch(error){
+      console.error('[نور القرآن] لم يكتمل تحميل مكتبة الأذان:',error);
+      status((error?.message||'توقف تحميل مكتبة الأذان.')+' ستُستكمل الأصوات الناقصة لاحقاً.');
+      return false;
+    }finally{
+      licensedLibraryBusy=false;
+      if(button){button.disabled=false;button.textContent='تحميل الأصوات المرخّصة كاملة';}
+    }
+  }
+  window.noorDownloadAllLicensedAdhan=downloadAllLicensedVoices;
+  $('btnDownloadAllAdhan')?.addEventListener('click',()=>downloadAllLicensedVoices(false));
   $('btnPlayAdhan').addEventListener('click',playAdhan);
   $('btnStopAdhan').addEventListener('click',()=>{
     try{window.NoorAndroid?.stopAdhan?.();}catch(error){}
@@ -601,7 +630,10 @@
       window.noorOneSignalReady.then(registerPushSubscription).catch(()=>{});
     }
   });
-  window.addEventListener('online',()=>{if(currentVoice){loadVoiceSource(currentVoice);if(localStorage.getItem(KEYS.auto)==='1'&&window.NoorAndroid?.isAdhanAudioCached&&!window.NoorAndroid.isAdhanAudioCached(currentVoice.id))downloadVoice();}});
+  window.addEventListener('online',()=>{
+    if(currentVoice){loadVoiceSource(currentVoice);if(localStorage.getItem(KEYS.auto)==='1'&&window.NoorAndroid?.isAdhanAudioCached&&!window.NoorAndroid.isAdhanAudioCached(currentVoice.id))downloadVoice();}
+    if(localStorage.getItem('noor-adhan-library-auto-v1')!=='1')downloadAllLicensedVoices(true);
+  });
   window.addEventListener('noor-android-resumed',()=>{
     renderNotificationState(false);
     syncNativeAdhanSchedule();
@@ -622,6 +654,10 @@
   if(window.NoorAndroid && localStorage.getItem(KEYS.auto)==='1' && navigator.onLine &&
      window.NoorAndroid.isAdhanAudioCached && !window.NoorAndroid.isAdhanAudioCached(currentVoice.id)){
     setTimeout(()=>downloadVoice(),1200);
+  }
+  // Download the complete open-licensed library automatically once, then only retry missing files.
+  if(localStorage.getItem('noor-adhan-library-auto-v1')!=='1' && navigator.onLine){
+    setTimeout(()=>downloadAllLicensedVoices(true),3500);
   }
   syncNativeAdhanSchedule();
   setInterval(checkPrayerTimes,5000);
