@@ -273,9 +273,30 @@
     if(setupDescription)setupDescription.textContent=enabled?'ستصلك تنبيهات الصلوات التي اخترتها على هذا الجهاز.':'سيصلك تنبيه عند دخول وقت الصلاة حتى عندما لا يكون التطبيق مفتوحاً.';
     if(setupState)setupState.innerHTML=enabled?'<span class="adhan-state-dot"></span> الإشعارات مفعّلة على هذا الجهاز':'<span class="adhan-state-dot"></span> الإشعارات غير مفعّلة على هذا الجهاز';
     if(setupButtonText)setupButtonText.textContent=enabled?'إيقاف الإشعارات':'تفعيل الآن';
+    renderExactAlarmSetupState();
+  }
+  function renderExactAlarmSetupState(){
+    const card=$('noorSetupExactAlarmCard');
+    if(!card)return;
+    if(!window.NoorAndroid?.hasExactAlarmPermission){
+      card.hidden=true;
+      return;
+    }
+    card.hidden=false;
+    let allowed=false;
+    try{allowed=window.NoorAndroid.hasExactAlarmPermission()===true;}catch(error){}
+    card.classList.toggle('is-enabled',allowed);
+    const state=$('noorSetupExactAlarmState');
+    const button=$('noorSetupEnableExactAlarms');
+    if(state)state.textContent=allowed
+      ?'المنبّهات الدقيقة مفعّلة على هذا الهاتف.'
+      :'الإذن غير مفعّل؛ قد تتأخر التذكيرات إذا لم تسمح به.';
+    if(button)button.textContent=allowed?'إعدادات المنبّهات':'تفعيل المنبّهات والتذكيرات';
   }
   function syncControls(){
     $('adhanAutoToggle').checked=localStorage.getItem(KEYS.auto)==='1';
+    const setupAuto=$('noorSetupAutoAdhan');
+    if(setupAuto)setupAuto.checked=localStorage.getItem(KEYS.auto)==='1';
     $('adhanNotifyToggle').checked=localStorage.getItem(KEYS.notify)==='1';
     renderNotificationState(false);
     const selected=selectedPrayers();
@@ -604,6 +625,33 @@
     // Reuse the single, fully permission-aware notification flow from the Adhan section.
     $('btnEnableAdhanNotifications')?.click();
   });
+  $('noorSetupAutoAdhan')?.addEventListener('change',event=>{
+    const toggle=$('adhanAutoToggle');
+    if(!toggle)return;
+    toggle.checked=event.target.checked;
+    toggle.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+  $('noorSetupEnableExactAlarms')?.addEventListener('click',()=>{
+    if(!window.NoorAndroid?.requestExactAlarmPermission){
+      const state=$('noorSetupExactAlarmState');
+      if(state)state.textContent='هذا الإعداد متاح في نسخة Android فقط.';
+      return;
+    }
+    if(window.NoorAndroid.hasExactAlarmPermission?.()){
+      const state=$('noorSetupExactAlarmState');
+      if(state)state.textContent='المنبّهات الدقيقة مفعّلة بالفعل على هذا الهاتف.';
+      renderExactAlarmSetupState();
+      return;
+    }
+    try{
+      window.NoorAndroid.requestExactAlarmPermission();
+      const state=$('noorSetupExactAlarmState');
+      if(state)state.textContent='افتح صفحة Android واسمح بـ «المنبّهات والتذكيرات»، ثم ارجع إلى التطبيق.';
+    }catch(error){
+      const state=$('noorSetupExactAlarmState');
+      if(state)state.textContent='تعذر فتح إعداد المنبّهات. افتح إعدادات التطبيق يدوياً.';
+    }
+  });
   $('btnScheduleOfflineAdhanTest')?.addEventListener('click',()=>{
     const output=$('adhanOfflineTestStatus');
     const button=$('btnScheduleOfflineAdhanTest');
@@ -676,6 +724,7 @@
   });
   window.addEventListener('noor-android-resumed',()=>{
     renderNotificationState(false);
+    renderExactAlarmSetupState();
     syncNativeAdhanSchedule();
   });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkPrayerTimes();});
