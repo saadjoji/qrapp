@@ -162,9 +162,9 @@
       result.push({ name: title, ok: Array.isArray(book) && book.length > 0, detail: Array.isArray(book) ? book.length + ' حديث محفوظ' : 'لم يُحمّل بعد' });
     }
     const bundledData = {
-      azkar: Array.isArray(window.azkarData?.morning) && Array.isArray(window.azkarData?.evening),
-      quotes: Array.isArray(window.quotesData) && window.quotesData.length > 0,
-      werd: Array.isArray(window.werdData) && window.werdData.length > 0
+      azkar: typeof azkarData !== 'undefined' && Array.isArray(azkarData.morning) && Array.isArray(azkarData.evening),
+      quotes: typeof quotesData !== 'undefined' && Array.isArray(quotesData) && quotesData.length > 0,
+      werd: typeof werdData !== 'undefined' && Array.isArray(werdData) && werdData.length > 0
     };
     result.push({ name: 'الأذكار والورد والمواعظ', ok: bundledData.azkar && bundledData.quotes && bundledData.werd, detail: 'بيانات مضمّنة داخل التطبيق' });
     const atlas = await fetch('./assets/wallpapers/wallpaper-atlas.jpg', { method: 'HEAD' }).then(r => r.ok).catch(() => false);
