@@ -598,23 +598,14 @@
     status('تم إيقاف الأذان.');
   });
   $('btnDownloadAdhan').addEventListener('click',downloadVoice);
-  $('adhanVoiceSelect').addEventListener('change',async event=>{
+  $('adhanVoiceSelect').addEventListener('change',event=>{
+    // Choosing a library voice is a manual choice; it never triggers an automatic download.
     setVoice(event.target.value);
-    if(!window.NoorAndroid&&localStorage.getItem(KEYS.auto)==='1'&&window.NoorAndroid?.isAdhanAudioCached&&!window.NoorAndroid.isAdhanAudioCached(currentVoice.id)){
-      await downloadVoice();
-    }
   });
-  $('adhanAutoToggle').addEventListener('change',async event=>{
+  $('adhanAutoToggle').addEventListener('change',event=>{
     localStorage.setItem(KEYS.auto,event.target.checked?'1':'0');
     if(event.target.checked){
       try{window.NoorAndroid?.requestExactAlarmPermission?.();}catch(error){}
-      if(!window.NoorAndroid&&window.NoorAndroid?.isAdhanAudioCached&&!window.NoorAndroid.isAdhanAudioCached(currentVoice.id)){
-        if(navigator.onLine){
-          await downloadVoice();
-        }else{
-          status('لضمان تشغيل الأذان دون إنترنت والهاتف مقفل، حمّل صوت الأذان مرة واحدة عند توفر الإنترنت.');
-        }
-      }
     }
     syncNativeAdhanSchedule();
   });
