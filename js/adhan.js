@@ -735,12 +735,14 @@
     const finishSetup=(saveChoices)=>{
       if(saveChoices){
         const chosen=[...document.querySelectorAll('[data-setup-prayer]:checked')].map(el=>el.dataset.setupPrayer);
-        localStorage.setItem(KEYS.prayers,JSON.stringify(chosen.length?chosen:DEFAULT_PRAYERS));
+        const finalChoices=chosen.length?chosen:DEFAULT_PRAYERS;
+        localStorage.setItem(KEYS.prayers,JSON.stringify(finalChoices));
+        document.querySelectorAll('[data-adhan-prayer]').forEach(el=>{el.checked=finalChoices.includes(el.dataset.adhanPrayer);});
         const voice=$('noorSetupAdhanVoice');
         if(voice&&AUDIO_CHOICES.some(item=>item.id===voice.value))setVoice(voice.value);
         const auto=$('noorSetupAutoAdhan');
         if(auto){const toggle=$('adhanAutoToggle');if(toggle&&toggle.checked!==auto.checked){toggle.checked=auto.checked;toggle.dispatchEvent(new Event('change',{bubbles:true}));}}
-        savePrayers();
+        if(localStorage.getItem(KEYS.notify)==='1'&&window.noorOneSignalReady){window.noorOneSignalReady.then(registerPushSubscription).catch(()=>{});}
       }
       localStorage.setItem(setupKey,'1');
       setupGate.hidden=true;
