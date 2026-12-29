@@ -305,10 +305,11 @@ document.addEventListener('DOMContentLoaded', () => {
             loadTafsirSurahsDropdown(currentSurahs);
 
             const savedSurah = localStorage.getItem('continue_reading_surah');
-            if (savedSurah) {
-                tafsirSurahSelect.value = savedSurah;
-                loadTafsir();
-            }
+            const preferredSurah = savedSurah && localSurahs.some(s => Number(s.id) === Number(savedSurah))
+                ? String(savedSurah) : '1';
+            tafsirSurahSelect.value = preferredSurah;
+            if (!tafsirSurahSelect.value) tafsirSurahSelect.value = '1';
+            await loadTafsir();
         } catch (error) {
             console.error('[نور القرآن] تعذر تحميل فهرس السور المحلي:', error);
             surahsGrid.innerHTML = '<div class="loading-state text-error">تعذر فتح فهرس السور المحلي. أعد تثبيت نسخة التطبيق الكاملة.</div>';
@@ -2144,6 +2145,36 @@ document.addEventListener('DOMContentLoaded', () => {
         return await loadHadithCore(bookSelect.value);
     }
 
+    // Normalize radio API records before rendering or playback.
+    function categorizeRadio(station) {
+        const text = [station?.name, station?.title, station?.category, station?.description]
+            .filter(Boolean).join(' ').toLowerCase();
+        if (/sunnah|سنة|حديث|حديثية/.test(text)) return 'sunnah';
+        if (/special|خاص|دعاء|رقية|فتاوى|أطفال|طفل/.test(text)) return 'special';
+        return 'quran';
+    }
+
+    // Some radio providers use different property names for the stream URL.
+    function getStreamUrls(station) {
+        const candidates = [
+            station?.url, station?.radio_url, station?.url_radio,
+            station?.stream_url, station?.stream, station?.audio_url,
+            station?.radioUrl, station?.urlRadio, station?.link
+        ];
+        const urls = [];
+        candidates.forEach(value => {
+            (Array.isArray(value) ? value : [value]).forEach(item => {
+                if (typeof item === 'string' && /^https?:\/\//i.test(item.trim()) && !urls.includes(item.trim())) {
+                    urls.push(item.trim());
+                }
+            });
+        });
+        return urls;
+    }
+
+    // Optional curated stations are additive; the live API remains the main source.
+    const featuredStations = [];
+
     async function loadRadio() {
         const grid = document.getElementById('radioGrid');
         grid.innerHTML = '<div class="loading-state">جاري تحميل الإذاعات...</div>';
@@ -2182,7 +2213,19 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error('[نور القرآن] فشل تحميل الإذاعات:', lastError);
             return false;
         }
-        radioData = loadedStations.map((r, index) => ({ ...r, id: r.id ?? `radio-${index}`, category: categorizeRadio(r) }));
+        radioData = loadedStations
+            .filter(r => r && typeof r === 'object')
+            .map((r, index) => ({
+                ...r,
+                id: String(r.id ?? r.radio_id ?? `radio-${index}`),
+                name: r.name || r.title || 'إذاعة القرآن',
+                category: categorizeRadio(r)
+            }))
+            .filter(r => getStreamUrls(r).length > 0);
+        if (!radioData.length) {
+            grid.innerHTML = '<div class="loading-state text-error">وصلت قائمة الإذاعات لكن روابط البث غير صالحة. حاول لاحقاً.</div>';
+            return false;
+        }
         featuredStations.forEach((fs, i) => {
             if (!radioData.some(r => (r.name || '').trim() === fs.name)) radioData.unshift({ ...fs, id: `featured-${i}`, isFeatured: true });
         });
@@ -2273,6 +2316,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Get all possible stream URLs
         const streamUrls = getStreamUrls(station);
+        if (!streamUrls.length) {
+            document.getElementById('nowPlayingTitle').textContent = 'رابط البث غير متوفر';
+            document.getElementById('nowPlayingReciter').textContent = 'اختر إذاعة أخرى';
+            updatePlayBtn(false);
+            return;
+        }
         let currentUrlIndex = 0;
         let connectionTimeout = null;
         let hasConnected = false;
