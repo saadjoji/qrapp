@@ -1,4 +1,4 @@
-const CACHE_NAME = 'noor-quran-pwa-v44';
+const CACHE_NAME = 'noor-quran-pwa-v45';
 const MUSHAF_CACHE = 'mushaf-pages-v1';
 const API_CACHE = 'noor-quran-api-cache-v20';
 const API_CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -17,6 +17,8 @@ const CORE_ASSETS = [
     './js/adhan.js',
     './js/prayer-setup.js',
     './js/data.js',
+    './js/offline-store.js',
+    './js/offline-manager.js',
     './js/mushaf.js',
     './js/sync-engine.js',
     './assets/wallpapers/wallpaper-atlas.jpg',
@@ -107,6 +109,17 @@ self.addEventListener('fetch', (event) => {
                            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
                        });
             }
+        })());
+        return;
+    }
+
+    // ── Downloaded Quran recitations: serve saved audio before network ──
+    if (event.request.destination === 'audio' || url.pathname.toLowerCase().endsWith('.mp3')) {
+        event.respondWith((async () => {
+            const media = await caches.open('noor-quran-offline-media-v1');
+            const saved = await media.match(event.request);
+            if (saved) return saved;
+            return fetch(event.request);
         })());
         return;
     }
