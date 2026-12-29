@@ -9,7 +9,7 @@
 
     // ─── Constants ────────────────────────────────────────────────────────────
     const TOTAL_PAGES = 604;
-    const IMG_BASE = 'https://raw.githubusercontent.com/nawafalqari/ayah/main/src/data/images/';
+    const IMG_BASE = './offline-data/mushaf-pages/';
     const MUSHAF_CACHE = 'mushaf-pages-v1';
     const MAX_CACHE_PAGES = 604;
     // ─── مصحف ورش عن نافع ─────────────────────────────
