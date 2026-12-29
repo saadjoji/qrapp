@@ -10114,3 +10114,9 @@ button:active svg,
 .noor-setup-permission-card.is-enabled{border-color:rgba(54,157,111,.28)}
 .noor-setup-permission-card.is-enabled .noor-setup-permission-icon{color:#278456;background:linear-gradient(145deg,#f5fff8,#e4f6ec)}
 @media(max-width:380px){.noor-setup-permission-card{grid-template-columns:42px minmax(0,1fr);padding:11px}.noor-setup-permission-icon{width:40px;height:40px}}
+
+/* First-run setup save confirmation */
+.noor-prayer-setup-btn.is-saving{display:flex;align-items:center;justify-content:center;gap:10px;opacity:.9}
+.noor-prayer-setup-btn.is-saving::before{content:"";width:17px;height:17px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:noorSetupSpin .75s linear infinite}
+.noor-prayer-setup-offline:disabled{opacity:.55;cursor:wait}
+@keyframes noorSetupSpin{to{transform:rotate(360deg)}}
