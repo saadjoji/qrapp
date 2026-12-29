@@ -37,6 +37,17 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
+    // Bound remote requests so a stalled API cannot leave a section loading forever.
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+            return await fetch(url, { ...options, signal: controller.signal });
+        } finally {
+            clearTimeout(timeoutId);
+        }
+    }
+
     // ==========================================
     // 1. Storage & Preferences Engine
     // ==========================================
@@ -276,7 +287,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadSurahs() {
         surahsGrid.innerHTML = Array(12).fill('<div class="skeleton-card"></div>').join('');
         try {
-            const res = await fetch('https://api.alquran.cloud/v1/meta');
+            const res = await fetchWithTimeout('https://api.alquran.cloud/v1/meta', {}, 12000);
             if (!res.ok) throw new Error('Quran metadata HTTP ' + res.status);
             const data = await res.json();
             const references = data?.data?.surahs?.references;
@@ -319,7 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             let data;
             try {
-                const res = await fetch('https://www.mp3quran.net/api/v3/reciters?language=ar');
+                const res = await fetchWithTimeout('https://www.mp3quran.net/api/v3/reciters?language=ar', {}, 12000);
                 if (!res.ok) throw new Error('Reciters API HTTP ' + res.status);
                 data = await res.json();
                 if (!Array.isArray(data?.reciters)) throw new Error('Invalid reciters response');
@@ -2109,14 +2120,14 @@ document.addEventListener('DOMContentLoaded', () => {
         let lastError = null;
         const sources = [
             async () => {
-                const res = await fetch('https://www.mp3quran.net/api/v3/radios?language=ar', { cache: 'no-cache' });
+                const res = await fetchWithTimeout('https://www.mp3quran.net/api/v3/radios?language=ar', { cache: 'no-cache' }, 12000);
                 if (!res.ok) throw new Error('MP3Quran radios HTTP ' + res.status);
                 const data = await res.json();
                 if (!Array.isArray(data?.radios) || !data.radios.length) throw new Error('قائمة الإذاعات فارغة');
                 return data.radios;
             },
             async () => {
-                const res = await fetch('https://data-rosy.vercel.app/radio.json', { cache: 'no-cache' });
+                const res = await fetchWithTimeout('https://data-rosy.vercel.app/radio.json', { cache: 'no-cache' }, 12000);
                 if (!res.ok) throw new Error('Radio fallback HTTP ' + res.status);
                 const data = await res.json();
                 const radios = Array.isArray(data) ? data : data?.radios;
