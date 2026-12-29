@@ -80,6 +80,12 @@ public class AdhanPlaybackService extends Service {
         PendingIntent openPending = PendingIntent.getActivity(this, 9002, openApp,
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
+        Intent fullScreen = new Intent(this, AdhanFullScreenActivity.class);
+        fullScreen.putExtra("prayer_name", prayer == null ? "الصلاة" : prayer);
+        fullScreen.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent fullScreenPending = PendingIntent.getActivity(this, 9003, fullScreen,
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
         Intent stop = new Intent(this, AdhanPlaybackService.class).setAction(ACTION_STOP);
         PendingIntent stopPending = PendingIntent.getService(this, 42, stop,
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -105,6 +111,7 @@ public class AdhanPlaybackService extends Service {
             .setCategory(Notification.CATEGORY_ALARM)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(openPending)
+            .setFullScreenIntent(fullScreenPending, true)
             .setOngoing(true)
             .addAction(android.R.drawable.ic_media_pause, "إيقاف الأذان", stopPending);
         if (Build.VERSION.SDK_INT < 26) {
