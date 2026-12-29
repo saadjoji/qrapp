@@ -12,6 +12,7 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.net.Uri;
 import android.app.AlarmManager;
+import android.app.PendingIntent;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
