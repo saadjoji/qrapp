@@ -49,6 +49,9 @@ jobs:
             --exclude='push/' \
             --exclude='README*' \
             ./ android-native/app/src/main/assets/www/
+      - name: Download and validate bundled offline datasets
+        working-directory: .
+        run: python3 scripts/prepare_offline_data.py
       - name: Build debug APK
         working-directory: android-native
         run: gradle assembleDebug
