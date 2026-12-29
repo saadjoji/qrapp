@@ -964,24 +964,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!payload) {
             try {
-                const res = await fetchWithTimeout(
-                    `https://api.alquran.cloud/v1/surah/${surahId}/editions/quran-uthmani,${encodeURIComponent(edition)}`,
-                    {}, 15000
-                );
-                if (!res.ok) throw new Error('Tafsir API HTTP ' + res.status);
-                payload = await res.json();
-                if (payload?.status !== 'OK' || !Array.isArray(payload?.data?.[0]?.ayahs) ||
-                    !Array.isArray(payload?.data?.[1]?.ayahs) ||
-                    payload.data[0].ayahs.length !== payload.data[1].ayahs.length) {
-                    throw new Error('Invalid tafsir response');
+                const [quranResponse, tafsirResponse] = await Promise.all([
+                    fetch('./offline-data/quran-uthmani.json'),
+                    fetch('./offline-data/tafsir/' + encodeURIComponent(edition) + '.json')
+                ]);
+                if (!quranResponse.ok || !tafsirResponse.ok) throw new Error('Bundled tafsir data unavailable');
+                const [quranJson, tafsirJson] = await Promise.all([quranResponse.json(), tafsirResponse.json()]);
+                const quranAyahs = quranJson?.data?.surahs?.[Number(surahId) - 1]?.ayahs;
+                const tafsirAyahs = tafsirJson?.data?.surahs?.[Number(surahId) - 1]?.ayahs;
+                if (!Array.isArray(quranAyahs) || !Array.isArray(tafsirAyahs) || quranAyahs.length !== tafsirAyahs.length) {
+                    throw new Error('Bundled tafsir data is incomplete');
                 }
-                if (window.NoorOfflineStore) {
-                    try { await NoorOfflineStore.set(cacheKey, payload); }
-                    catch (storageError) { console.warn('[نور القرآن] تعذر حفظ التفسير محلياً:', storageError); }
-                }
-            } catch (networkError) {
-                console.error('[نور القرآن] تعذر تحميل التفسير:', networkError);
-                tafsirContent.innerHTML = '<div class="loading-state text-error text-center">هذا التفسير غير محفوظ على الهاتف بعد. اتصل بالإنترنت وافتح السورة مرة واحدة لحفظها، ثم ستعمل دون اتصال.</div>';
+                payload = { status: 'OK', data: [{ ayahs: quranAyahs }, { ayahs: tafsirAyahs }] };
+                if (window.NoorOfflineStore) await NoorOfflineStore.set(cacheKey, payload);
+            } catch (bundledError) {
+                console.error('[نور القرآن] تعذر قراءة التفسير المضمّن:', bundledError);
+                tafsirContent.innerHTML = '<div class="loading-state text-error text-center">بيانات هذا التفسير غير موجودة في حزمة التطبيق.</div>';
                 return;
             }
         }
@@ -2055,8 +2053,26 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (storageError) {
             console.warn('[نور القرآن] تعذر قراءة كتاب الحديث المحفوظ:', storageError);
         }
+        // The complete edition is bundled in the APK; no first-run download is needed.
+        try {
+            const bundledResponse = await fetch('./offline-data/hadith/' + encodeURIComponent(bookCode) + '.json');
+            if (!bundledResponse.ok) throw new Error('Bundled hadith edition not found');
+            const bundled = await bundledResponse.json();
+            const validHadiths = Array.isArray(bundled?.hadiths)
+                ? bundled.hadiths.filter(h => h && typeof h.text === 'string' && h.text.trim())
+                : [];
+            if (!validHadiths.length) throw new Error('Bundled hadith edition is empty');
+            hadithDataAll = validHadiths;
+            if (window.NoorOfflineStore) await NoorOfflineStore.set('hadith:' + bookCode, validHadiths);
+            hadithCurrentPage = 1;
+            renderRandomHadith();
+            renderHadithPage();
+            pagination.style.display = 'flex';
+            return true;
+        } catch (bundledError) {
+            console.error('[نور القرآن] تعذر قراءة كتاب الحديث المضمّن:', bundledError);
+        }
         const baseUrl = `https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${encodeURIComponent(bookCode)}`;
-        // The provider explicitly supports both formats; try the normal JSON if minified fails.
         const urls = [baseUrl + '.min.json', baseUrl + '.json'];
         let loaded = false;
 
