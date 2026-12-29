@@ -1,4 +1,4 @@
-const CACHE_NAME = 'noor-quran-pwa-v43';
+const CACHE_NAME = 'noor-quran-pwa-v44';
 const MUSHAF_CACHE = 'mushaf-pages-v1';
 const API_CACHE = 'noor-quran-api-cache-v20';
 const API_CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -80,6 +80,16 @@ self.addEventListener('fetch', (event) => {
     if (event.request.method !== 'GET') return;
 
     const url = new URL(event.request.url);
+
+    // Live JSON data must prefer the network; stale cached API payloads can be incomplete.
+    const liveDataRequest =
+        url.hostname === 'api.alquran.cloud' ||
+        (url.hostname === 'www.mp3quran.net' && /\\/api\\/v3\\/(radios|reciters|meta)/.test(url.pathname)) ||
+        (url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('/hadith-api@'));
+    if (liveDataRequest) {
+        event.respondWith(networkFirst(event.request, API_CACHE));
+        return;
+    }
 
     // ── HTML navigation: network first, cached fallback ───────────
     if (event.request.mode === 'navigate') {
@@ -209,6 +219,44 @@ async function mushafCacheStrategy(request) {
     );
 }
 
+
+// ─── Network-first strategy for live Quran, Hadith and Radio data ───────────
+async function networkFirst(request, cacheName) {
+    const cache = await caches.open(cacheName);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 12000);
+
+    try {
+        const response = await fetch(request, {
+            signal: controller.signal,
+            cache: 'no-store'
+        });
+        if (response && response.ok && response.type !== 'opaque') {
+            try {
+                const headers = new Headers(response.headers);
+                headers.set(API_CACHE_TIME_HEADER, String(Date.now()));
+                const cachedResponse = new Response(response.clone().body, {
+                    status: response.status,
+                    statusText: response.statusText,
+                    headers
+                });
+                await cache.put(request, cachedResponse);
+            } catch (cacheError) {
+                console.warn('تعذر حفظ بيانات القرآن أو الأحاديث أو الإذاعات:', cacheError);
+            }
+        }
+        return response;
+    } catch (error) {
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        return new Response('تعذر جلب البيانات. تحقق من اتصال الإنترنت ثم أعد المحاولة.', {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+        });
+    } finally {
+        clearTimeout(timeoutId);
+    }
+}
 
 // ─── Stale-While-Revalidate Strategy (30-day retention) ───────────
 async function pruneExpiredApiCache() {
