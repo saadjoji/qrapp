@@ -130,9 +130,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 view.classList.add('active');
 
                 // Lazy load features
-                if (targetId === 'view-prayer' && !window.prayerLoaded) { loadPrayerTimes(); window.prayerLoaded = true; }
-                if (targetId === 'view-hadith' && !window.hadithLoaded) { loadHadith(); window.hadithLoaded = true; }
-                if (targetId === 'view-radio' && !window.radioLoaded) { loadRadio(); window.radioLoaded = true; }
+                if (targetId === 'view-prayer' && !window.prayerLoaded) {
+                    Promise.resolve(loadPrayerTimes()).then(() => { window.prayerLoaded = true; })
+                        .catch(error => console.warn('[نور القرآن] تعذر تحميل مواقيت الصلاة:', error));
+                }
+                if (targetId === 'view-hadith' && !window.hadithLoaded) {
+                    loadHadith().then(ok => { window.hadithLoaded = ok === true; });
+                }
+                if (targetId === 'view-radio' && !window.radioLoaded) {
+                    loadRadio().then(ok => { window.radioLoaded = ok === true; });
+                }
 
             } else {
                 view.style.display = 'none';
@@ -270,8 +277,11 @@ document.addEventListener('DOMContentLoaded', () => {
         surahsGrid.innerHTML = Array(12).fill('<div class="skeleton-card"></div>').join('');
         try {
             const res = await fetch('https://api.alquran.cloud/v1/meta');
+            if (!res.ok) throw new Error('Quran metadata HTTP ' + res.status);
             const data = await res.json();
-            currentSurahs = data.data.surahs.references;
+            const references = data?.data?.surahs?.references;
+            if (data?.status !== 'OK' || !Array.isArray(references) || references.length !== 114) throw new Error('Invalid Quran metadata response');
+            currentSurahs = references;
             renderSurahGrid(currentSurahs);
             loadTafsirSurahsDropdown(currentSurahs);
 
@@ -1982,24 +1992,40 @@ document.addEventListener('DOMContentLoaded', () => {
     const HADITH_PER_PAGE = 20;
 
     async function loadHadithCore(bookCode) {
-        document.getElementById('hadithList').innerHTML = '<div class="loading-state">جاري التحميل...</div>';
-        try {
-            const res = await fetch(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${bookCode}.min.json`);
-            if (!res.ok) throw new Error();
-            const data = await res.json();
-            hadithDataAll = data.hadiths || [];
-
-            // Random featured
-            if (hadithDataAll.length > 0) {
+        const list = document.getElementById('hadithList');
+        const pagination = document.getElementById('hadithPagination');
+        list.innerHTML = '<div class="loading-state">جاري تحميل الأحاديث والتحقق من المصدر...</div>';
+        pagination.style.display = 'none';
+        hadithDataAll = [];
+        let lastError = null;
+        const url = `https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${encodeURIComponent(bookCode)}.min.json`;
+        for (let attempt = 1; attempt <= 3; attempt++) {
+            try {
+                const controller = new AbortController();
+                const timeout = setTimeout(() => controller.abort(), 18000);
+                let res;
+                try { res = await fetch(url, { signal: controller.signal, cache: 'no-cache' }); }
+                finally { clearTimeout(timeout); }
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                if (!Array.isArray(data?.hadiths) || !data.hadiths.length) throw new Error('استجابة الأحاديث فارغة أو غير مكتملة');
+                hadithDataAll = data.hadiths.filter(h => h && typeof h.text === 'string' && h.text.trim());
+                if (!hadithDataAll.length) throw new Error('لا توجد أحاديث صالحة في الاستجابة');
+                hadithCurrentPage = 1;
                 renderRandomHadith();
+                renderHadithPage();
+                pagination.style.display = 'flex';
+                return true;
+            } catch (error) {
+                lastError = error;
+                console.warn(`[نور القرآن] محاولة تحميل الأحاديث ${attempt}/3:`, error);
+                if (attempt < 3) await new Promise(resolve => setTimeout(resolve, 700 * attempt));
             }
-
-            hadithCurrentPage = 1;
-            renderHadithPage();
-            document.getElementById('hadithPagination').style.display = 'flex';
-        } catch (e) {
-            document.getElementById('hadithList').innerHTML = '<div class="loading-state text-error">خطأ في التحميل.</div>';
         }
+        list.innerHTML = '<div class="loading-state text-error">تعذر تحميل الأحاديث حالياً. تحقق من الإنترنت ثم اضغط لإعادة المحاولة.</div><button class="btn btn-primary" id="retryHadithLoad" type="button">إعادة المحاولة</button>';
+        document.getElementById('retryHadithLoad')?.addEventListener('click', () => loadHadithCore(bookCode));
+        console.error('[نور القرآن] فشل تحميل الأحاديث:', lastError);
+        return false;
     }
 
     function renderRandomHadith() {
@@ -2044,150 +2070,69 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('btnHadithNext').disabled = (hadithCurrentPage === totalPages);
     }
 
-    function loadHadith() {
+    async function loadHadith() {
         const bookSelect = document.getElementById('hadithBookSelect');
-        loadHadithCore(bookSelect.value);
-
-        bookSelect.addEventListener('change', () => {
-            loadHadithCore(bookSelect.value);
-        });
-
-        document.getElementById('btnRefreshHadith').addEventListener('click', renderRandomHadith);
-
-        document.getElementById('btnHadithPrev').addEventListener('click', () => {
-            if (hadithCurrentPage > 1) { hadithCurrentPage--; renderHadithPage(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-        });
-        document.getElementById('btnHadithNext').addEventListener('click', () => {
-            const totalPages = Math.ceil(hadithDataAll.length / HADITH_PER_PAGE);
-            if (hadithCurrentPage < totalPages) { hadithCurrentPage++; renderHadithPage(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-        });
-    }
-
-    // ==========================================
-    // 10. Radio (Feature 3) — Enhanced with MP3Quran API
-    // ==========================================
-    window.isRadioMode = false;
-    let radioData = [];
-    let filteredRadioData = [];
-
-    // Featured / Pinned stations (always shown at top)
-    // Using multiple fallback URLs per station for reliability
-    const featuredStations = [
-        {
-            name: 'إذاعة القرآن الكريم - مصر',
-            url: 'https://stream.radiojar.com/8s5u5tpdtwzuv',
-            fallbackUrls: [
-                'https://n0a.radiojar.com/8s5u5tpdtwzuv',
-                'https://n0b.radiojar.com/8s5u5tpdtwzuv',
-            ],
-            category: 'featured',
-            countryCode: 'EG'
-        },
-        {
-            name: 'إذاعة القرآن الكريم - السعودية',
-            url: 'https://stream.radiojar.com/0tpy1h0kxtzuv',
-            fallbackUrls: [
-                'https://n0a.radiojar.com/0tpy1h0kxtzuv',
-                'https://n0b.radiojar.com/0tpy1h0kxtzuv',
-            ],
-            category: 'featured',
-            countryCode: 'SA'
-        },
-        {
-            name: 'إذاعة السنة النبوية - السعودية',
-            url: 'https://stream.radiojar.com/4wqre23fytzuv',
-            fallbackUrls: [
-                'https://n0a.radiojar.com/4wqre23fytzuv',
-                'https://n0b.radiojar.com/4wqre23fytzuv',
-            ],
-            category: 'featured',
-            countryCode: 'SA'
-        },
-    ];
-
-    // Category mapping for radios from MP3Quran API
-    const sunnaCategoryIds = [109066, 109067, 109073, 10903, 10904, 21114, 21115, 21116, 21117, 109069, 109083, 109076];
-    const specialCategoryIds = [108, 109, 110, 113, 114, 115, 116, 10906, 10907, 109060, 109061];
-
-    function categorizeRadio(radio) {
-        const id = radio.id;
-        if (sunnaCategoryIds.includes(id)) return 'sunnah';
-        if (specialCategoryIds.includes(id)) return 'special';
-        if (id >= 109038 && id <= 109059) return 'translation'; // translations
-        return 'quran';
-    }
-
-    /**
-     * Normalize and generate alternative stream URLs for a radio station.
-     * The backup.qurango.net streams can be unreliable on mobile,
-     * so we try multiple mirrors.
-     */
-    function getStreamUrls(station) {
-        const primary = station.url || station.URL || station.stream || '';
-        const urls = [primary];
-
-        // Add explicit fallback URLs if provided
-        if (station.fallbackUrls && Array.isArray(station.fallbackUrls)) {
-            urls.push(...station.fallbackUrls);
+        if (!bookSelect.dataset.listenersReady) {
+            bookSelect.dataset.listenersReady = 'true';
+            bookSelect.addEventListener('change', async () => { window.hadithLoaded = await loadHadithCore(bookSelect.value); });
+            document.getElementById('btnRefreshHadith').addEventListener('click', renderRandomHadith);
+            document.getElementById('btnHadithPrev').addEventListener('click', () => {
+                if (hadithCurrentPage > 1) { hadithCurrentPage--; renderHadithPage(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+            });
+            document.getElementById('btnHadithNext').addEventListener('click', () => {
+                const totalPages = Math.ceil(hadithDataAll.length / HADITH_PER_PAGE);
+                if (hadithCurrentPage < totalPages) { hadithCurrentPage++; renderHadithPage(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+            });
         }
-
-        // For qurango streams, try multiple mirror domains
-        if (primary.includes('backup.qurango.net')) {
-            const path = primary.replace('https://backup.qurango.net', '');
-            // Try the primary domain and additional mirrors
-            urls.push('https://qurango.net' + path);
-            urls.push('https://backup.qurango.net' + path); // ensure it's in the list
-        } else if (primary.includes('qurango.net')) {
-            const path = primary.replace(/https?:\/\/[^/]+/, '');
-            urls.push('https://backup.qurango.net' + path);
-        }
-
-        // For radiojar, try alternative subdomains
-        if (primary.includes('stream.radiojar.com')) {
-            const streamId = primary.replace('https://stream.radiojar.com/', '');
-            urls.push('https://n0a.radiojar.com/' + streamId);
-            urls.push('https://n0b.radiojar.com/' + streamId);
-        }
-
-        // Deduplicate
-        return [...new Set(urls)].filter(u => u);
+        return await loadHadithCore(bookSelect.value);
     }
 
     async function loadRadio() {
         const grid = document.getElementById('radioGrid');
         grid.innerHTML = '<div class="loading-state">جاري تحميل الإذاعات...</div>';
-        try {
-            const res = await fetch('https://www.mp3quran.net/api/v3/radios?language=ar');
-            const data = await res.json();
-            radioData = (data.radios || []).map(r => ({
-                ...r,
-                category: categorizeRadio(r)
-            }));
-
-            // Prepend featured stations
-            featuredStations.forEach((fs, i) => {
-                radioData.unshift({ ...fs, id: `featured-${i}`, isFeatured: true });
-            });
-
-            filteredRadioData = radioData;
-            renderRadioGrid(filteredRadioData);
-            setupRadioSearch();
-        } catch (e) {
-            // Fallback to the old API
-            try {
-                const res2 = await fetch('https://data-rosy.vercel.app/radio.json');
-                const fallback = await res2.json();
-                radioData = (fallback.radios || fallback).map(r => ({ ...r, category: 'quran' }));
-                featuredStations.forEach((fs, i) => {
-                    radioData.unshift({ ...fs, id: `featured-${i}`, isFeatured: true });
-                });
-                filteredRadioData = radioData;
-                renderRadioGrid(filteredRadioData);
-                setupRadioSearch();
-            } catch (e2) {
-                grid.innerHTML = '<div class="loading-state text-error">تعذر تحميل الإذاعات. تحقق من اتصال الإنترنت.</div>';
+        let loadedStations = [];
+        let lastError = null;
+        const sources = [
+            async () => {
+                const res = await fetch('https://www.mp3quran.net/api/v3/radios?language=ar', { cache: 'no-cache' });
+                if (!res.ok) throw new Error('MP3Quran radios HTTP ' + res.status);
+                const data = await res.json();
+                if (!Array.isArray(data?.radios) || !data.radios.length) throw new Error('قائمة الإذاعات فارغة');
+                return data.radios;
+            },
+            async () => {
+                const res = await fetch('https://data-rosy.vercel.app/radio.json', { cache: 'no-cache' });
+                if (!res.ok) throw new Error('Radio fallback HTTP ' + res.status);
+                const data = await res.json();
+                const radios = Array.isArray(data) ? data : data?.radios;
+                if (!Array.isArray(radios) || !radios.length) throw new Error('قائمة الإذاعات الاحتياطية فارغة');
+                return radios;
+            }
+        ];
+        for (let sourceIndex = 0; sourceIndex < sources.length && !loadedStations.length; sourceIndex++) {
+            for (let attempt = 1; attempt <= 2; attempt++) {
+                try { loadedStations = await sources[sourceIndex](); break; }
+                catch (error) {
+                    lastError = error;
+                    console.warn(`[نور القرآن] مصدر الإذاعات ${sourceIndex + 1}، محاولة ${attempt}:`, error);
+                    if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 600));
+                }
             }
         }
+        if (!loadedStations.length) {
+            grid.innerHTML = '<div class="loading-state text-error">تعذر جلب قائمة الإذاعات. تحقق من الإنترنت ثم أعد المحاولة.</div><button class="btn btn-primary" id="retryRadioLoad" type="button">إعادة المحاولة</button>';
+            document.getElementById('retryRadioLoad')?.addEventListener('click', async () => { window.radioLoaded = await loadRadio(); });
+            console.error('[نور القرآن] فشل تحميل الإذاعات:', lastError);
+            return false;
+        }
+        radioData = loadedStations.map((r, index) => ({ ...r, id: r.id ?? `radio-${index}`, category: categorizeRadio(r) }));
+        featuredStations.forEach((fs, i) => {
+            if (!radioData.some(r => (r.name || '').trim() === fs.name)) radioData.unshift({ ...fs, id: `featured-${i}`, isFeatured: true });
+        });
+        filteredRadioData = radioData;
+        renderRadioGrid(filteredRadioData);
+        setupRadioSearch();
+        return true;
     }
 
     function renderRadioGrid(radios) {
@@ -2227,7 +2172,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function setupRadioSearch() {
         const searchEl = document.getElementById('radioSearch');
-        if (!searchEl) return;
+        if (!searchEl || searchEl.dataset.listenersReady === 'true') return;
+        searchEl.dataset.listenersReady = 'true';
         let debounceTimer;
 
         searchEl.addEventListener('input', (e) => {
