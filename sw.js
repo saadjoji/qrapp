@@ -84,7 +84,7 @@ self.addEventListener('fetch', (event) => {
     // Live JSON data must prefer the network; stale cached API payloads can be incomplete.
     const liveDataRequest =
         url.hostname === 'api.alquran.cloud' ||
-        (url.hostname === 'www.mp3quran.net' && /\\/api\\/v3\\/(radios|reciters|meta)/.test(url.pathname)) ||
+        (url.hostname === 'www.mp3quran.net' && /\/api\/v3\/(radios|reciters|meta)/.test(url.pathname)) ||
         (url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('/hadith-api@'));
     if (liveDataRequest) {
         event.respondWith(networkFirst(event.request, API_CACHE));
