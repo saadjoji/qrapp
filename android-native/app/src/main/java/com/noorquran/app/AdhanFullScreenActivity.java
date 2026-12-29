@@ -83,8 +83,7 @@ public class AdhanFullScreenActivity extends Activity {
         prayerParams.topMargin = dp(8);
         card.addView(prayerTitle, prayerParams);
 
-        TextView message = text("حَيَّ عَلَى الصَّلَاةِ
-حَيَّ عَلَى الْفَلَاحِ", 21, 0xFF627A9B, Typeface.NORMAL);
+        TextView message = text("حَيَّ عَلَى الصَّلَاةِ\\nحَيَّ عَلَى الْفَلَاحِ", 21, 0xFF627A9B, Typeface.NORMAL);
         message.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams messageParams = matchWrap();
         messageParams.topMargin = dp(26);
