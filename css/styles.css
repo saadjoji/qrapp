@@ -10120,3 +10120,33 @@ button:active svg,
 .noor-prayer-setup-btn.is-saving::before{content:"";width:17px;height:17px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:noorSetupSpin .75s linear infinite}
 .noor-prayer-setup-offline:disabled{opacity:.55;cursor:wait}
 @keyframes noorSetupSpin{to{transform:rotate(360deg)}}
+
+
+/* Prayer selection: clear glass check icons with an obvious selected state. */
+.adhan-settings-card .adhan-prayer-options label{
+  position:relative;justify-content:flex-start;gap:.55rem;padding:.62rem .7rem;
+  min-height:46px;border:1px solid rgba(117,151,174,.22);
+  background:linear-gradient(135deg,rgba(255,255,255,.82),rgba(239,247,250,.72));
+  transition:border-color .18s,background .18s,box-shadow .18s;
+}
+.adhan-prayer-check-icon{
+  width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center;
+  border:1.5px solid #a9bdc8;border-radius:7px;background:rgba(255,255,255,.86);
+  color:#fff;transition:all .18s;
+}
+.adhan-prayer-check-icon svg{width:14px;height:14px;opacity:0;transform:scale(.7);transition:all .18s}
+.adhan-settings-card .adhan-prayer-options label input{
+  position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;
+}
+.adhan-settings-card .adhan-prayer-options label:has(input:checked){
+  border-color:rgba(76,145,124,.48);
+  background:linear-gradient(135deg,rgba(232,248,241,.96),rgba(247,252,249,.92));
+  box-shadow:0 3px 12px rgba(76,145,124,.08);
+}
+.adhan-settings-card .adhan-prayer-options label:has(input:checked) .adhan-prayer-check-icon{
+  border-color:#4f9b7b;background:linear-gradient(145deg,#70b99a,#43896e);
+  box-shadow:0 3px 8px rgba(67,137,110,.2);
+}
+.adhan-settings-card .adhan-prayer-options label:has(input:checked) .adhan-prayer-check-icon svg{opacity:1;transform:scale(1)}
+.adhan-settings-card .adhan-prayer-options label:focus-within{outline:2px solid rgba(96,145,170,.35);outline-offset:2px}
+@media(max-width:600px){.adhan-settings-card .adhan-prayer-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
