@@ -668,9 +668,9 @@
       }else if(result==='alarm_unavailable'){
         if(output)output.textContent='تعذر الوصول إلى منبّه Android. أعد تشغيل التطبيق وحاول مجدداً.';
       }else if(result==='scheduled_exact'||result==='scheduled_approx'){
-        const at=new Date(Date.now()+120000).toLocaleTimeString('ar-DZ',{hour:'2-digit',minute:'2-digit'});
+        const at=new Date(Date.now()+30000).toLocaleTimeString('ar-DZ',{hour:'2-digit',minute:'2-digit'});
         if(output)output.textContent=result==='scheduled_exact'
-          ? 'تمت الجدولة بنجاح للساعة '+at+'. افصل الإنترنت الآن، ثم أغلق التطبيق من شاشة التطبيقات الأخيرة وانتظر. سيظهر إشعار تجربة الأذان ويشتغل الصوت.'
+          ? 'تمت الجدولة بعد 30 ثانية للساعة '+at+'. افصل الإنترنت الآن، ثم أغلق التطبيق من شاشة التطبيقات الأخيرة وانتظر. سيظهر إشعار تجربة الأذان ويشتغل الصوت.'
           : 'تمت الجدولة للساعة '+at+'، لكن إذن المنبّهات الدقيقة غير مفعّل وقد يتأخر التنبيه. فعّل «المنبّهات والتذكيرات» للحصول على اختبار أدق.';
         if(button)button.textContent='تمت جدولة الاختبار';
       }else if(output){
@@ -757,10 +757,14 @@
       const selected=selectedPrayers();
       el.checked=selected.includes(el.dataset.setupPrayer);
     });
-    if(localStorage.getItem(setupKey)!=='1'){
-      setupGate.hidden=false;
-      document.body.classList.add('noor-prayer-setup-open');
-    }
+    const nativePermissionsReady=()=>{
+      if(!window.NoorAndroid)return true;
+      try{return window.NoorAndroid.hasNotificationPermission?.()===true && window.NoorAndroid.hasExactAlarmPermission?.()===true;}
+      catch(error){return false;}
+    };
+    const needsSetup=localStorage.getItem(setupKey)!=='1' || !nativePermissionsReady();
+    setupGate.hidden=!needsSetup;
+    document.body.classList.toggle('noor-prayer-setup-open',needsSetup);
   }
   watchOneSignal();
   const savedVoice=localStorage.getItem(KEYS.voice)||'beautiful_cc0';
