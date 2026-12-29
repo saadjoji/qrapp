@@ -621,6 +621,17 @@
     syncNativeAdhanSchedule();
   });
   document.querySelectorAll('[data-adhan-prayer]').forEach(el=>el.addEventListener('change',()=>{savePrayers();syncNativeAdhanSchedule();}));
+  $('noorSetupEnableLocation')?.addEventListener('click',()=>{
+    const state=$('noorSetupLocationState');
+    const nav=document.querySelector('.nav-btn[data-target="view-prayer"]')||document.querySelector('[data-target="view-prayer"]');
+    nav?.click();
+    if(!navigator.geolocation){
+      if(state)state.textContent='هذا الجهاز لا يتيح تحديد الموقع تلقائياً؛ يمكنك اختيار المدينة من قسم مواقيت الصلاة.';
+      return;
+    }
+    if(state)state.textContent='جارٍ طلب إذن الموقع من الهاتف…';
+    window.dispatchEvent(new Event('noor-request-location'));
+  });
   $('noorSetupEnableNotifications')?.addEventListener('click',()=>{
     // Reuse the single, fully permission-aware notification flow from the Adhan section.
     $('btnEnableAdhanNotifications')?.click();
@@ -720,7 +731,7 @@
   });
   window.addEventListener('online',()=>{
     if(currentVoice){loadVoiceSource(currentVoice);if(localStorage.getItem(KEYS.auto)==='1'&&window.NoorAndroid?.isAdhanAudioCached&&!window.NoorAndroid.isAdhanAudioCached(currentVoice.id))downloadVoice();}
-    if(localStorage.getItem('noor-adhan-library-auto-v1')!=='1')downloadAllLicensedVoices(true);
+    // The default adhan is bundled with Android; the optional voice library is user-initiated only.
   });
   window.addEventListener('noor-android-resumed',()=>{
     renderNotificationState(false);

@@ -1910,6 +1910,30 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
+        // Explicit location permission request from the first-run setup screen.
+        window.addEventListener('noor-request-location', () => {
+            if (!navigator.geolocation) return;
+            navigator.geolocation.getCurrentPosition((pos) => {
+                const lat = pos.coords.latitude;
+                const lon = pos.coords.longitude;
+                localStorage.setItem('prayer_lat', String(lat));
+                localStorage.setItem('prayer_lon', String(lon));
+                localStorage.removeItem('prayer_city_manual');
+                const requestId = ++prayerRequestSequence;
+                if (locationStatus) locationStatus.textContent = 'تم تحديد موقعك بنجاح؛ جارٍ تحديث مواقيت الصلاة…';
+                updateCityName(lat, lon);
+                fetchPrayerAPI(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=19`, requestId);
+                window.dispatchEvent(new Event('noor-prayer-times-updated'));
+                const state = document.getElementById('noorSetupLocationState');
+                if (state) state.textContent = 'تم تحديد موقعك وحفظه بنجاح.';
+            }, (error) => {
+                const state = document.getElementById('noorSetupLocationState');
+                if (state) state.textContent = error && error.code === 1
+                    ? 'رفضت إذن الموقع. فعّله من إعدادات التطبيق ثم أعد المحاولة.'
+                    : 'تعذر تحديد الموقع الآن. تحقق من GPS وحاول مجدداً.';
+            }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 300000 });
+        });
+
         // Keep the prayer location in sync if the user travels to another city.
         if (navigator.geolocation && !localStorage.getItem('prayer_city_manual') && !window.prayerLocationWatchId) {
             window.prayerLocationWatchId = navigator.geolocation.watchPosition(async (pos) => {

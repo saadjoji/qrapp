@@ -40,23 +40,34 @@ public class AdhanPlaybackService extends Service {
         String file = prefs.getString("audio_file", "");
         // Prayer-time playback must use the downloaded local file. Never silently depend on
         // network streaming: the alarm may fire while the phone is offline.
-        if (file.isEmpty() || !new java.io.File(file).isFile() || new java.io.File(file).length() <= 0) {
-            android.util.Log.w("NoorQuran", "No locally cached adhan audio; offline playback unavailable");
-            stopPlayback();
-            return;
-        }
         try {
             player = new MediaPlayer();
             player.setAudioAttributes(new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_ALARM)
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
-            player.setDataSource(file);
+            java.io.File cached = file.isEmpty() ? null : new java.io.File(file);
+            if (cached != null && cached.isFile() && cached.length() > 0) {
+                player.setDataSource(file);
+                player.setOnPreparedListener(MediaPlayer::start);
+                player.prepareAsync();
+            } else {
+                // Guaranteed offline fallback bundled inside the APK; no first-run download needed.
+                try (android.content.res.AssetFileDescriptor afd =
+                         getResources().openRawResourceFd(R.raw.adhan_default)) {
+                    if (afd == null) throw new IllegalStateException("Bundled adhan audio is missing");
+                    player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+                }
+                player.setOnPreparedListener(MediaPlayer::start);
+                player.prepareAsync();
+            }
             player.setOnCompletionListener(mp -> stopPlayback());
-            player.setOnErrorListener((mp, what, extra) -> { stopPlayback(); return true; });
-            player.setOnPreparedListener(MediaPlayer::start);
-            player.prepareAsync();
+            player.setOnErrorListener((mp, what, extra) -> {
+                android.util.Log.e("NoorQuran", "Adhan playback error: " + what + "/" + extra);
+                stopPlayback();
+                return true;
+            });
         } catch (Exception e) {
-            android.util.Log.e("NoorQuran", "Unable to play cached adhan audio", e);
+            android.util.Log.e("NoorQuran", "Unable to play local adhan audio", e);
             stopPlayback();
         }
     }
