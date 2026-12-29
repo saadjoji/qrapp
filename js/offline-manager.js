@@ -157,14 +157,27 @@
     const warsh = await fetch('./mushaf-warsh.json').then(r => r.ok ? r.json() : null).catch(() => null);
     result.push({ name: 'مصحف ورش النصي', ok: Array.isArray(warsh?.data?.surahs) && warsh.data.surahs.length === 114, detail: Array.isArray(warsh?.data?.surahs) ? warsh.data.surahs.length + ' سورة مضمّنة' : 'ملف المصحف غير متاح' });
     const data = await cached('hadith:ara-bukhari');
-    result.push({ name: 'صحيح البخاري', ok: Array.isArray(data) && data.length > 0, detail: Array.isArray(data) ? data.length + ' حديث محفوظ' : 'لم يُحمّل بعد' });
+    for (const [code, title] of HADITH_BOOKS) {
+      const book = code === 'ara-bukhari' ? data : await cached('hadith:' + code);
+      result.push({ name: title, ok: Array.isArray(book) && book.length > 0, detail: Array.isArray(book) ? book.length + ' حديث محفوظ' : 'لم يُحمّل بعد' });
+    }
+    const bundledData = {
+      azkar: Array.isArray(window.azkarData?.morning) && Array.isArray(window.azkarData?.evening),
+      quotes: Array.isArray(window.quotesData) && window.quotesData.length > 0,
+      werd: Array.isArray(window.werdData) && window.werdData.length > 0
+    };
+    result.push({ name: 'الأذكار والورد والمواعظ', ok: bundledData.azkar && bundledData.quotes && bundledData.werd, detail: 'بيانات مضمّنة داخل التطبيق' });
+    const atlas = await fetch('./assets/wallpapers/wallpaper-atlas.jpg', { method: 'HEAD' }).then(r => r.ok).catch(() => false);
+    result.push({ name: 'خلفيات الآيات والقوالب', ok: atlas, detail: atlas ? 'ملف الخلفيات المحلي متاح' : 'ملف الخلفيات غير متاح' });
+    const prayerSaved = Object.keys(localStorage).some(key => key.startsWith('noor-prayer-times-v1:') || key.startsWith('noor-prayer-city-v1:'));
+    result.push({ name: 'آخر مواقيت الصلاة', ok: prayerSaved, detail: prayerSaved ? 'يوجد توقيت محفوظ على الجهاز' : 'حمّل المواقيت مرة واحدة لحفظها محلياً' });
     for (const [edition, title] of TAFSIRS) {
       const count = await countTafsir(edition);
       result.push({ name: title, ok: count === 114, detail: count + ' / 114 سورة محفوظة' });
     }
     const media = await caches.open(MEDIA_CACHE);
     const audioKeys = await media.keys();
-    result.push({ name: 'التلاوات الصوتية', ok: audioKeys.length > 0, detail: audioKeys.length + ' ملف صوتي محفوظ' });
+    result.push({ name: 'التلاوات الصوتية', ok: audioKeys.length >= 114, detail: audioKeys.length + ' / 114 ملفاً للقارئ الذي تم تنزيله' });
     const pages = await caches.open('mushaf-pages-v1');
     const pageKeys = await pages.keys();
     result.push({ name: 'صور صفحات المصحف', ok: pageKeys.length === 604, detail: pageKeys.length + ' / 604 صفحة محفوظة' });
@@ -221,6 +234,13 @@
     }
   }
   document.addEventListener('DOMContentLoaded', () => {
+    $('btnOfflineAll')?.addEventListener('click', async () => {
+      if (running) return;
+      await run('text');
+      if (!cancelled) await run('pages');
+      if (!cancelled) await run('audio');
+      await verify().catch(() => {});
+    });
     $('btnOfflineText')?.addEventListener('click', () => run('text'));
     $('btnOfflineTafsir')?.addEventListener('click', () => run('tafsir'));
     $('btnOfflinePages')?.addEventListener('click', () => run('pages'));
