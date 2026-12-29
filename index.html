@@ -1304,7 +1304,25 @@
                     <h2>الإعدادات</h2>
                 </header>
 
-                <div class="settings-grid">
+                <div class="settings-group glass-card" id="offlineContentManager" style="grid-column:1/-1;">
+  <h3 class="settings-group-title">المحتوى المحلي والعمل دون إنترنت</h3>
+  <p style="color:var(--text-muted);line-height:1.8;">حمّل محتوى الأقسام إلى جهازك مرة واحدة. الراديو المباشر يبقى متصلاً بالإنترنت. يحتاج تنزيل التلاوات وصور المصحف إلى مساحة تخزين كافية.</p>
+  <div class="setting-item"><div class="setting-info"><h3>حالة التحميل</h3><p id="offlineDownloadStatus">يتم فحص الملفات المحفوظة...</p></div></div>
+  <div class="setting-item"><div class="setting-info"><h3 id="offlineDownloadSection">جاهزية المحتوى</h3><p id="offlineDownloadCount">—</p></div></div>
+  <progress id="offlineDownloadProgress" max="100" value="0" style="width:100%;height:12px;accent-color:var(--primary);"></progress>
+  <div class="picker-group" style="margin-top:1rem;flex-wrap:wrap;">
+    <button class="picker-btn" id="btnOfflineText" type="button">تحميل الأحاديث والتفاسير</button>
+    <button class="picker-btn" id="btnOfflineTafsir" type="button">تحميل التفاسير فقط</button>
+    <button class="picker-btn" id="btnOfflinePages" type="button">تحميل صور المصحف (604 صفحة)</button>
+    <button class="picker-btn" id="btnOfflineAudio" type="button">تحميل تلاوات القارئ المحدد (114 سورة)</button>
+  </div>
+  <div class="picker-group" style="margin-top:.75rem;flex-wrap:wrap;">
+    <button class="picker-btn" id="btnOfflineVerify" type="button">فحص المحتوى المحلي</button>
+    <button class="picker-btn" id="btnOfflineCancel" type="button">إيقاف التحميل</button>
+  </div>
+  <div id="offlineVerificationList" style="margin-top:1rem;"></div>
+</div>
+<div class="settings-grid">
                     <div class="settings-group glass-card" id="installAppCard">
                         <h3 class="settings-group-title">تثبيت التطبيق</h3>
                         <div class="setting-item">
@@ -1675,6 +1693,7 @@
 
     <script src="js/data.js" defer></script>
     <script src="js/offline-store.js" defer></script>
+    <script src="js/offline-manager.js" defer></script>
     <script src="js/sync-engine.js" defer></script>
     <script src="js/app.js" defer></script>
     <script src="js/qibla.js" defer></script>
