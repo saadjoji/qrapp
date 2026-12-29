@@ -10150,3 +10150,44 @@ button:active svg,
 .adhan-settings-card .adhan-prayer-options label:has(input:checked) .adhan-prayer-check-icon svg{opacity:1;transform:scale(1)}
 .adhan-settings-card .adhan-prayer-options label:focus-within{outline:2px solid rgba(96,145,170,.35);outline-offset:2px}
 @media(max-width:600px){.adhan-settings-card .adhan-prayer-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Qibla calibration guide — larger, clear and gently animated */
+#view-qibla .qibla-move-guide {
+    display:flex; align-items:center; gap:16px; width:min(100%,520px);
+    margin:8px auto 15px; padding:14px 16px;
+    border:1px solid rgba(143,116,209,.28); border-radius:20px;
+    background:linear-gradient(135deg,rgba(143,116,209,.13),rgba(255,255,255,.07));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 22px rgba(60,45,110,.08);
+    color:var(--text-main); text-align:right;
+}
+#view-qibla .qibla-move-visual {
+    position:relative; display:grid; place-items:center; flex:0 0 112px; width:112px; height:112px;
+    color:#8f74d1;
+}
+#view-qibla .qibla-move-orbit { position:absolute; inset:0; width:100%; height:100%; opacity:.8; animation:qiblaOrbitPulse 3s ease-in-out infinite; }
+#view-qibla .qibla-move-phone { position:relative; z-index:1; width:46px; height:74px; filter:drop-shadow(0 5px 8px rgba(75,55,140,.22)); transform-origin:50% 55%; animation:qiblaPhoneCalibrate 2.8s ease-in-out infinite; }
+#view-qibla .qibla-move-copy { display:flex; flex-direction:column; gap:6px; min-width:0; }
+#view-qibla .qibla-move-copy strong { font-size:1.08rem; line-height:1.6; color:var(--text-main); }
+#view-qibla .qibla-move-copy span { font-size:.98rem; line-height:1.9; color:var(--text-main); }
+#view-qibla .qibla-move-copy small { font-size:.88rem; line-height:1.7; color:var(--text-muted); }
+#view-qibla .qibla-help { font-size:.96rem !important; line-height:1.95 !important; }
+#view-qibla .qibla-status { font-size:1rem !important; line-height:1.9 !important; }
+@keyframes qiblaPhoneCalibrate {
+    0%,100% { transform:rotate(-13deg) translateY(0); }
+    25% { transform:rotate(13deg) translateY(-5px); }
+    50% { transform:rotate(-10deg) translateY(1px); }
+    75% { transform:rotate(10deg) translateY(-4px); }
+}
+@keyframes qiblaOrbitPulse { 0%,100% { transform:scale(.94); opacity:.58; } 50% { transform:scale(1.04); opacity:1; } }
+@media (max-width:600px) {
+    #view-qibla .qibla-move-guide { gap:10px; padding:11px; border-radius:17px; }
+    #view-qibla .qibla-move-visual { flex-basis:88px; width:88px; height:88px; }
+    #view-qibla .qibla-move-phone { width:38px; height:62px; }
+    #view-qibla .qibla-move-copy strong { font-size:1rem; }
+    #view-qibla .qibla-move-copy span { font-size:.91rem; }
+    #view-qibla .qibla-move-copy small { font-size:.82rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+    #view-qibla .qibla-move-orbit,#view-qibla .qibla-move-phone { animation:none !important; }
+}
