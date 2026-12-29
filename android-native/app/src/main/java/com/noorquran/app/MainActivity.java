@@ -225,6 +225,7 @@ public class MainActivity extends Activity {
                 try {
                     JSONArray items = new JSONArray(json);
                     AdhanScheduler.schedule(MainActivity.this, items);
+                    ensureFullScreenIntentAccess();
                 } catch (Exception e) {
                     Toast.makeText(MainActivity.this, "تعذر إعداد مواقيت الأذان", Toast.LENGTH_SHORT).show();
                 }
@@ -298,6 +299,27 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void stopAdhan() {
             stopService(new android.content.Intent(MainActivity.this, AdhanPlaybackService.class));
         }
+    }
+
+
+    private void ensureFullScreenIntentAccess() {
+        if (Build.VERSION.SDK_INT < 34) return;
+        NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (manager == null || manager.canUseFullScreenIntent()) return;
+        new AlertDialog.Builder(this)
+            .setTitle("فعّل شاشة الأذان بملء الشاشة")
+            .setMessage("حتى تظهر واجهة الأذان الكبيرة عند دخول وقت الصلاة والهاتف مقفل، اسمح لتطبيق نور القرآن باستخدام تنبيهات ملء الشاشة.")
+            .setPositiveButton("فتح الإعدادات", (dialog, which) -> {
+                try {
+                    Intent intent = new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                        Uri.parse("package:" + getPackageName()));
+                    startActivity(intent);
+                } catch (Exception e) {
+                    Toast.makeText(this, "يمكنك تفعيل صلاحية ملء الشاشة من إعدادات التطبيق", Toast.LENGTH_LONG).show();
+                }
+            })
+            .setNegativeButton("لاحقاً", (dialog, which) -> dialog.dismiss())
+            .show();
     }
 
     private boolean hasLocationPermission() {
