@@ -116,6 +116,16 @@
           <button id="noorSetupEnableLocation" class="noor-prayer-setup-btn" type="button">تحديد موقعي الآن</button>
           <small id="noorSetupLocationState" role="status" aria-live="polite">لم يتم تأكيد الموقع بعد.</small>
         </div>
+        <div class="noor-setup-permission-card" id="noorSetupExactAlarmCard">
+          <div class="noor-setup-permission-icon" aria-hidden="true">⏰</div>
+          <div class="noor-setup-permission-copy">
+            <b>المنبّهات والتذكيرات الدقيقة</b>
+            <small>اسمح بها حتى تصل تنبيهات الصلاة في وقتها، حتى عندما تكون الشاشة مقفلة.</small>
+            <small id="noorSetupExactAlarmState" role="status" aria-live="polite">جارٍ التحقق من حالة المنبّهات…</small>
+          </div>
+          <button id="noorSetupEnableExactAlarms" type="button">تفعيل المنبّهات والتذكيرات</button>
+          <label class="noor-setup-toggle" for="noorSetupAutoAdhan"><span><b>تشغيل صوت الأذان عند دخول الوقت</b><small>يستخدم التطبيق صوتاً محلياً مضمّناً، ولا يحتاج إلى تحميل.</small></span><input id="noorSetupAutoAdhan" type="checkbox" checked></label>
+        </div>
         <div class="noor-prayer-setup-notify adhan-notify-card" id="noorSetupNotifyCard">
           <div class="adhan-notify-icon" aria-hidden="true">
             <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -133,16 +143,6 @@
             <span id="noorSetupNotifyButtonText">تفعيل الآن</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
           </button>
-        </div>
-        <div class="noor-prayer-setup-step">
-          <b>اختر الصلوات التي تريد التنبيه لها</b>
-          <div class="noor-setup-prayer-list">
-            <label><input type="checkbox" data-setup-prayer="Fajr" checked><span>الفجر</span></label>
-            <label><input type="checkbox" data-setup-prayer="Dhuhr" checked><span>الظهر</span></label>
-            <label><input type="checkbox" data-setup-prayer="Asr" checked><span>العصر</span></label>
-            <label><input type="checkbox" data-setup-prayer="Maghrib" checked><span>المغرب</span></label>
-            <label><input type="checkbox" data-setup-prayer="Isha" checked><span>العشاء</span></label>
-          </div>
         </div>
         <p class="noor-prayer-setup-note">لأفضل نتيجة على Android، اسمح بالإشعارات والموقع، واجعل بطارية التطبيق «غير مقيّدة» إن كان الخيار متاحاً. قد يقيّد الهاتف عمل الخلفية؛ لذلك لا يمكن ضمان تشغيل ملف الأذان تلقائياً على كل الأجهزة.</p>
         <p id="noorPrayerSetupStatus" class="noor-prayer-setup-status" role="status" aria-live="polite">فعّل الموقع والإشعارات والمنبّهات، ثم احفظ الإعدادات للمتابعة.</p>

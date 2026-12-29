@@ -730,7 +730,7 @@
     }
   });
   window.addEventListener('online',()=>{
-    if(currentVoice){loadVoiceSource(currentVoice);if(localStorage.getItem(KEYS.auto)==='1'&&window.NoorAndroid?.isAdhanAudioCached&&!window.NoorAndroid.isAdhanAudioCached(currentVoice.id))downloadVoice();}
+    if(currentVoice)loadVoiceSource(currentVoice);
     // The default adhan is bundled with Android; the optional voice library is user-initiated only.
   });
   window.addEventListener('noor-android-resumed',()=>{

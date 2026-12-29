@@ -49,6 +49,8 @@ public class AdhanPlaybackService extends Service {
             if (cached != null && cached.isFile() && cached.length() > 0) {
                 player.setDataSource(file);
                 player.setOnPreparedListener(MediaPlayer::start);
+                player.setOnCompletionListener(mp -> stopPlayback());
+                player.setOnErrorListener((mp, what, extra) -> { stopPlayback(); return true; });
                 player.prepareAsync();
             } else {
                 // Guaranteed offline fallback bundled inside the APK; no first-run download needed.
@@ -58,14 +60,14 @@ public class AdhanPlaybackService extends Service {
                     player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
                 }
                 player.setOnPreparedListener(MediaPlayer::start);
+                player.setOnCompletionListener(mp -> stopPlayback());
+                player.setOnErrorListener((mp, what, extra) -> {
+                    android.util.Log.e("NoorQuran", "Bundled adhan playback error: " + what + "/" + extra);
+                    stopPlayback();
+                    return true;
+                });
                 player.prepareAsync();
             }
-            player.setOnCompletionListener(mp -> stopPlayback());
-            player.setOnErrorListener((mp, what, extra) -> {
-                android.util.Log.e("NoorQuran", "Adhan playback error: " + what + "/" + extra);
-                stopPlayback();
-                return true;
-            });
         } catch (Exception e) {
             android.util.Log.e("NoorQuran", "Unable to play local adhan audio", e);
             stopPlayback();

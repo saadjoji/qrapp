@@ -261,9 +261,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String scheduleAdhanOfflineTest() {
             if (!areNotificationsFullyEnabled()) return "notifications_disabled";
             android.content.SharedPreferences prefs = getSharedPreferences("noor_adhan", MODE_PRIVATE);
-            String audioPath = prefs.getString("audio_file", "");
-            java.io.File audio = audioPath == null ? null : new java.io.File(audioPath);
-            if (audio == null || !audio.isFile() || audio.length() <= 0) return "audio_missing";
+            // The APK includes a CC0 fallback recording in res/raw, so the offline test
+            // remains available even when the optional voice library has not been downloaded.
 
             AlarmManager manager = (AlarmManager) getSystemService(ALARM_SERVICE);
             if (manager == null) return "alarm_unavailable";
