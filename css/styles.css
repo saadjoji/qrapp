@@ -10101,3 +10101,16 @@ button:active svg,
 .adhan-offline-test #adhanOfflineTestStatus{margin:.65rem 0 0;padding:.65rem .75rem;border-radius:12px;background:rgba(255,255,255,.72);font-size:.82rem}
 [data-theme="dark"] .adhan-offline-test,[data-theme="amoled"] .adhan-offline-test{background:var(--bg-surface);border-color:var(--border-color)}
 [data-theme="dark"] .adhan-offline-test #adhanOfflineTestStatus,[data-theme="amoled"] .adhan-offline-test #adhanOfflineTestStatus{background:var(--bg-elevated)}
+
+
+/* First-run exact-alarm permission card — same soft glass language as Noor Quran. */
+.noor-setup-permission-card{display:grid;grid-template-columns:48px minmax(0,1fr);gap:11px;align-items:center;margin:10px 0;padding:14px;border:1px solid var(--glass-border,rgba(132,157,181,.25));border-radius:18px;background:var(--glass-bg,rgba(255,255,255,.76));box-shadow:var(--shadow-sm,0 7px 20px rgba(55,85,110,.07));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.noor-setup-permission-card[hidden]{display:none!important}
+.noor-setup-permission-icon{width:46px;height:46px;display:grid;place-items:center;border:1px solid var(--border-color,#dce8ec);border-radius:15px;background:linear-gradient(145deg,rgba(255,255,255,.9),var(--primary-light,#effaf3));font-size:23px}
+.noor-setup-permission-copy{min-width:0;display:grid;gap:4px}
+.noor-setup-permission-copy b{color:var(--text-main,#345365);font-size:12px}
+.noor-setup-permission-copy small{color:var(--text-muted,#718894);font-size:10px;line-height:1.75}
+.noor-setup-permission-card>button{grid-column:1/-1;width:100%;min-height:43px;border:1px solid var(--border-color,#dce8ec);border-radius:13px;background:linear-gradient(135deg,var(--primary,#6033D2),var(--primary-hover,#7653C8));color:#fff;font:inherit;font-size:11px;font-weight:800;box-shadow:0 6px 15px rgba(96,51,210,.14);cursor:pointer}
+.noor-setup-permission-card.is-enabled{border-color:rgba(54,157,111,.28)}
+.noor-setup-permission-card.is-enabled .noor-setup-permission-icon{color:#278456;background:linear-gradient(145deg,#f5fff8,#e4f6ec)}
+@media(max-width:380px){.noor-setup-permission-card{grid-template-columns:42px minmax(0,1fr);padding:11px}.noor-setup-permission-icon{width:40px;height:40px}}
