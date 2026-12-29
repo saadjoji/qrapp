@@ -287,44 +287,33 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadSurahs() {
         surahsGrid.innerHTML = Array(12).fill('<div class="skeleton-card"></div>').join('');
         try {
-            const res = await fetchWithTimeout('https://api.alquran.cloud/v1/meta', {}, 12000);
-            if (!res.ok) throw new Error('Quran metadata HTTP ' + res.status);
-            const data = await res.json();
-            const references = data?.data?.surahs?.references;
-            if (data?.status !== 'OK' || !Array.isArray(references) || references.length !== 114) throw new Error('Invalid Quran metadata response');
-            currentSurahs = references;
+            // The Warsh Quran index is bundled with the app; do not require an API
+            // for the surah list or the wallpaper creator.
+            const localResponse = await fetch('./mushaf-warsh.json');
+            if (!localResponse.ok) throw new Error('Local Quran data unavailable');
+            const localData = await localResponse.json();
+            const localSurahs = localData?.data?.surahs;
+            if (!Array.isArray(localSurahs) || localSurahs.length !== 114) {
+                throw new Error('Invalid local surah index');
+            }
+            currentSurahs = localSurahs.map(s => ({
+                number: Number(s.id),
+                name: s.name,
+                englishName: ''
+            }));
             renderSurahGrid(currentSurahs);
             loadTafsirSurahsDropdown(currentSurahs);
 
-            // Restore Continue Reading
             const savedSurah = localStorage.getItem('continue_reading_surah');
             if (savedSurah) {
                 tafsirSurahSelect.value = savedSurah;
                 loadTafsir();
             }
         } catch (error) {
-            // The full Warsh Quran data is bundled locally in the APK/PWA.
-            // Use its surah index when the metadata API is unavailable offline.
-            try {
-                const localResponse = await fetch('./mushaf-warsh.json');
-                if (!localResponse.ok) throw new Error('Local Quran data unavailable');
-                const localData = await localResponse.json();
-                const localSurahs = localData?.data?.surahs;
-                if (!Array.isArray(localSurahs) || !localSurahs.length) throw new Error('Invalid local surah index');
-                currentSurahs = localSurahs.map(s => ({
-                    number: Number(s.id),
-                    name: s.name,
-                    englishName: ''
-                }));
-                renderSurahGrid(currentSurahs);
-                loadTafsirSurahsDropdown(currentSurahs);
-            } catch (offlineError) {
-                console.error('[نور القرآن] تعذر تحميل فهرس السور دون اتصال:', offlineError);
-                surahsGrid.innerHTML = '<div class="loading-state text-error">تعذر تحميل فهرس السور المحفوظ. افتح التطبيق مرة واحدة مع الإنترنت ثم أعد المحاولة.</div>';
-            }
+            console.error('[نور القرآن] تعذر تحميل فهرس السور المحلي:', error);
+            surahsGrid.innerHTML = '<div class="loading-state text-error">تعذر فتح فهرس السور المحلي. أعد تثبيت نسخة التطبيق الكاملة.</div>';
         }
     }
-
     // Fetch reciters
     async function loadReciters() {
         try {
@@ -940,61 +929,84 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // Auto-save last read
         localStorage.setItem('continue_reading_surah', surahId);
         usageStats.mostUsedSection = 'tafsir';
         localStorage.setItem('usage', JSON.stringify(usageStats));
-
         tafsirContent.innerHTML = Array(3).fill('<div class="skeleton-aya"></div>').join('');
 
+        const cacheKey = `tafsir:${edition}:${surahId}`;
+        let payload = null;
         try {
-            const currentEdition = edition;
-            const arEdition = 'quran-uthmani';
+            payload = window.NoorOfflineStore ? await NoorOfflineStore.get(cacheKey) : null;
+        } catch (storageError) {
+            console.warn('[نور القرآن] تعذر قراءة التفسير المحفوظ:', storageError);
+        }
 
-            const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahId}/editions/${arEdition},${currentEdition}`);
-            const data = await res.json();
+        if (!payload) {
+            try {
+                const res = await fetchWithTimeout(
+                    `https://api.alquran.cloud/v1/surah/${surahId}/editions/quran-uthmani,${encodeURIComponent(edition)}`,
+                    {}, 15000
+                );
+                if (!res.ok) throw new Error('Tafsir API HTTP ' + res.status);
+                payload = await res.json();
+                if (payload?.status !== 'OK' || !Array.isArray(payload?.data?.[0]?.ayahs) ||
+                    !Array.isArray(payload?.data?.[1]?.ayahs) ||
+                    payload.data[0].ayahs.length !== payload.data[1].ayahs.length) {
+                    throw new Error('Invalid tafsir response');
+                }
+                if (window.NoorOfflineStore) {
+                    try { await NoorOfflineStore.set(cacheKey, payload); }
+                    catch (storageError) { console.warn('[نور القرآن] تعذر حفظ التفسير محلياً:', storageError); }
+                }
+            } catch (networkError) {
+                console.error('[نور القرآن] تعذر تحميل التفسير:', networkError);
+                tafsirContent.innerHTML = '<div class="loading-state text-error text-center">هذا التفسير غير محفوظ على الهاتف بعد. اتصل بالإنترنت وافتح السورة مرة واحدة لحفظها، ثم ستعمل دون اتصال.</div>';
+                return;
+            }
+        }
 
-            if (data.status !== 'OK') throw new Error();
-
-            const textAyahs = data.data[0].ayahs;
-            const tafsirAyahs = data.data[1].ayahs;
-
+        try {
+            const textAyahs = payload.data[0].ayahs;
+            const tafsirAyahs = payload.data[1].ayahs;
             tafsirContent.innerHTML = '';
-
             textAyahs.forEach((ayah, i) => {
-                const tafsir = tafsirAyahs[i].text;
                 const block = document.createElement('div');
                 block.className = 'aya-block';
-                block.innerHTML = `
-                    <div class="aya-actions">
-                        <button class="icon-btn copy-btn" data-text="${ayah.text}" aria-label="نسخ"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button>
-                    </div>
-                    <div class="aya-text quran-text">${ayah.text} <span class="aya-number">${ayah.numberInSurah}</span></div>
-                    <div class="tafsir-text">${tafsir}</div>
-                `;
-
-                // Hifz mode click to reveal logic
-                const ayaTxt = block.querySelector('.aya-text');
-                ayaTxt.addEventListener('click', () => {
-                    if (isHifzActive) ayaTxt.classList.toggle('revealed');
+                const ayaText = document.createElement('div');
+                ayaText.className = 'aya-text quran-text';
+                ayaText.textContent = ayah.text + ' ';
+                const number = document.createElement('span');
+                number.className = 'aya-number';
+                number.textContent = ayah.numberInSurah;
+                ayaText.appendChild(number);
+                const tafsir = document.createElement('div');
+                tafsir.className = 'tafsir-text';
+                tafsir.textContent = tafsirAyahs[i]?.text || 'لا يتوفر نص التفسير لهذه الآية.';
+                const actions = document.createElement('div');
+                actions.className = 'aya-actions';
+                const copy = document.createElement('button');
+                copy.className = 'icon-btn copy-btn';
+                copy.type = 'button';
+                copy.setAttribute('aria-label', 'نسخ');
+                copy.textContent = 'نسخ';
+                copy.addEventListener('click', async () => {
+                    try { await navigator.clipboard.writeText(ayah.text); copy.textContent = '✓'; }
+                    catch (_) { copy.textContent = 'تعذر النسخ'; }
+                    setTimeout(() => { copy.textContent = 'نسخ'; }, 1500);
                 });
-
-                // Copy
-                block.querySelector('.copy-btn').addEventListener('click', (e) => {
-                    navigator.clipboard.writeText(ayah.text);
-                    const originalhtml = e.currentTarget.innerHTML;
-                    e.currentTarget.innerHTML = '✓';
-                    setTimeout(() => e.currentTarget.innerHTML = originalhtml, 1500);
+                actions.appendChild(copy);
+                ayaText.addEventListener('click', () => {
+                    if (isHifzActive) ayaText.classList.toggle('revealed');
                 });
-
+                block.append(actions, ayaText, tafsir);
                 tafsirContent.appendChild(block);
             });
-
-        } catch (e) {
-            tafsirContent.innerHTML = '<div class="loading-state text-error text-center">خطأ في التحميل. حاول مجدداً.</div>';
+        } catch (renderError) {
+            console.error('[نور القرآن] تعذر عرض التفسير المحفوظ:', renderError);
+            tafsirContent.innerHTML = '<div class="loading-state text-error text-center">تعذر عرض بيانات التفسير المحفوظة.</div>';
         }
     }
-
     tafsirSurahSelect.addEventListener('change', loadTafsir);
     tafsirSelect.addEventListener('change', loadTafsir);
 
@@ -2009,6 +2021,20 @@ document.addEventListener('DOMContentLoaded', () => {
         pagination.style.display = 'none';
         hadithDataAll = [];
         let lastError = null;
+        // Read a previously downloaded book before attempting any network request.
+        try {
+            const savedBook = window.NoorOfflineStore ? await NoorOfflineStore.get('hadith:' + bookCode) : null;
+            if (Array.isArray(savedBook) && savedBook.length) {
+                hadithDataAll = savedBook;
+                hadithCurrentPage = 1;
+                renderRandomHadith();
+                renderHadithPage();
+                pagination.style.display = 'flex';
+                return true;
+            }
+        } catch (storageError) {
+            console.warn('[نور القرآن] تعذر قراءة كتاب الحديث المحفوظ:', storageError);
+        }
         const baseUrl = `https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${encodeURIComponent(bookCode)}`;
         // The provider explicitly supports both formats; try the normal JSON if minified fails.
         const urls = [baseUrl + '.min.json', baseUrl + '.json'];
@@ -2028,6 +2054,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     const validHadiths = data.hadiths.filter(h => h && typeof h.text === 'string' && h.text.trim());
                     if (!validHadiths.length) throw new Error('لا توجد أحاديث صالحة في الاستجابة');
                     hadithDataAll = validHadiths;
+                    if (window.NoorOfflineStore) {
+                        try { await NoorOfflineStore.set('hadith:' + bookCode, validHadiths); }
+                        catch (storageError) { console.warn('[نور القرآن] تعذر حفظ كتاب الحديث محلياً:', storageError); }
+                    }
                     loaded = true;
                     break;
                 } catch (error) {
@@ -2048,7 +2078,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return true;
         }
 
-        list.innerHTML = '<div class="loading-state text-error">تعذر تحميل الأحاديث حالياً. تحقق من الإنترنت ثم اضغط لإعادة المحاولة.</div><button class="btn btn-primary" id="retryHadithLoad" type="button">إعادة المحاولة</button>';
+        list.innerHTML = '<div class="loading-state text-error">هذا الكتاب غير محفوظ على الهاتف بعد. اتصل بالإنترنت وافتحه مرة واحدة لحفظه، ثم سيعمل دون اتصال.</div><button class="btn btn-primary" id="retryHadithLoad" type="button">إعادة المحاولة</button>';
         document.getElementById('retryHadithLoad')?.addEventListener('click', () => loadHadithCore(bookCode));
         console.error('[نور القرآن] فشل تحميل الأحاديث:', lastError);
         return false;
