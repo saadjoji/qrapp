@@ -10091,3 +10091,13 @@ button:active svg,
 .noor-setup-audio-download-copy small,.noor-setup-audio-download>small{color:#718b7e;font-size:9px;line-height:1.8}
 .noor-setup-audio-download button{width:100%;min-height:40px;padding:9px 12px;border:1px solid #c8e4d5;border-radius:11px;background:linear-gradient(135deg,#e2f5e9,#f7fcf8);color:#28744d;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
 .noor-setup-audio-download button:disabled{opacity:.55;cursor:wait}
+
+
+/* Offline adhan alarm test */
+.adhan-offline-test{margin:1rem 0;padding:1.15rem;border:1px solid #d5e9dc;border-radius:20px;background:linear-gradient(135deg,#f1faf4 0%,#fff 78%);box-shadow:var(--shadow-sm)}
+.adhan-offline-test h3{margin:.2rem 0 .45rem;color:var(--text-main);font-size:1.05rem}
+.adhan-offline-test p{margin:.35rem 0 .8rem;color:var(--text-muted);font-size:.88rem;line-height:1.75}
+.adhan-offline-test button{min-height:46px;width:100%;border-radius:14px}
+.adhan-offline-test #adhanOfflineTestStatus{margin:.65rem 0 0;padding:.65rem .75rem;border-radius:12px;background:rgba(255,255,255,.72);font-size:.82rem}
+[data-theme="dark"] .adhan-offline-test,[data-theme="amoled"] .adhan-offline-test{background:var(--bg-surface);border-color:var(--border-color)}
+[data-theme="dark"] .adhan-offline-test #adhanOfflineTestStatus,[data-theme="amoled"] .adhan-offline-test #adhanOfflineTestStatus{background:var(--bg-elevated)}
