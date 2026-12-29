@@ -604,6 +604,35 @@
     // Reuse the single, fully permission-aware notification flow from the Adhan section.
     $('btnEnableAdhanNotifications')?.click();
   });
+  $('btnScheduleOfflineAdhanTest')?.addEventListener('click',()=>{
+    const output=$('adhanOfflineTestStatus');
+    const button=$('btnScheduleOfflineAdhanTest');
+    if(!window.NoorAndroid?.scheduleAdhanOfflineTest){
+      if(output)output.textContent='اختبار الأذان بعد إغلاق التطبيق متاح في نسخة Android فقط.';
+      return;
+    }
+    try{
+      const result=window.NoorAndroid.scheduleAdhanOfflineTest();
+      if(result==='notifications_disabled'){
+        if(output)output.textContent='فعّل إشعارات نور القرآن من إعدادات الهاتف أولاً، ثم أعد الاختبار.';
+      }else if(result==='audio_missing'){
+        if(output)output.textContent='صوت الأذان غير محفوظ بعد. حمّل صوتاً على الهاتف ثم أعد الاختبار.';
+      }else if(result==='alarm_unavailable'){
+        if(output)output.textContent='تعذر الوصول إلى منبّه Android. أعد تشغيل التطبيق وحاول مجدداً.';
+      }else if(result==='scheduled_exact'||result==='scheduled_approx'){
+        const at=new Date(Date.now()+120000).toLocaleTimeString('ar-DZ',{hour:'2-digit',minute:'2-digit'});
+        if(output)output.textContent=result==='scheduled_exact'
+          ? 'تمت الجدولة بنجاح للساعة '+at+'. افصل الإنترنت الآن، ثم أغلق التطبيق من شاشة التطبيقات الأخيرة وانتظر. سيظهر إشعار تجربة الأذان ويشتغل الصوت.'
+          : 'تمت الجدولة للساعة '+at+'، لكن إذن المنبّهات الدقيقة غير مفعّل وقد يتأخر التنبيه. فعّل «المنبّهات والتذكيرات» للحصول على اختبار أدق.';
+        if(button)button.textContent='تمت جدولة الاختبار';
+      }else if(output){
+        output.textContent='لم نتمكن من جدولة الاختبار. تحقق من الأذونات ثم أعد المحاولة.';
+      }
+    }catch(error){
+      console.error('[نور القرآن] تعذر جدولة اختبار الأذان:',error);
+      if(output)output.textContent='حدث خطأ أثناء جدولة الاختبار. أعد المحاولة.';
+    }
+  });
   $('btnEnableAdhanNotifications').addEventListener('click',async()=>{
     if(localStorage.getItem(KEYS.notify)==='1'){
       localStorage.setItem(KEYS.notify,'0');
