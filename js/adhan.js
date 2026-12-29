@@ -303,7 +303,14 @@
     if(button)button.textContent=allowed?'إعدادات المنبّهات':'تفعيل المنبّهات والتذكيرات';
   }
   function syncControls(){
-    $('adhanAutoToggle').checked=localStorage.getItem(KEYS.auto)==='1';
+    if(window.NoorAndroid){
+      localStorage.setItem(KEYS.auto,'1');
+      $('adhanAutoToggle').checked=true;
+      $('adhanAutoToggle').disabled=true;
+      $('adhanAutoToggle').setAttribute('aria-checked','true');
+    }else{
+      $('adhanAutoToggle').checked=localStorage.getItem(KEYS.auto)==='1';
+    }
     const setupAuto=$('noorSetupAutoAdhan');
     if(setupAuto)setupAuto.checked=localStorage.getItem(KEYS.auto)==='1';
     $('adhanNotifyToggle').checked=localStorage.getItem(KEYS.notify)==='1';
@@ -603,9 +610,15 @@
     setVoice(event.target.value);
   });
   $('adhanAutoToggle').addEventListener('change',event=>{
-    localStorage.setItem(KEYS.auto,event.target.checked?'1':'0');
-    if(event.target.checked){
-      try{window.NoorAndroid?.requestExactAlarmPermission?.();}catch(error){}
+    if(window.NoorAndroid){
+      // Android adhan playback remains enabled; only system permissions can prevent delivery.
+      event.target.checked=true;
+      event.target.disabled=true;
+      localStorage.setItem(KEYS.auto,'1');
+      try{window.NoorAndroid.requestExactAlarmPermission?.();}catch(error){}
+      status('تشغيل الأذان مضبوط على التشغيل الدائم. اسمح بالمنبّهات الدقيقة من إعدادات الهاتف.');
+    }else{
+      localStorage.setItem(KEYS.auto,event.target.checked?'1':'0');
     }
     syncNativeAdhanSchedule();
   });
@@ -796,7 +809,8 @@
   setVoice(savedVoice,false);
   // On Android, the adhan is bundled in res/raw/adhan_default.mp3 and is ready offline.
   // Enable local playback by default; never auto-download an optional library voice.
-  if(window.NoorAndroid && localStorage.getItem(KEYS.auto)===null){
+  if(window.NoorAndroid){
+    // Keep automatic adhan enabled across app restarts and existing saved preferences.
     localStorage.setItem(KEYS.auto,'1');
   }
   const select=$('adhanVoiceSelect');
