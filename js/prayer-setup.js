@@ -163,10 +163,11 @@
   }
 
   function init() {
-    const button = $('noorPrayerSetupStart');
-    if (!button) return;
+    // The first-run screen is made of independent permission/action cards.
+    // Do not abort initialization when the optional legacy "start" button is absent.
     populateVoices();
-    button.addEventListener('click', runSetup);
+    const button = $('noorPrayerSetupStart');
+    if (button) button.addEventListener('click', runSetup);
     const offlineButton = $('noorPrayerSetupOffline');
     if (offlineButton) offlineButton.addEventListener('click', () => {
       status('دخلت إلى التطبيق دون إكمال إعداد الأذان. المواقيت والصوت والتنبيهات التي سبق حفظها تبقى متاحة؛ أكمل الإعداد عند توفر الإنترنت.');
