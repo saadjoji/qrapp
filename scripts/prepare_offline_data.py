@@ -47,6 +47,13 @@ def main():
             lambda d: (_ for _ in ()).throw(ValueError("Invalid hadith edition"))
                 if not isinstance(d.get("hadiths"), list) or not d["hadiths"] else None,
         )
+    save_json(
+        OUT / "quran-uthmani.json",
+        "https://api.alquran.cloud/v1/quran/quran-uthmani",
+        lambda d: (_ for _ in ()).throw(ValueError("Quran must contain 114 surahs"))
+            if d.get("status") != "OK" or not isinstance(d.get("data", {}).get("surahs"), list)
+            or len(d["data"]["surahs"]) != 114 else None,
+    )
     # Each tafsir is stored as a complete 114-surah response.
     for edition in TAFSIRS:
         save_json(
