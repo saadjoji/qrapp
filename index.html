@@ -179,19 +179,13 @@
         if (!gate) return;
         try {
           var completed = localStorage.getItem('noor-prayer-setup-completed-v1') === '1';
-          var permissionsReady = true;
-          if (window.NoorAndroid) {
-            try {
-              permissionsReady = window.NoorAndroid.hasNotificationPermission() === true &&
-                window.NoorAndroid.hasExactAlarmPermission() === true;
-            } catch (permissionError) { permissionsReady = false; }
-          }
-          var showSetup = !completed || !permissionsReady;
+          var showSetup = !completed;
           gate.hidden = !showSetup;
           document.body.classList.toggle('noor-prayer-setup-open', showSetup);
         } catch (error) {
-          gate.hidden = false;
-          document.body.classList.add('noor-prayer-setup-open');
+          // If saved state cannot be read, do not repeatedly interrupt returning users.
+          gate.hidden = true;
+          document.body.classList.remove('noor-prayer-setup-open');
         }
       })();
     </script>
