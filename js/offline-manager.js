@@ -203,9 +203,24 @@
     ui('نتيجة الفحص: ' + ok + ' من ' + result.length + ' عناصر مكتملة.', ok, result.length, 'فحص المحتوى المحلي');
     return result;
   }
+  async function prepareStorage() {
+    try {
+      if (navigator.storage?.persist) await navigator.storage.persist();
+      if (navigator.storage?.estimate) {
+        const estimate = await navigator.storage.estimate();
+        const free = Math.max(0, (estimate.quota || 0) - (estimate.usage || 0));
+        const mb = Math.round(free / 1024 / 1024);
+        const status = $('offlineDownloadStatus');
+        if (status) status.textContent = 'المساحة المتاحة تقريباً: ' + mb + ' ميغابايت. الملفات المكتملة تُحفظ تدريجياً ويمكن متابعة التحميل لاحقاً.';
+      }
+    } catch (error) {
+      console.warn('[نور القرآن] تعذر فحص مساحة التخزين:', error);
+    }
+  }
   async function run(task) {
     if (running) return;
     running = true; cancelled = false;
+    await prepareStorage();
     ['btnOfflineText','btnOfflineTafsir','btnOfflinePages','btnOfflineAudio','btnOfflineVerify','btnOfflineCancel'].forEach(id => { const b=$(id); if(b)b.disabled=id!=='btnOfflineCancel'; });
     try {
       let result;
