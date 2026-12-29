@@ -8,6 +8,7 @@ import json
 import os
 import pathlib
 import sys
+import time
 import urllib.request
 
 ROOT = pathlib.Path("android-native/app/src/main/assets/www")
@@ -23,11 +24,26 @@ TAFSIRS = [
 USER_AGENT = "NoorQuran-OfflineAPK-Build/1.0"
 
 def get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=45) as response:
-        if response.status != 200:
-            raise RuntimeError(f"HTTP {response.status}: {url}")
-        return response.read()
+    # Public CDNs may temporarily rate-limit large batches of page images.
+    urls = [url]
+    prefix = "https://raw.githubusercontent.com/"
+    if url.startswith(prefix):
+        urls.append("https://cdn.jsdelivr.net/gh/" + url[len(prefix):].replace("/main/", "@main/", 1))
+    last_error = None
+    for candidate in urls:
+        for attempt in range(8):
+            if attempt:
+                time.sleep(min(60, 2 ** attempt))
+            try:
+                req = urllib.request.Request(candidate, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
+                with urllib.request.urlopen(req, timeout=60) as response:
+                    if response.status != 200:
+                        raise RuntimeError(f"HTTP {response.status}: {candidate}")
+                    return response.read()
+            except Exception as exc:
+                last_error = exc
+                print(f"Download retry {attempt + 1}/8: {exc}")
+    raise RuntimeError(f"Download failed after retries: {url}: {last_error}")
 
 def save_json(path, url, validate):
     path.parent.mkdir(parents=True, exist_ok=True)
