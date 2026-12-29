@@ -1,6 +1,6 @@
-const CACHE_NAME = 'noor-quran-pwa-v42';
+const CACHE_NAME = 'noor-quran-pwa-v43';
 const MUSHAF_CACHE = 'mushaf-pages-v1';
-const API_CACHE = 'noor-quran-api-cache-v19';
+const API_CACHE = 'noor-quran-api-cache-v20';
 const API_CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const API_CACHE_TIME_HEADER = 'X-Noor-Quran-Cached-At';
 const MAX_MUSHAF_PAGES = 604;
