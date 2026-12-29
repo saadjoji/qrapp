@@ -230,6 +230,15 @@ public class MainActivity extends Activity {
                 }
             });
         }
+        @JavascriptInterface public boolean hasExactAlarmPermission() {
+            if (Build.VERSION.SDK_INT < 31) return true;
+            try {
+                AlarmManager alarms = (AlarmManager) getSystemService(ALARM_SERVICE);
+                return alarms != null && alarms.canScheduleExactAlarms();
+            } catch (Exception e) {
+                return false;
+            }
+        }
         @JavascriptInterface public void requestExactAlarmPermission() {
             if (Build.VERSION.SDK_INT >= 31) {
                 AlarmManager alarms = (AlarmManager) getSystemService(ALARM_SERVICE);
