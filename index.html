@@ -120,6 +120,15 @@
           <label class="noor-setup-toggle" for="noorSetupAutoAdhan"><span><b>تشغيل الأذان عند دخول الوقت</b><small>في نسخة Android يمكن تشغيله في الخلفية بعد منح الأذونات اللازمة.</small></span><input id="noorSetupAutoAdhan" type="checkbox" checked></label>
           <small class="noor-prayer-setup-adhan-info">🔔 يمكن تشغيل صوت الأذان تلقائياً عند دخول الوقت حتى عندما يكون التطبيق في الخلفية، بعد منح الأذونات اللازمة والسماح للتطبيق بالعمل في الخلفية.</small>
         </div>
+        <div class="noor-setup-permission-card" id="noorSetupExactAlarmCard" hidden>
+          <div class="noor-setup-permission-icon" aria-hidden="true">⏰</div>
+          <div class="noor-setup-permission-copy">
+            <b>المنبّهات والتذكيرات الدقيقة</b>
+            <small>فعّل هذا الإذن حتى تصل تنبيهات الصلاة في وقتها، حتى عندما تكون الشاشة مقفلة.</small>
+            <small id="noorSetupExactAlarmState" role="status" aria-live="polite">جارٍ التحقق من حالة المنبّهات…</small>
+          </div>
+          <button id="noorSetupEnableExactAlarms" type="button">تفعيل المنبّهات والتذكيرات</button>
+        </div>
         <div class="noor-setup-audio-download">
           <div class="noor-setup-audio-download-copy">
             <b>مكتبة الأذان المرخّصة</b>
@@ -157,16 +166,6 @@
           </div>
         </div>
         <p class="noor-prayer-setup-note">لأفضل نتيجة على Android، اسمح بالإشعارات والموقع، واجعل بطارية التطبيق «غير مقيّدة» إن كان الخيار متاحاً. قد يقيّد الهاتف عمل الخلفية؛ لذلك لا يمكن ضمان تشغيل ملف الأذان تلقائياً على كل الأجهزة.</p>
-        <div class="noor-setup-notify-card">
-          <div class="noor-setup-notify-icon" aria-hidden="true">🔔</div>
-          <div class="noor-setup-notify-copy">
-            <span>ابقَ قريباً من مواقيت الصلاة</span>
-            <b>فعّل إشعارات الأذان</b>
-            <p>سيصلك تنبيه عند دخول وقت الصلاة حتى عندما لا يكون التطبيق مفتوحاً.</p>
-            <small><i></i> الإشعارات غير مفعّلة على هذا الجهاز</small>
-          </div>
-          <button id="noorPrayerSetupStart" class="noor-setup-notify-btn" type="button">تفعيل الآن</button>
-        </div>
         <p id="noorPrayerSetupStatus" class="noor-prayer-setup-status" role="status" aria-live="polite">اضغط على «تفعيل الآن» لإكمال إعدادات التنبيهات والأذان.</p>
         <button id="noorPrayerSetupOffline" class="noor-prayer-setup-offline" type="button">الدخول الآن دون إكمال الإعداد</button>
       </section>
