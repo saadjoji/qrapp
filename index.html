@@ -167,9 +167,27 @@
         </div>
         <p class="noor-prayer-setup-note">لأفضل نتيجة على Android، اسمح بالإشعارات والموقع، واجعل بطارية التطبيق «غير مقيّدة» إن كان الخيار متاحاً. قد يقيّد الهاتف عمل الخلفية؛ لذلك لا يمكن ضمان تشغيل ملف الأذان تلقائياً على كل الأجهزة.</p>
         <p id="noorPrayerSetupStatus" class="noor-prayer-setup-status" role="status" aria-live="polite">اضغط على «تفعيل الآن» لإكمال إعدادات التنبيهات والأذان.</p>
+        <button id="noorPrayerSetupDone" class="noor-prayer-setup-btn" type="button">حفظ الإعدادات والمتابعة</button>
         <button id="noorPrayerSetupOffline" class="noor-prayer-setup-offline" type="button">الدخول الآن دون إكمال الإعداد</button>
       </section>
     </div>
+
+    <script>
+      // Show the first-run prayer setup before the rest of the app initializes.
+      (function () {
+        var gate = document.getElementById('noorPrayerSetupGate');
+        if (!gate) return;
+        try {
+          if (localStorage.getItem('noor-prayer-setup-completed-v1') !== '1') {
+            gate.hidden = false;
+            document.body.classList.add('noor-prayer-setup-open');
+          }
+        } catch (error) {
+          gate.hidden = false;
+          document.body.classList.add('noor-prayer-setup-open');
+        }
+      })();
+    </script>
 
     <div class="bg-pattern"></div>
 
