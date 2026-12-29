@@ -138,6 +138,8 @@ public class AdhanFullScreenActivity extends Activity {
 
         root.setOnTouchListener((v, event) -> handleSwipe(event));
         card.setOnTouchListener((v, event) -> handleSwipe(event));
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.setOnTouchListener((v, event) -> handleSwipe(event));
         scroll.addView(root);
         return scroll;
     }
