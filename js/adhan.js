@@ -549,6 +549,17 @@
   }
   window.noorDownloadAllLicensedAdhan=downloadAllLicensedVoices;
   $('btnDownloadAllAdhan')?.addEventListener('click',()=>downloadAllLicensedVoices(false));
+  $('noorSetupDownloadAllAdhan')?.addEventListener('click',async event=>{
+    const button=event.currentTarget;
+    const note=$('noorSetupAudioDownloadStatus');
+    button.disabled=true;
+    button.textContent='جارٍ تحميل الأصوات…';
+    if(note)note.textContent='يتم الآن حفظ الأصوات المرخّصة على الهاتف. أبقِ التطبيق مفتوحاً حتى يكتمل التحميل.';
+    const ok=await downloadAllLicensedVoices(false);
+    button.disabled=false;
+    button.textContent=ok?'اكتمل تحميل الأصوات':'إعادة محاولة التحميل';
+    if(note)note.textContent=ok?'تم حفظ جميع الأصوات المرخّصة ويمكنك استخدامها دون إنترنت.':'لم يكتمل التحميل؛ تحقق من الإنترنت ثم أعد المحاولة.';
+  });
   $('btnPlayAdhan').addEventListener('click',playAdhan);
   $('btnStopAdhan').addEventListener('click',()=>{
     try{window.NoorAndroid?.stopAdhan?.();}catch(error){}
