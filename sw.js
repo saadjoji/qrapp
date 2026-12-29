@@ -231,6 +231,9 @@ async function networkFirst(request, cacheName) {
             signal: controller.signal,
             cache: 'no-store'
         });
+        if (!response || !response.ok || response.type === 'opaque') {
+            throw new Error('Live API returned an unsuccessful response');
+        }
         if (response && response.ok && response.type !== 'opaque') {
             try {
                 const headers = new Headers(response.headers);
