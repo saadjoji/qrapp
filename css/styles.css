@@ -10083,3 +10083,11 @@ button:active svg,
 .noor-setup-notify-btn{grid-column:1/-1;width:100%;min-height:42px;border:0;border-radius:12px;background:linear-gradient(135deg,#16834b,#0e6b3b);color:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 5px 13px rgba(22,131,75,.15)}
 .noor-setup-notify-btn:disabled{opacity:.55}
 @media(prefers-color-scheme:dark){.noor-setup-notify-card{background:rgba(255,255,255,.94)}}
+
+
+.noor-setup-audio-download{display:grid;gap:8px;margin:10px 0;padding:12px;border:1px solid #d7e9e2;border-radius:15px;background:linear-gradient(125deg,rgba(237,249,243,.96),rgba(255,255,255,.94));box-shadow:0 5px 15px rgba(42,112,79,.06)}
+.noor-setup-audio-download-copy{display:grid;gap:4px}
+.noor-setup-audio-download-copy b{color:#326d55;font-size:12px}
+.noor-setup-audio-download-copy small,.noor-setup-audio-download>small{color:#718b7e;font-size:9px;line-height:1.8}
+.noor-setup-audio-download button{width:100%;min-height:40px;padding:9px 12px;border:1px solid #c8e4d5;border-radius:11px;background:linear-gradient(135deg,#e2f5e9,#f7fcf8);color:#28744d;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+.noor-setup-audio-download button:disabled{opacity:.55;cursor:wait}
