@@ -140,6 +140,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         views.forEach(view => {
             if (view.id === targetId) {
+                view.classList.remove('hidden');
+                view.setAttribute('aria-hidden', 'false');
                 view.style.display = 'block';
                 // trigger re-animation by removing and adding active
                 view.classList.remove('active');
@@ -169,6 +171,8 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 view.style.display = 'none';
                 view.classList.remove('active');
+                view.classList.add('hidden');
+                view.setAttribute('aria-hidden', 'true');
             }
         });
 
