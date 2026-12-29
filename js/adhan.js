@@ -728,41 +728,55 @@
     syncNativeAdhanSchedule();
   });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkPrayerTimes();});
-  // First-run setup gate: show until the user explicitly saves or skips setup.
+  // First-run setup gate: show once, then keep it dismissed permanently.
   const setupGate=$('noorPrayerSetupGate');
   if(setupGate){
     const setupKey='noor-prayer-setup-completed-v1';
-    const finishSetup=(saveChoices)=>{
-      if(saveChoices){
-        const chosen=[...document.querySelectorAll('[data-setup-prayer]:checked')].map(el=>el.dataset.setupPrayer);
-        const finalChoices=chosen.length?chosen:DEFAULT_PRAYERS;
-        localStorage.setItem(KEYS.prayers,JSON.stringify(finalChoices));
-        document.querySelectorAll('[data-adhan-prayer]').forEach(el=>{el.checked=finalChoices.includes(el.dataset.adhanPrayer);});
-        const voice=$('noorSetupAdhanVoice');
-        if(voice&&AUDIO_CHOICES.some(item=>item.id===voice.value))setVoice(voice.value);
-        const auto=$('noorSetupAutoAdhan');
-        if(auto){const toggle=$('adhanAutoToggle');if(toggle&&toggle.checked!==auto.checked){toggle.checked=auto.checked;toggle.dispatchEvent(new Event('change',{bubbles:true}));}}
-        if(localStorage.getItem(KEYS.notify)==='1'&&window.noorOneSignalReady){window.noorOneSignalReady.then(registerPushSubscription).catch(()=>{});}
+    const doneButton=$('noorPrayerSetupDone');
+    const skipButton=$('noorPrayerSetupOffline');
+    let setupFinishing=false;
+    const finishSetup=async(saveChoices)=>{
+      if(setupFinishing)return;
+      setupFinishing=true;
+      if(doneButton){doneButton.disabled=true;doneButton.classList.add('is-saving');doneButton.textContent='جارٍ حفظ الإعدادات…';}
+      if(skipButton)skipButton.disabled=true;
+      const setupStatus=$('noorPrayerSetupStatus');
+      if(setupStatus)setupStatus.textContent='جارٍ حفظ اختياراتك وتجهيز التطبيق…';
+      try{
+        if(saveChoices){
+          const chosen=[...document.querySelectorAll('[data-setup-prayer]:checked')].map(el=>el.dataset.setupPrayer);
+          const finalChoices=chosen.length?chosen:DEFAULT_PRAYERS;
+          localStorage.setItem(KEYS.prayers,JSON.stringify(finalChoices));
+          document.querySelectorAll('[data-adhan-prayer]').forEach(el=>{el.checked=finalChoices.includes(el.dataset.adhanPrayer);});
+          const voice=$('noorSetupAdhanVoice');
+          if(voice&&AUDIO_CHOICES.some(item=>item.id===voice.value))setVoice(voice.value);
+          const auto=$('noorSetupAutoAdhan');
+          if(auto){const toggle=$('adhanAutoToggle');if(toggle&&toggle.checked!==auto.checked){toggle.checked=auto.checked;toggle.dispatchEvent(new Event('change',{bubbles:true}));}}
+          if(localStorage.getItem(KEYS.notify)==='1'&&window.noorOneSignalReady){window.noorOneSignalReady.then(registerPushSubscription).catch(()=>{});}
+        }
+        // Brief confirmation animation is for saving preferences only, not audio downloads.
+        await new Promise(resolve=>setTimeout(resolve,700));
+        localStorage.setItem(setupKey,'1');
+        setupGate.hidden=true;
+        document.body.classList.remove('noor-prayer-setup-open');
+        status(saveChoices?'تم حفظ إعداداتك بنجاح.':'تم تخطي الإعداد الأول. يمكنك تعديل التنبيهات لاحقاً من داخل التطبيق.');
+      }catch(error){
+        console.error('[نور القرآن] تعذر حفظ إعداد البداية:',error);
+        setupFinishing=false;
+        if(doneButton){doneButton.disabled=false;doneButton.classList.remove('is-saving');doneButton.textContent='إعادة محاولة الحفظ والمتابعة';}
+        if(skipButton)skipButton.disabled=false;
+        if(setupStatus)setupStatus.textContent='لم يتم حفظ الإعدادات. تحقق من مساحة التخزين ثم أعد المحاولة.';
       }
-      localStorage.setItem(setupKey,'1');
-      setupGate.hidden=true;
-      document.body.classList.remove('noor-prayer-setup-open');
-      status(saveChoices?'تم حفظ إعدادات التنبيهات.':'يمكنك إكمال إعدادات الأذان لاحقاً من قسم الأذان.');
     };
-    $('noorPrayerSetupDone')?.addEventListener('click',()=>finishSetup(true));
-    $('noorPrayerSetupOffline')?.addEventListener('click',()=>finishSetup(false));
+    doneButton?.addEventListener('click',()=>finishSetup(true));
+    skipButton?.addEventListener('click',()=>finishSetup(false));
     const setupVoice=$('noorSetupAdhanVoice');
     if(setupVoice)setupVoice.addEventListener('change',()=>{if(AUDIO_CHOICES.some(item=>item.id===setupVoice.value))setVoice(setupVoice.value);});
     document.querySelectorAll('[data-setup-prayer]').forEach(el=>{
       const selected=selectedPrayers();
       el.checked=selected.includes(el.dataset.setupPrayer);
     });
-    const nativePermissionsReady=()=>{
-      if(!window.NoorAndroid)return true;
-      try{return window.NoorAndroid.hasNotificationPermission?.()===true && window.NoorAndroid.hasExactAlarmPermission?.()===true;}
-      catch(error){return false;}
-    };
-    const needsSetup=localStorage.getItem(setupKey)!=='1' || !nativePermissionsReady();
+    const needsSetup=localStorage.getItem(setupKey)!=='1';
     setupGate.hidden=!needsSetup;
     document.body.classList.toggle('noor-prayer-setup-open',needsSetup);
   }
