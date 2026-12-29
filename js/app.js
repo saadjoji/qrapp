@@ -547,54 +547,55 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function fetchSurahCC(surahId) {
         fpCCContainer.dataset.surahId = surahId;
-        fpCCContainer.innerHTML = '<div class="cc-placeholder">يتم تحميل الآيات...</div>';
+        fpCCContainer.innerHTML = '<div class="cc-placeholder">يتم تجهيز الآيات من مصحف ورش المحلي...</div>';
         currentAyahsData = [];
         try {
-            const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahId}`);
-            const data = await res.json();
-            const ayahs = data.data.ayahs;
+            const response = await fetch('./mushaf-warsh.json');
+            if (!response.ok) throw new Error('Local Warsh Quran file unavailable');
+            const local = await response.json();
+            const surah = local?.data?.surahs?.find(item => Number(item.id) === Number(surahId));
+            if (!Array.isArray(surah?.ayahs) || !surah.ayahs.length) throw new Error('Local surah not found');
 
             fpCCContainer.innerHTML = '';
-            ayahs.forEach((ayah, i) => {
+            surah.ayahs.forEach((ayah, i) => {
+                const verseText = String(ayah.text || '').trim();
+                const numberInSurah = Number(ayah.number || i + 1);
                 const sp = document.createElement('span');
                 sp.className = 'fp-cc-verse';
-                sp.id = `fp-verse-${i}`;
-                sp.innerHTML = `${ayah.text} <span class="fp-ayah-container"><span class="fp-ayah-symbol">۝</span><span class="fp-ayah-num">${ayah.numberInSurah}</span></span> `;
+                sp.id = 'fp-verse-' + i;
+                sp.appendChild(document.createTextNode(verseText + ' '));
+                const wrap = document.createElement('span');
+                wrap.className = 'fp-ayah-container';
+                const symbol = document.createElement('span');
+                symbol.className = 'fp-ayah-symbol';
+                symbol.textContent = '۝';
+                const number = document.createElement('span');
+                number.className = 'fp-ayah-num';
+                number.textContent = String(numberInSurah);
+                wrap.append(symbol, number);
+                sp.appendChild(wrap);
 
-                // Tap-to-sync interaction
-                sp.addEventListener('click', (e) => {
+                sp.addEventListener('click', () => {
                     if (!audioEl.src || !audioEl.duration) return;
-
-                    // Visual feedback
                     const ripple = document.createElement('div');
                     ripple.className = 'verse-ripple ripple-active';
                     sp.appendChild(ripple);
                     setTimeout(() => ripple.remove(), 600);
                     sp.classList.add('calibrating');
                     setTimeout(() => sp.classList.remove('calibrating'), 500);
-
-                    // Calibrate sync engine
                     syncEngine.calibrate(i, audioEl.currentTime);
                     updateSyncEngineUI();
                     updateSmartCC();
                 });
-
-                currentAyahsData.push({
-                    element: sp,
-                    length: ayah.text.length,
-                    text: ayah.text
-                });
+                currentAyahsData.push({ element: sp, length: verseText.length, text: verseText });
                 fpCCContainer.appendChild(sp);
             });
 
-            // Wait for audio metadata to initialize SyncEngine
-            if (audioEl.readyState >= 1) {
-                await initSyncEngine();
-            } else {
-                audioEl.addEventListener('loadedmetadata', initSyncEngine, { once: true });
-            }
-        } catch (e) {
-            fpCCContainer.innerHTML = '<div class="cc-placeholder text-error">تعذر تحميل الآيات</div>';
+            if (audioEl.readyState >= 1) await initSyncEngine();
+            else audioEl.addEventListener('loadedmetadata', initSyncEngine, { once: true });
+        } catch (error) {
+            console.error('[نور القرآن] تعذر عرض آيات المصحف المحلي:', error);
+            fpCCContainer.innerHTML = '<div class="cc-placeholder text-error">تعذر فتح نص المصحف المحلي. تحقق من ملف المصحف داخل التطبيق.</div>';
         }
     }
 
