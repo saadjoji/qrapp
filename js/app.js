@@ -9,6 +9,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // 0. Utility Functions
     // ==========================================
 
+    // Corrupt or outdated local settings must never stop the whole app from starting.
+    function safeJSONParse(raw, fallback) {
+        try { return raw == null || raw === '' ? fallback : JSON.parse(raw); }
+        catch (error) { console.warn('[نور القرآن] تم تجاهل بيانات محلية غير صالحة:', error); return fallback; }
+    }
+
     /**
      * Arabic text normalization for fuzzy search.
      * Normalizes hamza variants, taa marbuta, alef maqsura,
@@ -146,10 +152,18 @@ document.addEventListener('DOMContentLoaded', () => {
                         .catch(error => console.warn('[نور القرآن] تعذر تحميل مواقيت الصلاة:', error));
                 }
                 if (targetId === 'view-hadith' && !window.hadithLoaded) {
-                    loadHadith().then(ok => { window.hadithLoaded = ok === true; });
+                    loadHadith().then(ok => { window.hadithLoaded = ok === true; }).catch(error => {
+                        window.hadithLoaded = false;
+                        console.error('[نور القرآن] تعذر تهيئة قسم الأحاديث:', error);
+                        const list = document.getElementById('hadithList');
+                        if (list) list.innerHTML = '<div class="loading-state text-error">تعذر فتح قسم الأحاديث. أعد المحاولة.</div>';
+                    });
                 }
                 if (targetId === 'view-radio' && !window.radioLoaded) {
-                    loadRadio().then(ok => { window.radioLoaded = ok === true; });
+                    loadRadio().then(ok => { window.radioLoaded = ok === true; }).catch(error => {
+                        window.radioLoaded = false;
+                        console.error('[نور القرآن] تعذر تهيئة قسم الراديو:', error);
+                    });
                 }
 
             } else {
@@ -332,7 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 localStorage.setItem('noor_reciters_cache_v1', JSON.stringify(compactReciters));
                 data = { reciters: compactReciters };
             } catch (networkError) {
-                const cachedReciters = JSON.parse(localStorage.getItem('noor_reciters_cache_v1') || 'null');
+                const cachedReciters = safeJSONParse(localStorage.getItem('noor_reciters_cache_v1'), null);
                 if (!Array.isArray(cachedReciters) || !cachedReciters.length) throw networkError;
                 data = { reciters: cachedReciters };
                 console.info('[نور القرآن] استخدام قائمة القراء المحفوظة دون اتصال.');
@@ -1034,7 +1048,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!window.azkarData || !window.azkarData[category]) return;
 
         const list = window.azkarData[category];
-        const savedProgress = JSON.parse(localStorage.getItem(getTodayAzkarKey()) || '{}');
+        const savedProgress = safeJSONParse(localStorage.getItem(getTodayAzkarKey()), {});
         if (!savedProgress[category]) savedProgress[category] = {};
 
         list.forEach((zekr, idx) => {
@@ -1162,7 +1176,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const achievementsGrid = document.getElementById('achievementsGrid');
 
     const gamificationEngine = {
-        data: JSON.parse(localStorage.getItem('gami_data')) || {
+        data: safeJSONParse(localStorage.getItem('gami_data'), null) || {
             streak: 0,
             lastDate: null,
             azkarToday: 0,
@@ -2454,7 +2468,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
 
     // Mini Analytics
-    const usageStats = JSON.parse(localStorage.getItem('usage')) || {
+    const usageStats = safeJSONParse(localStorage.getItem('usage'), null) || {
         totalSessions: 0,
         mostUsedSection: 'home'
     };
