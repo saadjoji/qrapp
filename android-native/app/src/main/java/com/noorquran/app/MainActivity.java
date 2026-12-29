@@ -248,6 +248,35 @@ public class MainActivity extends Activity {
             else editor.remove("audio_file");
             editor.apply();
         }
+        @JavascriptInterface public String scheduleAdhanOfflineTest() {
+            if (!areNotificationsFullyEnabled()) return "notifications_disabled";
+            android.content.SharedPreferences prefs = getSharedPreferences("noor_adhan", MODE_PRIVATE);
+            String audioPath = prefs.getString("audio_file", "");
+            java.io.File audio = audioPath == null ? null : new java.io.File(audioPath);
+            if (audio == null || !audio.isFile() || audio.length() <= 0) return "audio_missing";
+
+            AlarmManager manager = (AlarmManager) getSystemService(ALARM_SERVICE);
+            if (manager == null) return "alarm_unavailable";
+            long at = System.currentTimeMillis() + 120000L;
+            Intent test = new Intent(MainActivity.this, AdhanAlarmReceiver.class);
+            test.putExtra("prayer_name", "تجربة الأذان");
+            test.putExtra("prayer_id", "offline_test");
+            test.putExtra("play_adhan", true);
+            test.putExtra("prayer_timestamp", at);
+            PendingIntent pending = PendingIntent.getBroadcast(MainActivity.this, 881042, test,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            manager.cancel(pending);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                if (Build.VERSION.SDK_INT >= 31 && !manager.canScheduleExactAlarms()) {
+                    manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending);
+                    return "scheduled_approx";
+                }
+                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending);
+            } else {
+                manager.setExact(AlarmManager.RTC_WAKEUP, at, pending);
+            }
+            return "scheduled_exact";
+        }
         @JavascriptInterface public void playAdhanNow() {
             runOnUiThread(() -> {
                 Intent service = new Intent(MainActivity.this, AdhanPlaybackService.class);
