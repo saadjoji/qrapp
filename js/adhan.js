@@ -728,6 +728,38 @@
     syncNativeAdhanSchedule();
   });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkPrayerTimes();});
+  // First-run setup gate: show until the user explicitly saves or skips setup.
+  const setupGate=$('noorPrayerSetupGate');
+  if(setupGate){
+    const setupKey='noor-prayer-setup-completed-v1';
+    const finishSetup=(saveChoices)=>{
+      if(saveChoices){
+        const chosen=[...document.querySelectorAll('[data-setup-prayer]:checked')].map(el=>el.dataset.setupPrayer);
+        localStorage.setItem(KEYS.prayers,JSON.stringify(chosen.length?chosen:DEFAULT_PRAYERS));
+        const voice=$('noorSetupAdhanVoice');
+        if(voice&&AUDIO_CHOICES.some(item=>item.id===voice.value))setVoice(voice.value);
+        const auto=$('noorSetupAutoAdhan');
+        if(auto){const toggle=$('adhanAutoToggle');if(toggle&&toggle.checked!==auto.checked){toggle.checked=auto.checked;toggle.dispatchEvent(new Event('change',{bubbles:true}));}}
+        savePrayers();
+      }
+      localStorage.setItem(setupKey,'1');
+      setupGate.hidden=true;
+      document.body.classList.remove('noor-prayer-setup-open');
+      status(saveChoices?'تم حفظ إعدادات التنبيهات.':'يمكنك إكمال إعدادات الأذان لاحقاً من قسم الأذان.');
+    };
+    $('noorPrayerSetupDone')?.addEventListener('click',()=>finishSetup(true));
+    $('noorPrayerSetupOffline')?.addEventListener('click',()=>finishSetup(false));
+    const setupVoice=$('noorSetupAdhanVoice');
+    if(setupVoice)setupVoice.addEventListener('change',()=>{if(AUDIO_CHOICES.some(item=>item.id===setupVoice.value))setVoice(setupVoice.value);});
+    document.querySelectorAll('[data-setup-prayer]').forEach(el=>{
+      const selected=selectedPrayers();
+      el.checked=selected.includes(el.dataset.setupPrayer);
+    });
+    if(localStorage.getItem(setupKey)!=='1'){
+      setupGate.hidden=false;
+      document.body.classList.add('noor-prayer-setup-open');
+    }
+  }
   watchOneSignal();
   const savedVoice=localStorage.getItem(KEYS.voice)||'beautiful_cc0';
   setVoice(savedVoice,false);
