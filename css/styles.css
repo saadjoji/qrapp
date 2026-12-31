@@ -10262,3 +10262,78 @@ button:active svg,
 .ayah-wallpaper-preview .ayah-wallpaper-bg-image{position:absolute;display:block;max-width:none!important;z-index:0;pointer-events:none}
 .ayah-wallpaper-preview .ayah-wallpaper-preview-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(8,12,24,.20),rgba(8,12,24,.56))}
 .ayah-wallpaper-preview .ayah-wallpaper-preview-inner{position:relative;z-index:2}
+
+
+/* Transparent glass frames for Adhan notification page */
+#view-adhan .adhan-settings-card,
+#view-adhan .adhan-notify-card,
+#view-adhan .adhan-notify-success,
+#view-adhan .adhan-player-card,
+#view-adhan .adhan-offline-test,
+#view-adhan .adhan-library-card {
+    position: relative;
+    background: linear-gradient(135deg, rgba(255,255,255,.56), rgba(255,255,255,.28)) !important;
+    border: 1px solid rgba(255,255,255,.72) !important;
+    border-radius: 22px;
+    box-shadow: 0 10px 28px rgba(32,105,66,.07), inset 0 1px 0 rgba(255,255,255,.72);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    backdrop-filter: blur(18px) saturate(145%);
+}
+#view-adhan .adhan-settings-card::before,
+#view-adhan .adhan-notify-card::before,
+#view-adhan .adhan-player-card::before,
+#view-adhan .adhan-offline-test::before,
+#view-adhan .adhan-library-card::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border: 1px solid rgba(255,255,255,.38);
+    border-radius: 17px;
+    pointer-events: none;
+}
+#view-adhan .adhan-settings-card > *,
+#view-adhan .adhan-notify-card > *,
+#view-adhan .adhan-player-card > *,
+#view-adhan .adhan-offline-test > *,
+#view-adhan .adhan-library-card > * {
+    position: relative;
+    z-index: 1;
+}
+#view-adhan .adhan-prayer-options label,
+#view-adhan .adhan-notice,
+#view-adhan .adhan-voice-select {
+    background: rgba(255,255,255,.34) !important;
+    border-color: rgba(255,255,255,.68) !important;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+#view-adhan .adhan-notify-icon,
+#view-adhan .adhan-sound-icon {
+    background: rgba(255,255,255,.48);
+    border: 1px solid rgba(255,255,255,.7);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 6px 16px rgba(28,112,66,.06);
+}
+[data-theme="dark"] #view-adhan .adhan-settings-card,
+[data-theme="dark"] #view-adhan .adhan-notify-card,
+[data-theme="dark"] #view-adhan .adhan-notify-success,
+[data-theme="dark"] #view-adhan .adhan-player-card,
+[data-theme="dark"] #view-adhan .adhan-offline-test,
+[data-theme="dark"] #view-adhan .adhan-library-card,
+[data-theme="amoled"] #view-adhan .adhan-settings-card,
+[data-theme="amoled"] #view-adhan .adhan-notify-card,
+[data-theme="amoled"] #view-adhan .adhan-notify-success,
+[data-theme="amoled"] #view-adhan .adhan-player-card,
+[data-theme="amoled"] #view-adhan .adhan-offline-test,
+[data-theme="amoled"] #view-adhan .adhan-library-card {
+    background: linear-gradient(135deg, rgba(255,255,255,.075), rgba(255,255,255,.025)) !important;
+    border-color: rgba(255,255,255,.14) !important;
+    box-shadow: 0 10px 28px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.08);
+}
+@media (max-width: 600px) {
+    #view-adhan .adhan-settings-card,
+    #view-adhan .adhan-notify-card,
+    #view-adhan .adhan-notify-success,
+    #view-adhan .adhan-player-card,
+    #view-adhan .adhan-offline-test,
+    #view-adhan .adhan-library-card { border-radius: 19px; }
+}
