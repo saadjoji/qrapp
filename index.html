@@ -1916,8 +1916,14 @@ document.addEventListener('DOMContentLoaded', () => {
     button.type='button'; button.className='wallpaper-library-thumb';
     button.setAttribute('aria-label','اختيار خلفية '+scene.label);
     button.style.cssText='border:1px solid rgba(190,165,120,.35);border-radius:14px;padding:6px;background:rgba(255,255,255,.72);color:inherit;text-align:center;cursor:pointer;overflow:hidden;';
-    button.innerHTML='<span class="wallpaper-thumb-frame" style="display:block;position:relative;width:100%;aspect-ratio:9/16;border-radius:9px;overflow:hidden;background:var(--bg-elevated);"><img alt="" loading="lazy" decoding="async" src="./assets/wallpapers/wallpaper-atlas.jpg" style="position:absolute;width:200%;height:500%;max-width:none;object-fit:fill;left:-'+scene.x+'%;top:-'+(scene.y*4)+'%;"></span><span style="display:block;padding:6px 2px 2px;font-size:12px;">'+scene.label+'</span>';
-    button.addEventListener('click',()=>{themeSelect.selectedIndex=index;uploadedPhoto=null;uploadedPhotoUrl='';if(photoInput)photoInput.value='';update();gallery.querySelectorAll('button').forEach(b=>b.style.outline='none');button.style.outline='2px solid #b99555';});
+    const thumb=document.createElement('span');
+    thumb.className='wallpaper-thumb-frame';
+    thumb.style.cssText='display:block;position:relative;width:100%;aspect-ratio:9/16;border-radius:9px;overflow:hidden;background-color:#34495e;background-image:url("./assets/wallpapers/wallpaper-atlas.jpg");background-size:200% 500%;background-position:'+scene.x+'% '+scene.y+'%;background-repeat:no-repeat;';
+    const label=document.createElement('span');
+    label.textContent=scene.label;
+    label.style.cssText='display:block;padding:6px 2px 2px;font-size:12px;';
+    button.append(thumb,label);
+    button.addEventListener('click',()=>{themeSelect.selectedIndex=index;uploadedPhoto=null;uploadedPhotoUrl='';if(photoInput)photoInput.value='';update();gallery.querySelectorAll('button').forEach(item=>item.style.outline='none');button.style.outline='2px solid #b99555';});
     gallery.appendChild(button);
   });
   const themes = {
@@ -1942,37 +1948,35 @@ document.addEventListener('DOMContentLoaded', () => {
     ayahSelect.value = '1';
     update();
   }
+  const ATLAS_URL = './assets/wallpapers/wallpaper-atlas.jpg';
   function update() {
-    const surah = data?.surahs?.find(s => String(s.id) === surahSelect.value);
-    current = surah?.ayahs?.find(a => String(a.number) === ayahSelect.value) ? {surah,ayah:surah.ayahs.find(a => String(a.number) === ayahSelect.value)} : null;
+    const surah = data?.surahs?.find(item => String(item.id) === surahSelect.value);
+    const ayah = surah?.ayahs?.find(item => String(item.number) === ayahSelect.value);
+    current = surah && ayah ? {surah, ayah} : null;
     const theme = themes[themeSelect.value] || themes.midnight;
     const sceneIndex = Math.max(0, themeSelect.selectedIndex);
     const sceneX = sceneIndex % 2 ? '100%' : '0%';
     const sceneY = Math.floor(sceneIndex / 2) * 25 + '%';
-    const previewBackground = uploadedPhotoUrl
-      ? 'linear-gradient(180deg,rgba(8,12,24,.28),rgba(8,12,24,.62)),url("' + uploadedPhotoUrl + '")'
-      : 'linear-gradient(180deg,rgba(8,12,24,.28),rgba(8,12,24,.62)),url("./assets/wallpapers/wallpaper-atlas.jpg")';
-    preview.style.setProperty('--wallpaper-bg', previewBackground);
-    preview.style.backgroundImage = previewBackground;
-    preview.style.backgroundSize = uploadedPhotoUrl ? '100% 100%,cover' : '100% 100%,200% 500%';
-    preview.style.backgroundPosition = uploadedPhotoUrl ? 'center' : 'center,' + sceneX + ' ' + sceneY;
-    preview.style.backgroundRepeat = 'no-repeat';
-    preview.style.setProperty('--wallpaper-accent',theme.accent);
+
+    preview.style.setProperty('--wallpaper-accent', theme.accent);
+    preview.style.setProperty('--wallpaper-soft', theme.soft);
+    preview.style.setProperty('--wallpaper-text', theme.text);
     preview.dataset.pattern = String(theme.pattern);
-    preview.style.setProperty('--wallpaper-soft',theme.soft);
-    preview.style.setProperty('--wallpaper-text',theme.text);
-    const previewImage = uploadedPhotoUrl || './assets/wallpapers/wallpaper-atlas.jpg';
-    const previewCrop = uploadedPhotoUrl ? '' : 'width:200%;height:500%;left:-'+sceneX+';top:-'+(Math.floor(sceneIndex/2)*100)+'%;';
-    preview.innerHTML = '<img class="ayah-wallpaper-bg-image" alt="" aria-hidden="true" src="'+previewImage+'" style="'+(uploadedPhotoUrl ? 'width:100%;height:100%;left:0;top:0;object-fit:cover;' : 'position:absolute;max-width:none;object-fit:fill;'+previewCrop)+'">' +
-      '<div class="ayah-wallpaper-preview-shade" aria-hidden="true"></div>' +
-      (current
-        ? '<div class="ayah-wallpaper-preview-inner"><span class="ayah-wallpaper-preview-surah">'+esc(current.surah.name)+'</span><p lang="ar" dir="rtl">'+esc(current.ayah.text)+' <span class="ayah-wallpaper-end">۞</span></p><span class="ayah-wallpaper-preview-ref">سورة '+esc(current.surah.name)+' · الآية '+current.ayah.number+'</span></div>'
-        : '<div class="ayah-wallpaper-preview-inner"><span class="ayah-wallpaper-preview-surah">نور القرآن</span><p>اختر آية لتظهر هنا</p><span class="ayah-wallpaper-preview-ref">خلفية من آيات القرآن الكريم</span></div>');
-    const bgImage = preview.querySelector('.ayah-wallpaper-bg-image');
-    bgImage.addEventListener('error', () => {
-      bgImage.remove();
-      preview.style.backgroundImage = 'linear-gradient(145deg,#243d55,#496b68,#25334c)';
-    }, {once:true});
+
+    // Set the image on the preview itself with inline !important. A legacy
+    // stylesheet rule used background-image: ... !important and hid normal
+    // inline background-image updates, leaving only a dark placeholder.
+    const layers = uploadedPhotoUrl
+      ? 'linear-gradient(180deg,rgba(8,12,24,.22),rgba(8,12,24,.48)),url("' + uploadedPhotoUrl + '")'
+      : 'linear-gradient(180deg,rgba(8,12,24,.22),rgba(8,12,24,.48)),url("' + ATLAS_URL + '")';
+    preview.style.setProperty('background-image', layers, 'important');
+    preview.style.setProperty('background-size', uploadedPhotoUrl ? '100% 100%,cover' : '100% 100%,200% 500%', 'important');
+    preview.style.setProperty('background-position', uploadedPhotoUrl ? 'center,center' : 'center,' + sceneX + ' ' + sceneY, 'important');
+    preview.style.setProperty('background-repeat', 'no-repeat', 'important');
+    preview.style.setProperty('background-color', theme.bg[1], 'important');
+    preview.innerHTML = current
+      ? '<div class="ayah-wallpaper-preview-inner"><span class="ayah-wallpaper-preview-surah">' + esc(current.surah.name) + '</span><p lang="ar" dir="rtl">' + esc(current.ayah.text) + ' <span class="ayah-wallpaper-end">۞</span></p><span class="ayah-wallpaper-preview-ref">سورة ' + esc(current.surah.name) + ' · الآية ' + current.ayah.number + '</span></div>'
+      : '<div class="ayah-wallpaper-preview-inner"><span class="ayah-wallpaper-preview-surah">نور القرآن</span><p>اختر آية لتظهر هنا</p><span class="ayah-wallpaper-preview-ref">خلفية من آيات القرآن الكريم</span></div>';
     save.disabled = !current;
   }
   async function load() {
@@ -2024,12 +2028,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   let atlasImage = null;
   function loadAtlas() {
-    if (atlasImage) return Promise.resolve(atlasImage);
+    if (atlasImage && atlasImage.complete && atlasImage.naturalWidth > 0) return Promise.resolve(atlasImage);
     return new Promise(resolve => {
       const img = new Image();
       img.onload = () => { atlasImage = img; resolve(img); };
-      img.onerror = () => resolve(null);
-      img.src = './assets/wallpapers/wallpaper-atlas.jpg';
+      img.onerror = () => { atlasImage = null; resolve(null); };
+      img.src = ATLAS_URL;
     });
   }
   async function makeWallpaper() {
