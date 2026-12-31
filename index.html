@@ -1896,12 +1896,27 @@ document.addEventListener('DOMContentLoaded', () => {
     {label:'درجات المسجد',x:100,y:100}
   ];
   const gallery = $('wallpaperUploadedGallery');
+  // Defensive navigation fallback: keep the wallpaper view reachable on mobile WebView
+  // even if another navigation handler is interrupted by an unrelated script error.
+  document.querySelectorAll('.nav-btn[data-target="view-wallpaper"]').forEach(button => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('.view-section').forEach(view => {
+        const active = view.id === 'view-wallpaper';
+        view.classList.toggle('hidden', !active);
+        view.classList.toggle('active', active);
+        view.style.display = active ? 'block' : 'none';
+        view.setAttribute('aria-hidden', active ? 'false' : 'true');
+      });
+      document.documentElement.setAttribute('data-active-view','view-wallpaper');
+      localStorage.setItem('active_view','view-wallpaper');
+    });
+  });
   if (gallery) uploadedScenes.forEach((scene,index) => {
     const button=document.createElement('button');
     button.type='button'; button.className='wallpaper-library-thumb';
     button.setAttribute('aria-label','اختيار خلفية '+scene.label);
     button.style.cssText='border:1px solid rgba(190,165,120,.35);border-radius:14px;padding:6px;background:rgba(255,255,255,.72);color:inherit;text-align:center;cursor:pointer;overflow:hidden;';
-    button.innerHTML='<span style="display:block;width:100%;aspect-ratio:9/16;border-radius:9px;background-image:url(./assets/wallpapers/wallpaper-atlas.jpg);background-size:200% 500%;background-position:'+scene.x+'% '+scene.y+'%;"></span><span style="display:block;padding:6px 2px 2px;font-size:12px;">'+scene.label+'</span>';
+    button.innerHTML='<span class="wallpaper-thumb-frame" style="display:block;position:relative;width:100%;aspect-ratio:9/16;border-radius:9px;overflow:hidden;background:var(--bg-elevated);"><img alt="" loading="lazy" decoding="async" src="./assets/wallpapers/wallpaper-atlas.jpg" style="position:absolute;width:200%;height:500%;max-width:none;object-fit:fill;left:-'+scene.x+'%;top:-'+(scene.y*4)+'%;"></span><span style="display:block;padding:6px 2px 2px;font-size:12px;">'+scene.label+'</span>';
     button.addEventListener('click',()=>{themeSelect.selectedIndex=index;uploadedPhoto=null;uploadedPhotoUrl='';if(photoInput)photoInput.value='';update();gallery.querySelectorAll('button').forEach(b=>b.style.outline='none');button.style.outline='2px solid #b99555';});
     gallery.appendChild(button);
   });
