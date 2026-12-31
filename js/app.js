@@ -2028,28 +2028,67 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Manual Hijri calendar correction (local setting, no network required).
+    // Elegant local Hijri date adjustment dialog.
     const hijriAdjustButton = document.getElementById('hijriAdjustBtn');
     if (hijriAdjustButton && !hijriAdjustButton.dataset.bound) {
         hijriAdjustButton.dataset.bound = 'true';
         hijriAdjustButton.addEventListener('click', () => {
             const current = Number(localStorage.getItem('noor_hijri_adjustment') || 0);
-            const answer = window.prompt('تعديل التاريخ الهجري بالأيام (مثلاً -1 أو 1). المسموح من -3 إلى +3:', String(current));
-            if (answer === null) return;
-            const next = Number(answer);
-            if (!Number.isInteger(next) || next < -3 || next > 3) {
-                window.alert('أدخل رقماً صحيحاً من -3 إلى +3.');
-                return;
-            }
-            localStorage.setItem('noor_hijri_adjustment', String(next));
-            const dateNode = document.getElementById('hijriDate');
-            if (dateNode) {
-                const adjusted = new Date();
-                adjusted.setDate(adjusted.getDate() + next);
-                dateNode.textContent = new Intl.DateTimeFormat('ar-DZ-u-ca-islamic-umalqura', {
-                    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Algiers'
-                }).format(adjusted);
-            }
+            let selected = Number.isInteger(current) && current >= -3 && current <= 3 ? current : 0;
+            const overlay = document.createElement('div');
+            overlay.className = 'hijri-adjust-overlay';
+            overlay.innerHTML = `
+                <section class="hijri-adjust-dialog" role="dialog" aria-modal="true" aria-labelledby="hijriAdjustTitle" dir="rtl">
+                    <button type="button" class="hijri-adjust-close" aria-label="إغلاق">×</button>
+                    <div class="hijri-adjust-emblem" aria-hidden="true">☾</div>
+                    <h3 id="hijriAdjustTitle">تعديل التاريخ الهجري</h3>
+                    <p class="hijri-adjust-description">قدّم أو أخّر التاريخ حسب رؤية الهلال في بلدك.</p>
+                    <div class="hijri-adjust-preview">
+                        <span>التعديل الحالي</span>
+                        <strong class="hijri-adjust-value"></strong>
+                        <small class="hijri-adjust-date"></small>
+                    </div>
+                    <div class="hijri-adjust-controls">
+                        <button type="button" class="hijri-adjust-minus" aria-label="إنقاص يوم">−</button>
+                        <div class="hijri-adjust-count"><strong class="hijri-adjust-number"></strong><span>يوم</span></div>
+                        <button type="button" class="hijri-adjust-plus" aria-label="زيادة يوم">+</button>
+                    </div>
+                    <div class="hijri-adjust-limit">يمكن التعديل من ٣ أيام قبل إلى ٣ أيام بعد</div>
+                    <div class="hijri-adjust-actions">
+                        <button type="button" class="hijri-adjust-reset">إعادة للوضع الأصلي</button>
+                        <button type="button" class="hijri-adjust-save">حفظ التعديل</button>
+                    </div>
+                </section>`;
+            document.body.appendChild(overlay);
+            const one = selector => overlay.querySelector(selector);
+            const dateText = value => {
+                const date = new Date();
+                date.setDate(date.getDate() + value);
+                return new Intl.DateTimeFormat('ar-DZ-u-ca-islamic-umalqura', {
+                    day:'numeric', month:'long', year:'numeric', timeZone:'Africa/Algiers'
+                }).format(date);
+            };
+            const render = () => {
+                const label = selected === 0 ? 'بدون تعديل' : (selected > 0 ? 'تقديم ' : 'تأخير ') + Math.abs(selected) + ' يوم';
+                one('.hijri-adjust-value').textContent = label;
+                one('.hijri-adjust-number').textContent = selected > 0 ? '+' + selected : String(selected);
+                one('.hijri-adjust-date').textContent = dateText(selected);
+                one('.hijri-adjust-minus').disabled = selected <= -3;
+                one('.hijri-adjust-plus').disabled = selected >= 3;
+            };
+            const close = () => overlay.remove();
+            one('.hijri-adjust-minus').addEventListener('click', () => { selected = Math.max(-3, selected - 1); render(); });
+            one('.hijri-adjust-plus').addEventListener('click', () => { selected = Math.min(3, selected + 1); render(); });
+            one('.hijri-adjust-reset').addEventListener('click', () => { selected = 0; render(); });
+            one('.hijri-adjust-save').addEventListener('click', () => {
+                localStorage.setItem('noor_hijri_adjustment', String(selected));
+                const target = document.getElementById('hijriDate');
+                if (target) target.textContent = dateText(selected);
+                close();
+            });
+            one('.hijri-adjust-close').addEventListener('click', close);
+            overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
+            render();
         });
     }
 
