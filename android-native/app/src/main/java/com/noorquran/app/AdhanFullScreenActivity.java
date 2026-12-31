@@ -48,7 +48,7 @@ public class AdhanFullScreenActivity extends Activity {
     private View buildScreen(String prayer) {
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
-        scroll.setBackgroundColor(Color.rgb(239, 247, 255));
+        scroll.setBackgroundColor(0xFFF0F6FC);
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -56,14 +56,14 @@ public class AdhanFullScreenActivity extends Activity {
         root.setPadding(dp(22), dp(34), dp(22), dp(30));
         GradientDrawable background = new GradientDrawable(
             GradientDrawable.Orientation.TL_BR,
-            new int[]{0xFFF0F7FF, 0xFFF8F6FF, 0xFFEAF7F4});
+            new int[]{0xFFF0F7FF, 0xFFF8F7FF, 0xFFEAF7F3});
         root.setBackground(background);
 
-        TextView brand = text("نُورُ القُرآن", 19, 0xFF6F86A9, Typeface.BOLD);
+        TextView brand = text("نُورُ القُرآن", 19, 0xFF6885A6, Typeface.BOLD);
         brand.setGravity(Gravity.CENTER);
         root.addView(brand, matchWrap());
 
-        TextView subtitle = text("مواقيت الصلاة", 14, 0xFF92A2BA, Typeface.NORMAL);
+        TextView subtitle = text("تذكير لطيف بموعد الصلاة", 13, 0xFF91A3B8, Typeface.NORMAL);
         subtitle.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams subtitleParams = matchWrap();
         subtitleParams.topMargin = dp(5);
@@ -72,72 +72,99 @@ public class AdhanFullScreenActivity extends Activity {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setGravity(Gravity.CENTER);
-        card.setPadding(dp(24), dp(42), dp(24), dp(42));
+        card.setPadding(dp(22), dp(30), dp(22), dp(30));
         GradientDrawable glass = new GradientDrawable(
             GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[]{0xF2FFFFFF, 0xE8FFFFFF, 0xDDF8FCFF});
-        glass.setCornerRadius(dp(34));
-        glass.setStroke(dp(1), 0xCCFFFFFF);
+            new int[]{0xEFFFFFFF, 0xDDFBFDFF, 0xD9F1F8F5});
+        glass.setCornerRadius(dp(30));
+        glass.setStroke(dp(1), 0xE6FFFFFF);
         card.setBackground(glass);
-        if (Build.VERSION.SDK_INT >= 21) card.setElevation(dp(18));
+        if (Build.VERSION.SDK_INT >= 21) card.setElevation(dp(15));
 
-        TextView heading = text("حَانَ الآنَ وَقْتُ صَلَاةِ", 22, 0xFF7184A1, Typeface.NORMAL);
+        // Fine inner glass outline.
+        LinearLayout inner = new LinearLayout(this);
+        inner.setOrientation(LinearLayout.VERTICAL);
+        inner.setGravity(Gravity.CENTER);
+        inner.setPadding(dp(14), dp(18), dp(14), dp(18));
+        GradientDrawable innerGlass = new GradientDrawable();
+        innerGlass.setColor(0x22FFFFFF);
+        innerGlass.setCornerRadius(dp(23));
+        innerGlass.setStroke(dp(1), 0x66FFFFFF);
+        inner.setBackground(innerGlass);
+        card.addView(inner, matchWrap());
+
+        TextView emblem = text("۞", 34, 0xFF82A995, Typeface.NORMAL);
+        emblem.setGravity(Gravity.CENTER);
+        GradientDrawable emblemBg = new GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            new int[]{0xEFFFFFFF, 0xDDE8F5EE});
+        emblemBg.setShape(GradientDrawable.OVAL);
+        emblemBg.setStroke(dp(1), 0xCCFFFFFF);
+        emblem.setBackground(emblemBg);
+        LinearLayout.LayoutParams emblemParams = new LinearLayout.LayoutParams(dp(66), dp(66));
+        emblemParams.gravity = Gravity.CENTER;
+        emblemParams.bottomMargin = dp(18);
+        inner.addView(emblem, emblemParams);
+
+        TextView heading = text("حَانَ الآنَ وَقْتُ صَلَاةِ", 20, 0xFF7186A0, Typeface.NORMAL);
         heading.setGravity(Gravity.CENTER);
         heading.setTextDirection(View.TEXT_DIRECTION_RTL);
-        card.addView(heading, matchWrap());
+        inner.addView(heading, matchWrap());
 
-        TextView prayerTitle = text(prayer, 52, 0xFF304C73, Typeface.BOLD);
+        TextView prayerTitle = text(prayer, 48, 0xFF345477, Typeface.BOLD);
         prayerTitle.setGravity(Gravity.CENTER);
         prayerTitle.setTextDirection(View.TEXT_DIRECTION_RTL);
         LinearLayout.LayoutParams prayerParams = matchWrap();
-        prayerParams.topMargin = dp(18);
-        card.addView(prayerTitle, prayerParams);
+        prayerParams.topMargin = dp(12);
+        inner.addView(prayerTitle, prayerParams);
 
         View divider = new View(this);
         GradientDrawable line = new GradientDrawable();
-        line.setColor(0x80AFC4E0);
+        line.setColor(0x80AFC7D9);
         line.setCornerRadius(dp(2));
         divider.setBackground(line);
-        LinearLayout.LayoutParams dividerParams = new LinearLayout.LayoutParams(dp(76), dp(2));
+        LinearLayout.LayoutParams dividerParams = new LinearLayout.LayoutParams(dp(66), dp(2));
         dividerParams.gravity = Gravity.CENTER;
-        dividerParams.topMargin = dp(28);
-        dividerParams.bottomMargin = dp(26);
-        card.addView(divider, dividerParams);
+        dividerParams.topMargin = dp(22);
+        dividerParams.bottomMargin = dp(20);
+        inner.addView(divider, dividerParams);
 
-        TextView message = text("حَيَّ عَلَى الصَّلَاةِ\nحَيَّ عَلَى الْفَلَاحِ", 25, 0xFF526F91, Typeface.BOLD);
+        TextView message = text("حَيَّ عَلَى الصَّلَاةِ\nحَيَّ عَلَى الْفَلَاحِ", 23, 0xFF567491, Typeface.BOLD);
         message.setGravity(Gravity.CENTER);
-        message.setLineSpacing(dp(10), 1.0f);
+        message.setLineSpacing(dp(9), 1.0f);
         message.setTextDirection(View.TEXT_DIRECTION_RTL);
-        card.addView(message, matchWrap());
+        inner.addView(message, matchWrap());
 
         LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        cardParams.topMargin = dp(38);
-        cardParams.bottomMargin = dp(28);
+        cardParams.topMargin = dp(34);
+        cardParams.bottomMargin = dp(24);
         root.addView(card, cardParams);
 
-        TextView hint = text("اسحب إلى الأسفل لإغلاق الشاشة", 15, 0xFF8295B1, Typeface.NORMAL);
+        TextView hint = text("اسحب إلى الأسفل لإغلاق النافذة", 14, 0xFF8297AD, Typeface.NORMAL);
         hint.setGravity(Gravity.CENTER);
         root.addView(hint, matchWrap());
 
         Button close = new Button(this);
         close.setText("إغلاق");
-        close.setTextColor(0xFF526B91);
-        close.setTextSize(17);
+        close.setTextColor(0xFF4F7190);
+        close.setTextSize(16);
         close.setAllCaps(false);
-        GradientDrawable closeBg = new GradientDrawable();
-        closeBg.setColor(0xEFFFFFFF);
-        closeBg.setCornerRadius(dp(28));
-        closeBg.setStroke(dp(1), 0xB8C8D7EC);
+        GradientDrawable closeBg = new GradientDrawable(
+            GradientDrawable.Orientation.LEFT_RIGHT,
+            new int[]{0xF4FFFFFF, 0xEAF1F8F5});
+        closeBg.setCornerRadius(dp(26));
+        closeBg.setStroke(dp(1), 0xC6FFFFFF);
         close.setBackground(closeBg);
         close.setOnClickListener(v -> finish());
-        LinearLayout.LayoutParams closeParams = new LinearLayout.LayoutParams(dp(190), dp(56));
+        LinearLayout.LayoutParams closeParams = new LinearLayout.LayoutParams(dp(180), dp(52));
         closeParams.gravity = Gravity.CENTER;
-        closeParams.topMargin = dp(20);
+        closeParams.topMargin = dp(18);
         root.addView(close, closeParams);
 
         root.setOnTouchListener((v, event) -> handleSwipe(event));
         card.setOnTouchListener((v, event) -> handleSwipe(event));
+        inner.setOnTouchListener((v, event) -> handleSwipe(event));
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setOnTouchListener((v, event) -> handleSwipe(event));
         scroll.addView(root);
