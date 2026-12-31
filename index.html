@@ -1918,7 +1918,14 @@ document.addEventListener('DOMContentLoaded', () => {
     button.style.cssText='border:1px solid rgba(190,165,120,.35);border-radius:14px;padding:6px;background:rgba(255,255,255,.72);color:inherit;text-align:center;cursor:pointer;overflow:hidden;';
     const thumb=document.createElement('span');
     thumb.className='wallpaper-thumb-frame';
-    thumb.style.cssText='display:block;position:relative;width:100%;aspect-ratio:9/16;border-radius:9px;overflow:hidden;background-color:#34495e;background-image:url("./assets/wallpapers/wallpaper-atlas.jpg");background-size:200% 500%;background-position:'+scene.x+'% '+scene.y+'%;background-repeat:no-repeat;';
+    thumb.style.cssText='display:block;position:relative;width:100%;aspect-ratio:9/16;border-radius:9px;overflow:hidden;background:linear-gradient(145deg,#244c58,#c49a61);';
+    const thumbImage=document.createElement('img');
+    thumbImage.alt=scene.label;
+    thumbImage.src=ATLAS_URL;
+    thumbImage.draggable=false;
+    thumbImage.style.cssText='position:absolute!important;display:block!important;left:0;top:0;width:200%!important;height:500%!important;max-width:none!important;max-height:none!important;object-fit:fill!important;opacity:1!important;filter:none!important;transform:translate(-'+(scene.x/2)+'%,-'+(scene.y/1.25)+'%)!important;';
+    thumbImage.onerror=()=>{thumb.style.background='linear-gradient(145deg,#244c58,#c49a61)';thumb.textContent='تعذر تحميل الصورة';};
+    thumb.appendChild(thumbImage);
     const label=document.createElement('span');
     label.textContent=scene.label;
     label.style.cssText='display:block;padding:6px 2px 2px;font-size:12px;';
@@ -1963,21 +1970,19 @@ document.addEventListener('DOMContentLoaded', () => {
     preview.style.setProperty('--wallpaper-text', theme.text);
     preview.dataset.pattern = String(theme.pattern);
 
-    // Set the image on the preview itself with inline !important. A legacy
-    // stylesheet rule used background-image: ... !important and hid normal
-    // inline background-image updates, leaving only a dark placeholder.
-    const layers = uploadedPhotoUrl
-      ? 'linear-gradient(180deg,rgba(8,12,24,.22),rgba(8,12,24,.48)),url("' + uploadedPhotoUrl + '")'
-      : 'linear-gradient(180deg,rgba(8,12,24,.22),rgba(8,12,24,.48)),url("' + ATLAS_URL + '")';
-    preview.style.setProperty('background-image', layers, 'important');
-    preview.style.setProperty('background-size', uploadedPhotoUrl ? '100% 100%,cover' : '100% 100%,200% 500%', 'important');
-    preview.style.setProperty('background-position', uploadedPhotoUrl ? 'center,center' : 'center,' + sceneX + ' ' + sceneY, 'important');
-    preview.style.setProperty('background-repeat', 'no-repeat', 'important');
-    preview.style.setProperty('background-color', theme.bg[1], 'important');
+    // Render the atlas as a real IMG layer instead of a CSS background.
+    // Android WebView can paint CSS background layers inconsistently in this view.
+    const sceneImage = uploadedPhotoUrl ? uploadedPhotoUrl : ATLAS_URL;
+    const translateX = uploadedPhotoUrl ? 0 : (sceneIndex % 2) * 50;
+    const translateY = uploadedPhotoUrl ? 0 : Math.floor(sceneIndex / 2) * 20;
+    preview.style.setProperty('background-image','none','important');
+    preview.style.setProperty('background-color',theme.bg[1],'important');
     preview.innerHTML = current
-      ? '<div class="ayah-wallpaper-preview-inner"><span class="ayah-wallpaper-preview-surah">' + esc(current.surah.name) + '</span><p lang="ar" dir="rtl">' + esc(current.ayah.text) + ' <span class="ayah-wallpaper-end">۞</span></p><span class="ayah-wallpaper-preview-ref">سورة ' + esc(current.surah.name) + ' · الآية ' + current.ayah.number + '</span></div>'
+      ? '<img class="ayah-wallpaper-bg-image" alt="" aria-hidden="true" src="' + sceneImage + '" style="position:absolute!important;inset:auto!important;left:0!important;top:0!important;width:' + (uploadedPhotoUrl ? '100%' : '200%') + '!important;height:' + (uploadedPhotoUrl ? '100%' : '500%') + '!important;max-width:none!important;max-height:none!important;object-fit:' + (uploadedPhotoUrl ? 'cover' : 'fill') + '!important;opacity:1!important;filter:none!important;transform:translate(-' + translateX + '%,-' + translateY + '%)!important;z-index:0!important;pointer-events:none!important;"><div class="ayah-wallpaper-preview-shade" style="position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(8,12,24,.12),rgba(8,12,24,.34));pointer-events:none"></div><div class="ayah-wallpaper-preview-inner" style="position:relative;z-index:2"><span class="ayah-wallpaper-preview-surah">' + esc(current.surah.name) + '</span><p lang="ar" dir="rtl">' + esc(current.ayah.text) + ' <span class="ayah-wallpaper-end">۞</span></p><span class="ayah-wallpaper-preview-ref">سورة ' + esc(current.surah.name) + ' · الآية ' + current.ayah.number + '</span></div>'
       : '<div class="ayah-wallpaper-preview-inner"><span class="ayah-wallpaper-preview-surah">نور القرآن</span><p>اختر آية لتظهر هنا</p><span class="ayah-wallpaper-preview-ref">خلفية من آيات القرآن الكريم</span></div>';
-    save.disabled = !current;
+    const previewImage=preview.querySelector('.ayah-wallpaper-bg-image');
+    if(previewImage) previewImage.onerror=()=>{preview.style.backgroundImage='linear-gradient(145deg,'+theme.bg[0]+','+theme.bg[1]+','+theme.bg[2]+')';previewImage.remove();};
+
   }
   async function load() {
     try {
