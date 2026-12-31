@@ -10191,3 +10191,33 @@ button:active svg,
 @media (prefers-reduced-motion:reduce) {
     #view-qibla .qibla-move-orbit,#view-qibla .qibla-move-phone { animation:none !important; }
 }
+
+
+/* Polished Hijri date adjustment dialog */
+.hijri-adjust-btn{border:1px solid rgba(91,143,119,.25);background:rgba(226,242,233,.72);color:#39765b;border-radius:999px;padding:5px 12px;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(55,110,82,.07);transition:background .2s,transform .2s}
+.hijri-adjust-btn:active{transform:scale(.96)}
+.hijri-adjust-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(25,43,35,.34);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);animation:hijriFadeIn .18s ease}
+.hijri-adjust-dialog{position:relative;width:min(100%,370px);padding:25px 21px 20px;text-align:center;border:1px solid rgba(255,255,255,.85);border-radius:25px;background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(239,248,242,.96));box-shadow:0 18px 55px rgba(25,65,45,.2);color:#294638;animation:hijriDialogIn .22s ease}
+.hijri-adjust-close{position:absolute;top:10px;left:13px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(225,237,229,.8);color:#52705e;font-size:25px;line-height:1;cursor:pointer}
+.hijri-adjust-emblem{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 11px;border-radius:18px;background:linear-gradient(145deg,#e6f4e9,#cfe7d7);color:#4c8967;font-size:31px;box-shadow:inset 0 1px 0 #fff,0 5px 15px rgba(65,125,85,.1)}
+.hijri-adjust-dialog h3{margin:0;font-size:1.15rem;font-weight:800;color:#294638}
+.hijri-adjust-description{margin:7px 0 17px;color:#718477;font-size:.87rem;line-height:1.7}
+.hijri-adjust-preview{padding:12px;border:1px solid rgba(112,159,126,.18);border-radius:16px;background:rgba(255,255,255,.7);display:flex;flex-direction:column;gap:5px}
+.hijri-adjust-preview span,.hijri-adjust-date{font-size:.78rem;color:#829287}
+.hijri-adjust-value{font-size:1rem;color:#397653}
+.hijri-adjust-date{font-size:.9rem;color:#405f4b}
+.hijri-adjust-controls{display:flex;align-items:center;justify-content:center;gap:24px;margin:17px 0 10px}
+.hijri-adjust-controls button{width:47px;height:47px;border:1px solid #d5e9da;border-radius:16px;background:linear-gradient(145deg,#fff,#e8f4eb);color:#43805b;font-size:27px;font-weight:500;box-shadow:0 4px 12px rgba(54,106,72,.09);cursor:pointer}
+.hijri-adjust-controls button:disabled{opacity:.35;cursor:not-allowed}
+.hijri-adjust-count{display:flex;align-items:baseline;gap:5px;min-width:64px;justify-content:center;color:#64816d}
+.hijri-adjust-number{font-size:1.55rem;color:#315f43;font-variant-numeric:tabular-nums}
+.hijri-adjust-count span{font-size:.8rem}
+.hijri-adjust-limit{font-size:.73rem;color:#89998d;margin-bottom:17px}
+.hijri-adjust-actions{display:flex;gap:9px}
+.hijri-adjust-actions button{flex:1;min-height:43px;border-radius:13px;padding:8px 10px;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+.hijri-adjust-reset{border:1px solid #dce9df;background:rgba(255,255,255,.8);color:#668171}
+.hijri-adjust-save{border:1px solid #4e8b65;background:linear-gradient(135deg,#6eaa7f,#4e8b65);color:white;box-shadow:0 5px 13px rgba(69,130,88,.2)}
+@keyframes hijriFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes hijriDialogIn{from{opacity:0;transform:translateY(9px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.hijri-adjust-overlay,.hijri-adjust-dialog{animation:none}}
+@media(max-width:420px){.hijri-adjust-dialog{padding:23px 16px 17px}.hijri-adjust-actions button{font-size:.75rem}}
