@@ -1896,6 +1896,7 @@ document.addEventListener('DOMContentLoaded', () => {
     {label:'درجات المسجد',x:100,y:100}
   ];
   const gallery = $('wallpaperUploadedGallery');
+  const ATLAS_URL = './assets/wallpapers/wallpaper-atlas.jpg';
   // Defensive navigation fallback: keep the wallpaper view reachable on mobile WebView
   // even if another navigation handler is interrupted by an unrelated script error.
   document.querySelectorAll('.nav-btn[data-target="view-wallpaper"]').forEach(button => {
@@ -1955,7 +1956,6 @@ document.addEventListener('DOMContentLoaded', () => {
     ayahSelect.value = '1';
     update();
   }
-  const ATLAS_URL = './assets/wallpapers/wallpaper-atlas.jpg';
   function update() {
     const surah = data?.surahs?.find(item => String(item.id) === surahSelect.value);
     const ayah = surah?.ayahs?.find(item => String(item.number) === ayahSelect.value);
