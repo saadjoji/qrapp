@@ -1417,8 +1417,31 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                     const t = data.data.timings;
                     const d = data.data.date;
-                    document.getElementById('hijriDate').textContent = d.hijri.date;
-                    document.getElementById('gregorianDate').textContent = d.readable;
+                    // Hijri date is calculated on-device; the user can apply a local
+                    // +/- day correction to match the official moon-sighting calendar.
+                    function renderLocalHijriDate() {
+                        const offset = Number(localStorage.getItem('noor_hijri_adjustment') || 0);
+                        const localDate = new Date();
+                        localDate.setDate(localDate.getDate() + (Number.isFinite(offset) ? offset : 0));
+                        let value = '';
+                        try {
+                            value = new Intl.DateTimeFormat('ar-DZ-u-ca-islamic-umalqura', {
+                                day: 'numeric', month: 'long', year: 'numeric',
+                                timeZone: 'Africa/Algiers'
+                            }).format(localDate);
+                        } catch (_) {
+                            value = new Intl.DateTimeFormat('ar-SA-u-ca-islamic', {
+                                day: 'numeric', month: 'long', year: 'numeric',
+                                timeZone: 'Africa/Algiers'
+                            }).format(localDate);
+                        }
+                        const target = document.getElementById('hijriDate');
+                        if (target) target.textContent = value;
+                    }
+                    renderLocalHijriDate();
+                    document.getElementById('gregorianDate').textContent = new Intl.DateTimeFormat('ar-DZ', {
+                        day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Algiers'
+                    }).format(new Date());
 
                     // Strip timezone suffix like "(EET)" from API times
                     function cleanTime(timeStr) {
@@ -2002,6 +2025,31 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (locationStatus) locationStatus.textContent = 'الموقع مضبوط يدوياً: ' + c + '، ' + cnt;
             fetchPrayerForCity(c, cnt);
+        });
+    }
+
+    // Manual Hijri calendar correction (local setting, no network required).
+    const hijriAdjustButton = document.getElementById('hijriAdjustBtn');
+    if (hijriAdjustButton && !hijriAdjustButton.dataset.bound) {
+        hijriAdjustButton.dataset.bound = 'true';
+        hijriAdjustButton.addEventListener('click', () => {
+            const current = Number(localStorage.getItem('noor_hijri_adjustment') || 0);
+            const answer = window.prompt('تعديل التاريخ الهجري بالأيام (مثلاً -1 أو 1). المسموح من -3 إلى +3:', String(current));
+            if (answer === null) return;
+            const next = Number(answer);
+            if (!Number.isInteger(next) || next < -3 || next > 3) {
+                window.alert('أدخل رقماً صحيحاً من -3 إلى +3.');
+                return;
+            }
+            localStorage.setItem('noor_hijri_adjustment', String(next));
+            const dateNode = document.getElementById('hijriDate');
+            if (dateNode) {
+                const adjusted = new Date();
+                adjusted.setDate(adjusted.getDate() + next);
+                dateNode.textContent = new Intl.DateTimeFormat('ar-DZ-u-ca-islamic-umalqura', {
+                    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Algiers'
+                }).format(adjusted);
+            }
         });
     }
 
