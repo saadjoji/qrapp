@@ -1305,8 +1305,8 @@ document.addEventListener('DOMContentLoaded', () => {
         prayerCityInput.value = sCity;
         prayerCountryInput.value = sCountry;
 
-        // Keep prayer-related offline data for 30 days, then refresh it when online.
-        const PRAYER_CACHE_TTL = 90 * 24 * 60 * 60 * 1000;
+        // Keep prayer dates and timings for a full year so the calendar remains available offline.
+        const PRAYER_CACHE_TTL = 370 * 24 * 60 * 60 * 1000;
         function readPrayerCache(key) {
             try {
                 const raw = localStorage.getItem(key);
@@ -1319,7 +1319,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                     return parsed.data;
                 }
-                // Migrate the previous un-timestamped cache and start its 30-day retention window.
+                // Migrate older un-timestamped caches and start their one-year retention window.
                 writePrayerCache(key, parsed);
                 return parsed;
             } catch (error) {
@@ -1451,7 +1451,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     // Initialize the city timezone before the agenda uses it.
                     const cityTimezone = data.data.meta.timezone || 'Africa/Algiers';
 
-                    // Load the next seven days as a calendar-based prayer agenda.
+                    // Load and cache a full year of dated prayer timings; display the next seven days in the compact agenda.
                     // The current city coordinates and timezone are reused so the
                     // agenda always follows the same location as today's timings.
                     async function loadPrayerAgenda() {
@@ -1489,9 +1489,9 @@ document.addEventListener('DOMContentLoaded', () => {
                             // fall back to the same daily timings endpoint used by today.
                             let entries = [];
                             try {
-                                // Fetch every month needed by the next 30 days so Android
-                                // can schedule real daily prayer times, not repeat today's times.
-                                const scheduleDates = Array.from({ length: 30 }, (_, index) => {
+                                // Fetch every month needed for the next 365 days. The monthly responses
+                                // are stored locally and reused offline for the whole year.
+                                const scheduleDates = Array.from({ length: 365 }, (_, index) => {
                                     const date = new Date(baseDate);
                                     date.setUTCDate(date.getUTCDate() + index);
                                     return date;
@@ -1568,7 +1568,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             const table = document.createElement('div');
                             table.className = 'prayer-agenda-table';
                             table.setAttribute('role', 'table');
-                            table.setAttribute('aria-label', 'مواقيت الصلاة للأيام السبعة القادمة');
+                            table.setAttribute('aria-label', 'مواقيت الصلاة للأيام السبعة القادمة، مع حفظ تقويم سنة كاملة');
 
                             const headerRow = document.createElement('div');
                             headerRow.className = 'prayer-agenda-row prayer-agenda-header-row';
