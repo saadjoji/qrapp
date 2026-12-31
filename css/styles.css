@@ -10221,3 +10221,18 @@ button:active svg,
 @keyframes hijriDialogIn{from{opacity:0;transform:translateY(9px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.hijri-adjust-overlay,.hijri-adjust-dialog{animation:none}}
 @media(max-width:420px){.hijri-adjust-dialog{padding:23px 16px 17px}.hijri-adjust-actions button{font-size:.75rem}}
+
+
+/* Match Hijri adjustment surfaces to the app-wide glass-card theme */
+.hijri-adjust-btn{border-color:var(--glass-border);background:var(--glass-bg);color:var(--primary);box-shadow:var(--shadow-sm)}
+.hijri-adjust-dialog{border:1px solid var(--glass-border);background:var(--glass-bg);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:var(--shadow-lg);color:var(--text-main)}
+.hijri-adjust-close{background:var(--bg-elevated);color:var(--text-muted)}
+.hijri-adjust-emblem{background:var(--primary-light);color:var(--primary);box-shadow:var(--shadow-sm)}
+.hijri-adjust-dialog h3{color:var(--text-main)}
+.hijri-adjust-description,.hijri-adjust-preview span,.hijri-adjust-date,.hijri-adjust-limit{color:var(--text-muted)}
+.hijri-adjust-preview{border-color:var(--glass-border);background:var(--glass-bg)}
+.hijri-adjust-value,.hijri-adjust-number{color:var(--primary)}
+.hijri-adjust-count{color:var(--text-muted)}
+.hijri-adjust-controls button{border-color:var(--glass-border);background:var(--glass-bg);color:var(--primary);box-shadow:var(--shadow-sm)}
+.hijri-adjust-reset{border-color:var(--glass-border);background:var(--glass-bg);color:var(--text-muted)}
+.hijri-adjust-save{border-color:var(--primary);background:var(--primary);color:var(--text-inverse);box-shadow:var(--shadow-sm)}
