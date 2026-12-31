@@ -45,7 +45,7 @@ def main():
         target = pages / f"{page}.jpg"
         if not target.exists() or target.stat().st_size < 1000:
             raw = get(f"https://raw.githubusercontent.com/nawafalqari/ayah/main/src/data/images/{page}.jpg")
-            if len(raw) < 1000 or not raw.startswith(b"\\xff\\xd8"):
+            if len(raw) < 1000 or not raw.startswith(b"\xff\xd8"):
                 raise RuntimeError(f"Invalid Mushaf page image: {page}")
             target.write_bytes(raw)
         if page % 25 == 0 or page == 604:
