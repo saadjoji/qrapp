@@ -948,45 +948,25 @@ document.addEventListener('DOMContentLoaded', () => {
             tafsirContent.innerHTML = '<div class="placeholder-text text-center text-muted">اختر سورة لعرض الآيات والتفسير</div>';
             return;
         }
-
         localStorage.setItem('continue_reading_surah', surahId);
         usageStats.mostUsedSection = 'tafsir';
         localStorage.setItem('usage', JSON.stringify(usageStats));
         tafsirContent.innerHTML = Array(3).fill('<div class="skeleton-aya"></div>').join('');
-
-        const cacheKey = `tafsir:${edition}:${surahId}`;
-        let payload = null;
         try {
-            payload = window.NoorOfflineStore ? await NoorOfflineStore.get(cacheKey) : null;
-        } catch (storageError) {
-            console.warn('[نور القرآن] تعذر قراءة التفسير المحفوظ:', storageError);
-        }
-
-        if (!payload) {
-            try {
-                const [quranResponse, tafsirResponse] = await Promise.all([
-                    fetch('./offline-data/quran-uthmani.json'),
-                    fetch('./offline-data/tafsir/' + encodeURIComponent(edition) + '.json')
-                ]);
-                if (!quranResponse.ok || !tafsirResponse.ok) throw new Error('Bundled tafsir data unavailable');
-                const [quranJson, tafsirJson] = await Promise.all([quranResponse.json(), tafsirResponse.json()]);
-                const quranAyahs = quranJson?.data?.surahs?.[Number(surahId) - 1]?.ayahs;
-                const tafsirAyahs = tafsirJson?.data?.surahs?.[Number(surahId) - 1]?.ayahs;
-                if (!Array.isArray(quranAyahs) || !Array.isArray(tafsirAyahs) || quranAyahs.length !== tafsirAyahs.length) {
-                    throw new Error('Bundled tafsir data is incomplete');
-                }
-                payload = { status: 'OK', data: [{ ayahs: quranAyahs }, { ayahs: tafsirAyahs }] };
-                if (window.NoorOfflineStore) await NoorOfflineStore.set(cacheKey, payload);
-            } catch (bundledError) {
-                console.error('[نور القرآن] تعذر قراءة التفسير المضمّن:', bundledError);
-                tafsirContent.innerHTML = '<div class="loading-state text-error text-center">بيانات هذا التفسير غير موجودة في حزمة التطبيق.</div>';
-                return;
+            const response = await fetchWithTimeout(
+                'https://api.alquran.cloud/v1/surah/' + encodeURIComponent(surahId) +
+                '/editions/quran-uthmani,' + encodeURIComponent(edition),
+                { cache: 'no-store' }, 20000
+            );
+            if (!response.ok) throw new Error('Tafsir API HTTP ' + response.status);
+            const payload = await response.json();
+            if (payload.status !== 'OK' || !Array.isArray(payload.data) || payload.data.length < 2 ||
+                !Array.isArray(payload.data[0]?.ayahs) || !Array.isArray(payload.data[1]?.ayahs)) {
+                throw new Error('Tafsir response is incomplete');
             }
-        }
-
-        try {
             const textAyahs = payload.data[0].ayahs;
             const tafsirAyahs = payload.data[1].ayahs;
+            if (textAyahs.length !== tafsirAyahs.length) throw new Error('Tafsir ayah count mismatch');
             tafsirContent.innerHTML = '';
             textAyahs.forEach((ayah, i) => {
                 const block = document.createElement('div');
@@ -1020,9 +1000,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 block.append(actions, ayaText, tafsir);
                 tafsirContent.appendChild(block);
             });
-        } catch (renderError) {
-            console.error('[نور القرآن] تعذر عرض التفسير المحفوظ:', renderError);
-            tafsirContent.innerHTML = '<div class="loading-state text-error text-center">تعذر عرض بيانات التفسير المحفوظة.</div>';
+        } catch (error) {
+            console.error('[نور القرآن] تعذر تحميل التفسير عبر الإنترنت:', error);
+            tafsirContent.innerHTML = '<div class="loading-state text-error text-center">تعذر تحميل التفسير. تحقق من اتصال الإنترنت ثم أعد المحاولة.</div>';
         }
     }
     tafsirSurahSelect.addEventListener('change', loadTafsir);
@@ -2052,25 +2032,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } catch (storageError) {
             console.warn('[نور القرآن] تعذر قراءة كتاب الحديث المحفوظ:', storageError);
-        }
-        // The complete edition is bundled in the APK; no first-run download is needed.
-        try {
-            const bundledResponse = await fetch('./offline-data/hadith/' + encodeURIComponent(bookCode) + '.json');
-            if (!bundledResponse.ok) throw new Error('Bundled hadith edition not found');
-            const bundled = await bundledResponse.json();
-            const validHadiths = Array.isArray(bundled?.hadiths)
-                ? bundled.hadiths.filter(h => h && typeof h.text === 'string' && h.text.trim())
-                : [];
-            if (!validHadiths.length) throw new Error('Bundled hadith edition is empty');
-            hadithDataAll = validHadiths;
-            if (window.NoorOfflineStore) await NoorOfflineStore.set('hadith:' + bookCode, validHadiths);
-            hadithCurrentPage = 1;
-            renderRandomHadith();
-            renderHadithPage();
-            pagination.style.display = 'flex';
-            return true;
-        } catch (bundledError) {
-            console.error('[نور القرآن] تعذر قراءة كتاب الحديث المضمّن:', bundledError);
         }
         const baseUrl = `https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${encodeURIComponent(bookCode)}`;
         const urls = [baseUrl + '.min.json', baseUrl + '.json'];
