@@ -1960,6 +1960,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const surah = data?.surahs?.find(item => String(item.id) === surahSelect.value);
     const ayah = surah?.ayahs?.find(item => String(item.number) === ayahSelect.value);
     current = surah && ayah ? {surah, ayah} : null;
+    // Enable saving only after a valid surah and ayah are selected.
+    save.disabled = !current;
     const theme = themes[themeSelect.value] || themes.midnight;
     const sceneIndex = Math.max(0, themeSelect.selectedIndex);
     const sceneX = sceneIndex % 2 ? '100%' : '0%';
