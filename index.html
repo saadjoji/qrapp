@@ -1961,9 +1961,18 @@ document.addEventListener('DOMContentLoaded', () => {
     preview.dataset.pattern = String(theme.pattern);
     preview.style.setProperty('--wallpaper-soft',theme.soft);
     preview.style.setProperty('--wallpaper-text',theme.text);
-    preview.innerHTML = current
-      ? '<div class="ayah-wallpaper-preview-inner"><span class="ayah-wallpaper-preview-surah">'+esc(current.surah.name)+'</span><p lang="ar" dir="rtl">'+esc(current.ayah.text)+' <span class="ayah-wallpaper-end">۞</span></p><span class="ayah-wallpaper-preview-ref">سورة '+esc(current.surah.name)+' · الآية '+current.ayah.number+'</span></div>'
-      : '<div class="ayah-wallpaper-preview-inner"><span class="ayah-wallpaper-preview-surah">نور القرآن</span><p>اختر آية لتظهر هنا</p><span class="ayah-wallpaper-preview-ref">خلفية من آيات القرآن الكريم</span></div>';
+    const previewImage = uploadedPhotoUrl || './assets/wallpapers/wallpaper-atlas.jpg';
+    const previewCrop = uploadedPhotoUrl ? '' : 'width:200%;height:500%;left:-'+sceneX+';top:-'+(Math.floor(sceneIndex/2)*100)+'%;';
+    preview.innerHTML = '<img class="ayah-wallpaper-bg-image" alt="" aria-hidden="true" src="'+previewImage+'" style="'+(uploadedPhotoUrl ? 'width:100%;height:100%;left:0;top:0;object-fit:cover;' : 'position:absolute;max-width:none;object-fit:fill;'+previewCrop)+'">' +
+      '<div class="ayah-wallpaper-preview-shade" aria-hidden="true"></div>' +
+      (current
+        ? '<div class="ayah-wallpaper-preview-inner"><span class="ayah-wallpaper-preview-surah">'+esc(current.surah.name)+'</span><p lang="ar" dir="rtl">'+esc(current.ayah.text)+' <span class="ayah-wallpaper-end">۞</span></p><span class="ayah-wallpaper-preview-ref">سورة '+esc(current.surah.name)+' · الآية '+current.ayah.number+'</span></div>'
+        : '<div class="ayah-wallpaper-preview-inner"><span class="ayah-wallpaper-preview-surah">نور القرآن</span><p>اختر آية لتظهر هنا</p><span class="ayah-wallpaper-preview-ref">خلفية من آيات القرآن الكريم</span></div>');
+    const bgImage = preview.querySelector('.ayah-wallpaper-bg-image');
+    bgImage.addEventListener('error', () => {
+      bgImage.remove();
+      preview.style.backgroundImage = 'linear-gradient(145deg,#243d55,#496b68,#25334c)';
+    }, {once:true});
     save.disabled = !current;
   }
   async function load() {
