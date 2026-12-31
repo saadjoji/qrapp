@@ -10255,3 +10255,10 @@ button:active svg,
 .wallpaper-thumb-frame img{display:block!important;max-width:none!important}
 .ayah-wallpaper-preview{background-color:#17233c}
 @media(min-width:700px){.wallpaper-uploaded-gallery{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+
+/* Reliable wallpaper preview image layer (works in Android WebView) */
+.ayah-wallpaper-preview{position:relative;isolation:isolate;background-image:linear-gradient(145deg,#243d55,#496b68,#25334c)!important}
+.ayah-wallpaper-preview .ayah-wallpaper-bg-image{position:absolute;display:block;max-width:none!important;z-index:0;pointer-events:none}
+.ayah-wallpaper-preview .ayah-wallpaper-preview-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(8,12,24,.20),rgba(8,12,24,.56))}
+.ayah-wallpaper-preview .ayah-wallpaper-preview-inner{position:relative;z-index:2}
